@@ -177,7 +177,7 @@
       <div v-if="queryResult !== null &&  !taskSolved" class="result-panel">
         <div class="result-header">
           <span class="result-label">Query Results</span>
-          <span class="result-count">{{ resultRowCount }} row{{ resultRowCount !== 1 ? 's' : '' }}</span>
+          <span class="result-count">{{ resultSummary }}</span>
         </div>
         <ResultsTable :results="queryResult" />
       </div>
@@ -368,7 +368,13 @@ db.exec('SHOW TABLES')
   })
   .catch(() => {})
 
-const resultRowCount = computed(() => queryResult.value?.[0]?.values?.length ?? 0)
+// "13 rows" for one statement; each set shows its own count when there are several
+const resultSummary = computed(() => {
+  const sets = queryResult.value ?? []
+  if (sets.length > 1) return `${sets.length} result sets`
+  const n = sets[0]?.values?.length ?? 0
+  return `${n} row${n === 1 ? '' : 's'}`
+})
 
 function isCode(h) {
   return h.includes('\n') || /^(SELECT|WITH|DESCRIBE|SHOW)\b/i.test(h.trim())

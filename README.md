@@ -97,6 +97,7 @@ Queries run on SQLite, with a compatibility layer so learners can write MySQL:
 - MySQL functions: `NOW()`, `CURDATE()`, `CONCAT()`, `DATE_FORMAT()`, `DATEDIFF()`, `YEAR()`, `MONTH()`, `DAY()`, `HOUR()`, `MINUTE()`, `SECOND()`, `IF()` (plus `IFNULL`, `COALESCE`, backtick identifiers and `LIMIT offset, count`, which SQLite supports natively)
 - Case-insensitive text comparison, matching MySQL's default collation
 - MySQL-style error messages (e.g. `Unknown column 'x' in 'field list'`)
+- Several `;`-separated statements in one run, each with its own result table; a query that matches nothing keeps its column headers and says "Empty set"
 - Read-only: `INSERT`, `UPDATE`, `DELETE`, `DROP` etc. are rejected
 
 Not supported: `USE`, `SHOW DATABASES`, stored procedures, user variables and `information_schema`. Integer division follows SQLite (`5/2 = 2`), so store decimal data as `REAL`.

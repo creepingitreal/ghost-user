@@ -41,8 +41,7 @@ describe.each(packDirs)('pack %s', dir => {
 
     it.each(tasks.map(t => [t.id, t]))('solution for %s runs and returns rows', (_, task) => {
         const res = engine.exec(task.solution)
-        expect(res, 'solution returned no rows').toHaveLength(1)
-        expect(res[0].values.length).toBeGreaterThan(0)
+        expect(res.some(r => r.values.length > 0), 'solution returned no rows').toBe(true)
     })
 
     it.each(tasks.map(t => [t.id, t]))('expected answer for %s passes its own check', (_, task) => {

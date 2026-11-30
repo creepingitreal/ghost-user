@@ -49,8 +49,17 @@ describe('MySQL commands', () => {
         expect(res.values[0][1]).toMatch(/^CREATE TABLE logins/)
     })
 
-    it('returns the last statement result for multi-statement input', () => {
-        expect(rows(engine.exec('SHOW TABLES; DESCRIBE users;'))).toHaveLength(4)
+    it('returns every statement result, in order, for multi-statement input', () => {
+        const res = engine.exec('SHOW TABLES; DESCRIBE users;')
+        expect(res.map(r => r.values.length)).toEqual([2, 4])
+        expect(res.map(r => r.sql)).toEqual(['SHOW TABLES', 'DESCRIBE users'])
+        expect(res[1].columns[0]).toBe('Field')
+    })
+
+    it('keeps column names when a query matches no rows', () => {
+        const [res] = engine.exec(`SELECT id, username FROM users WHERE role = 'nobody'`)
+        expect(res.columns).toEqual(['id', 'username'])
+        expect(res.values).toEqual([])
     })
 })
 

@@ -29,3 +29,36 @@
     background: rgb(36 36 36 / 0.61);
     font-weight: 600;
 }
+/* ── Several statements: one captioned table each ── */
+.result-set + .result-set {
+    margin-top: 0.9rem;
+}
+
+.result-set-caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 4px 10px;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--green-dim);
+}
+
+.result-set-caption code {
+    font-family: inherit;
+    letter-spacing: 0;
+    color: var(--text);
+}
+
+.result-set-count {
+    flex-shrink: 0;
+    color: var(--green);
+}
+
+/* No rows: the headers stay, with a note instead of rows */
+.table .empty-set td {
+    color: var(--muted);
+    font-style: italic;
+    padding: 8px 10px;
+}

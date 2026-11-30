@@ -41,40 +41,55 @@ export function createEngine({ SQL, seedSql, dbName = 'sandbox' }) {
         return real
     }
 
+    // Run one statement, keeping its column names even when no rows come back
+    // (db.exec drops empty results entirely)
+    function query(sql, params) {
+        const stmt = db.prepare(sql, params)
+        try {
+            const columns = stmt.getColumnNames()
+            const values = []
+            while (stmt.step()) values.push(stmt.get())
+            return { columns, values }
+        } finally {
+            stmt.free()
+        }
+    }
+
     function runOne(stmt) {
         const t = translateStatement(stmt, { dbName })
         switch (t.type) {
             case 'error':
                 throw new SqlError(t.message)
             case 'describe':
-                return db.exec(DESCRIBE_SQL, [requireTable(t.table)])
+                return query(DESCRIBE_SQL, [requireTable(t.table)])
             case 'showCreate':
-                return db.exec(
+                return query(
                     `SELECT name AS "Table", sql AS "Create Table" FROM sqlite_master WHERE name = ?`,
                     [requireTable(t.table)],
                 )
             default:
-                return db.exec(t.sql)
+                return query(t.sql)
         }
     }
 
     return {
         /**
          * Run one or more `;`-separated statements.
-         * Returns the last statement's result as [{ columns, values }], or [] when it has no rows.
+         * Returns one result set per statement, in order: [{ columns, values, sql }].
+         * A query that matches nothing still has its columns, with values: [].
          */
         exec(rawSql) {
-            let last = []
+            const results = []
             for (const stmt of splitStatements(rawSql)) {
                 try {
                     const r = runOne(stmt)
-                    last = r.length ? [r[r.length - 1]] : []
+                    if (r.columns.length) results.push({ ...r, sql: stmt })
                 } catch (e) {
                     if (e instanceof SqlError) throw e
                     throw new SqlError(`${toMysqlError(e.message, { dbName })}\n→ near: ${stmt.slice(0, 120)}`)
                 }
             }
-            return last
+            return results
         },
         close() { db.close() },
     }

@@ -8,17 +8,6 @@ When a section is finished, move it under **Completed** at the bottom.
 
 ---
 
-## P2 — Engine & correctness
-
-- [x] **SQLite WASM (sql.js) + MySQL compatibility layer** (keep MySQL dialect) — [sqlEngine.js](../src/engine/sqlEngine.js), [mysqlCompat.js](../src/engine/mysqlCompat.js), with Vitest tests.
-- [x] Derive `SHOW TABLES` / `DESCRIBE` output from the engine, not hardcoded strings.
-- [x] Enforce read-only: writes rejected by the compat layer and by SQLite `PRAGMA query_only`.
-- [ ] Display all result sets for multi-statement queries (currently only the last is shown).
-- [ ] Keep column headers on empty results — [ResultsTable.vue](../src/components/ResultsTable.vue); distinguish "0 rows" from errors.
-- [x] Make `splitStatements` ignore `;` inside `--`, `#` and `/* */` comments (now in [mysqlCompat.js](../src/engine/mysqlCompat.js)).
-
----
-
 ## P3 — Testing & CI
 
 - [x] Add Vitest; unit-test the statement splitter, validators, progress store, and router guards.
@@ -70,6 +59,15 @@ When a section is finished, move it under **Completed** at the bottom.
 ---
 
 # Completed
+
+## ✅ P2 — Engine & correctness (complete)
+
+- [x] **SQLite WASM (sql.js) + MySQL compatibility layer** (keep MySQL dialect) — [sqlEngine.js](../src/engine/sqlEngine.js), [mysqlCompat.js](../src/engine/mysqlCompat.js), with Vitest tests.
+- [x] Derive `SHOW TABLES` / `DESCRIBE` output from the engine, not hardcoded strings.
+- [x] Enforce read-only: writes rejected by the compat layer and by SQLite `PRAGMA query_only`.
+- [x] Display all result sets for multi-statement queries: the engine returns one result set per statement, and each gets its own captioned table.
+- [x] Keep column headers on empty results — [ResultsTable.vue](../src/components/ResultsTable.vue); distinguish "0 rows" from errors. An empty result keeps its headers and says "Empty set"; errors stay in the error panel.
+- [x] Make `splitStatements` ignore `;` inside `--`, `#` and `/* */` comments (now in [mysqlCompat.js](../src/engine/mysqlCompat.js)).
 
 ## ✅ P1 — Core architecture (complete)
 

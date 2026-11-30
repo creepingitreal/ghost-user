@@ -84,7 +84,7 @@ export async function checkPack(pack, sql, createEngine) {
     for (const [where, task] of tasks) {
         try {
             const res = engine.exec(task.solution)
-            if (!res.length) problems.push(`${where} › solution: returns no rows`)
+            if (!res.some(r => r.values.length)) problems.push(`${where} › solution: returns no rows`)
             else if (!resultShowsAnswer(res, task.check)) {
                 const wanted = expectedInResult(task.check).map(g => g.map(v => JSON.stringify(v)).join(' or ')).join(', ')
                 problems.push(`${where} › check: the solution's result doesn't show ${wanted}. ` +
