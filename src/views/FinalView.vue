@@ -92,6 +92,7 @@
         <!-- SQL editor -->
         <div class="fin-editor">
           <textarea
+              ref="editorEl"
               v-model="sqlInput"
               class="fin-sql"
               rows="6"
@@ -128,6 +129,13 @@
             <button class="sub-btn" @click="submit">[ SUBMIT ]</button>
           </div>
           <div v-if="wrongMsg" class="wrong-msg">✗ {{ wrongMsg }}</div>
+          <div v-if="resultMissing" class="nudge-msg">
+            <p>? That's the right answer, but your query results don't show it. Run a query that produces it, or continue.</p>
+            <div class="nudge-actions">
+              <button class="sub-btn" @click="backToEditor">[ RUN A QUERY ]</button>
+              <button class="sub-btn" @click="solveCase">[ CONTINUE ]</button>
+            </div>
+          </div>
         </div>
 
         <router-link :to="{ name: 'home', params: { pack: route.params.pack } }" class="back-link">← Return to HQ</router-link>
@@ -171,7 +179,7 @@ import { useProgressStore } from '../stores/progressStore.js'
 import { useSoundStore }    from '../stores/soundStore.js'
 import { usePackStore }     from '../stores/packStore.js'
 import { DEFAULT_FEEDBACK, resumeTask } from '../packs/packModel.js'
-import { checkAnswer }      from '../packs/answers.js'
+import { checkAnswer, resultShowsAnswer } from '../packs/answers.js'
 import BackToHQ from "../components/BackToHQ.vue";
 import EvidenceList from "../components/EvidenceList.vue";
 import ClueText from '../components/ClueText.vue'
@@ -213,6 +221,7 @@ const sqlInput    = ref('')
 const queryResult = ref(null)
 const queryError  = ref(null)
 const running     = ref(false)
+const editorEl    = ref(null)
 
 async function runQuery() {
   if (!sqlInput.value.trim() || running.value) return
@@ -220,6 +229,7 @@ async function runQuery() {
   running.value     = true
   queryResult.value = null
   queryError.value  = null
+  resultMissing.value = false
   try {
     queryResult.value = await db.exec(sqlInput.value)
   } catch (e) {
@@ -254,16 +264,20 @@ const answer   = ref('')
 const wrongMsg = ref('')
 const shaking  = ref(false)
 const attempts = ref(0)
+const resultMissing = ref(false)
+// Continue must only ever apply to the answer that was checked
+watch(answer, () => { resultMissing.value = false })
 
 function submit() {
   attempts.value++
   if (checkAnswer(answer.value, finale.value.check)) {
     wrongMsg.value = ''
-    stage.value    = 'victory'
-    soundStore.play('victory')
-    progressStore.markCaseSolved()
-    startMatrix()
+    // A right answer always lets the learner through; if their query result
+    // doesn't show it, nudge them to run one first
+    if (resultShowsAnswer(queryResult.value, finale.value.check)) solveCase()
+    else resultMissing.value = true
   } else {
+    resultMissing.value = false
     wrongMsg.value = finale.value.feedback ?? DEFAULT_FEEDBACK
     shaking.value  = true
     soundStore.play('wrong')
@@ -271,6 +285,19 @@ function submit() {
   }
 }
 
+
+function solveCase() {
+  resultMissing.value = false
+  stage.value    = 'victory'
+  soundStore.play('victory')
+  progressStore.markCaseSolved()
+  startMatrix()
+}
+
+function backToEditor() {
+  resultMissing.value = false
+  editorEl.value?.focus()
+}
 
 // ── Matrix rain ───────────────────────────────────────────────────────────────
 const matrixCanvas = ref(null)

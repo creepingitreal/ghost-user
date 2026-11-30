@@ -159,6 +159,31 @@ Recommendations if you use references (the Nexus Breach pack follows these):
 - `accept` lists genuine alternatives (e.g. two valid spellings).
 - `tolerance` only applies to numeric answers.
 
+### The query result must show the answer
+
+Learners should find answers with SQL, not guess them. So when a learner submits a correct answer, the app also checks the result of their last query run. The answer counts as shown when:
+
+- a cell equals it (same rules as above: case, number formats, `tolerance`), or
+- a text cell contains it as a whole word or number (`Deleted 44 entries` shows `44`), or
+- for whole numbers, a result has that many rows (`DESCRIBE users` returning 8 rows shows `8`).
+
+If the result doesn't show it, the learner is told so and can **run a query** or **continue**. A correct answer always lets them through: this is a nudge, not a block.
+
+When the answer is worked out *from* the result rather than shown in it, say what the result should show with `resultContains`:
+
+```json
+"check": { "answer": "4:3", "resultContains": [4, 3] }
+```
+
+| `resultContains` | The result must show |
+|---|---|
+| *(left out)* | the `answer`, or one of `accept` |
+| `[4, 3]` | every listed value (e.g. user 4 with 3 attempts, for the answer `4:3`) |
+| `[210000]` | `210000` (e.g. kilobytes, when the prompt asks for `210` MB) |
+| `false` | nothing: the result check is skipped |
+
+Your pack is checked when it loads: every `solution` is run and its result must show what `check` expects, so a wrong `resultContains` is caught before anyone plays.
+
 ## The finale
 
 Every pack ends with a finale that unlocks once **all** tracks are complete. It's a real SQL task: the answer must be found by querying, never simply read off an earlier screen. Use the evidence board to give learners the facts they'll need to combine.

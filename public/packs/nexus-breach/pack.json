@@ -154,7 +154,8 @@
           ],
           "solution": "SELECT user_id, COUNT(*) AS attempts\n  FROM audit_logs\n  WHERE action = 'FAILED_LOGIN'\n  GROUP BY user_id\n  ORDER BY attempts DESC\n  LIMIT 1;",
           "check": {
-            "answer": "4:3"
+            "answer": "4:3",
+            "resultContains": [4, 3]
           },
           "answerPlaceholder": "user_id:count",
           "feedback": "Format your answer as user_id:count — for example, 2:5 would mean user_id 2 with 5 attempts.",
@@ -406,7 +407,8 @@
           ],
           "solution": "WITH hostile AS (SELECT DISTINCT user_id\n  FROM sessions\n  WHERE user_agent NOT LIKE 'Mozilla%')\n  SELECT u.id,\n  COALESCE(u.username, '[UNKNOWN]') AS username,\n  SUM(ABS(t.amount)) AS total_exfil_kb\n  FROM hostile h\n  JOIN users u ON h.user_id = u.id\n  JOIN transactions t ON t.user_id = u.id\n  WHERE t.type = 'data_export'\n  GROUP BY u.id, u.username\n  ORDER BY total_exfil_kb DESC;",
           "check": {
-            "answer": 210
+            "answer": 210,
+            "resultContains": [210000]
           },
           "answerPlaceholder": "megabytes",
           "feedback": "Run the full CTE query, take the largest value in the total column (kilobytes) and divide it by 1,000 to get megabytes.",

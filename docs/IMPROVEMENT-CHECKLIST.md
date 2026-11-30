@@ -29,9 +29,10 @@ When a section is finished, move it under **Completed** at the bottom.
   - Inline `validate()` functions replaced by a declarative `check` (`answer`, `accept`, `caseSensitive`, `tolerance`); the schema rejects code-like fields. Result-based rules (`resultContains`, `resultMatches`, `mustUse`) come with the next item.
   - Done when: tasks contain no executable code.
 
-- [ ] **Validate the learner's query result, not just the typed answer**
-  - Run the reference solution and diff result sets (order-insensitive unless `ORDER BY` is required, numeric tolerance).
-  - Done when: entering the correct answer without running a matching query does not pass (where the task requires it).
+- [x] **Validate the learner's query result, not just the typed answer**
+  - A correct answer is also checked against the learner's last query result (a cell, a word or number inside text, or the row count). If it isn't shown, they're nudged to run a query or continue. `check.resultContains` lists values for answers worked out from the result, or `false` to skip the check. Every pack's solutions must satisfy their own check when the pack loads.
+  - Strict result diffing (`resultMatches`) and `mustUse` were dropped: they reject valid alternative queries.
+  - Done when: entering the correct answer without running a matching query doesn't pass silently.
 
 - [ ] **Ship a second pack** (e.g. e-commerce orders) to prove pluggability.
 

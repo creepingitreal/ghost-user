@@ -245,6 +245,20 @@
     color: var(--red);
 }
 
+.nudge-msg {
+    font-size: 0.72rem;
+    color: var(--amber);
+}
+
+.nudge-msg p {
+    margin: 0 0 8px;
+}
+
+.nudge-actions {
+    display: flex;
+    gap: 8px;
+}
+
 .missing-note {
     font-size: 0.68rem;
     color: rgba(255, 204, 0, 0.55);

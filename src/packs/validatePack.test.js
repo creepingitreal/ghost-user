@@ -117,6 +117,17 @@ describe('validatePack — readable schema errors', () => {
         expect(errorsFor(p => { p.tracks[0].tasks[0].check.fn = 'return true' }))
             .toEqual(['tracks[0] (basic) › tasks[0] (count-users) › check: unknown field "fn"'])
     })
+
+    it('accepts resultContains as a list of values or false, and nothing else', () => {
+        expect(errorsFor(p => { p.tracks[0].tasks[0].check.resultContains = [4, '3'] })).toEqual([])
+        expect(errorsFor(p => { p.finale.check.resultContains = false })).toEqual([])
+        expect(errorsFor(p => { p.tracks[0].tasks[0].check.resultContains = true }))
+            .toEqual(['tracks[0] (basic) › tasks[0] (count-users) › check › resultContains: must be false or a list of values'])
+        expect(errorsFor(p => { p.tracks[0].tasks[0].check.resultContains = [] }))
+            .toEqual(['tracks[0] (basic) › tasks[0] (count-users) › check › resultContains: must have at least 1 item'])
+        expect(errorsFor(p => { p.tracks[0].tasks[0].check.resultContains = 'x' }))
+            .toEqual(['tracks[0] (basic) › tasks[0] (count-users) › check › resultContains: must be false or a list of values'])
+    })
 })
 
 describe('validatePack — rules beyond the schema', () => {

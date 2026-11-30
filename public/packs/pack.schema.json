@@ -159,6 +159,14 @@
           "description": "Allowed numeric difference for decimal answers.",
           "type": "number",
           "minimum": 0
+        },
+        "resultContains": {
+          "description": "What the learner's query result must show. Default: the answer. A list of values for answers worked out from the result (e.g. [4, 3] for \"4:3\"), or false to skip the result check.",
+          "type": ["array", "boolean"],
+          "if": { "type": "boolean" },
+          "then": { "const": false },
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/answerValue" }
         }
       }
     },

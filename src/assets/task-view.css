@@ -627,6 +627,22 @@
     border: 1px solid rgba(255, 60, 60, 0.25);
 }
 
+.feedback-panel.nudge {
+    background: rgba(255, 204, 0, 0.05);
+    border: 1px solid rgba(255, 204, 0, 0.3);
+}
+
+.nudge-icon {
+    color: var(--amber);
+    font-weight: 700;
+}
+
+.nudge-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
 .clue-reveal {
     margin-bottom: 12px;
 }

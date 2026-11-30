@@ -58,13 +58,14 @@ export function toBundle(pack, sql) {
 }
 
 /**
- * Full check: schema/rules, then the database loads and every solution runs.
+ * Full check: schema/rules, then the database loads, every solution runs and its result shows what the check expects.
  * @param {object} pack   parsed pack (database may be file or sql)
  * @param {string} sql    the database script
  * @param {(sql: string) => { exec(sql: string): any }} createEngine
  */
 export async function checkPack(pack, sql, createEngine) {
     const { validatePack } = await import('./validatePack.js')
+    const { resultShowsAnswer, expectedInResult } = await import('./answers.js')
     const { errors } = validatePack(pack)
     if (errors.length) return errors
 
@@ -84,6 +85,11 @@ export async function checkPack(pack, sql, createEngine) {
         try {
             const res = engine.exec(task.solution)
             if (!res.length) problems.push(`${where} › solution: returns no rows`)
+            else if (!resultShowsAnswer(res, task.check)) {
+                const wanted = expectedInResult(task.check).map(g => g.map(v => JSON.stringify(v)).join(' or ')).join(', ')
+                problems.push(`${where} › check: the solution's result doesn't show ${wanted}. ` +
+                    'If the answer is worked out from the result, list the values it shows in "resultContains", or set it to false.')
+            }
         } catch (e) {
             problems.push(`${where} › solution: ${e.message.split('\n')[0]}`)
         }

@@ -36,7 +36,8 @@ export function validatePack(pack) {
     }
 
     const validate = getValidator()
-    const schemaErrors = validate(pack) ? [] : validate.errors.map(e => formatSchemaError(e, pack))
+    // `if` errors only repeat the failing `then` rule beneath them
+    const schemaErrors = validate(pack) ? [] : validate.errors.filter(e => e.keyword !== 'if').map(e => formatSchemaError(e, pack))
     const errors = [...new Set([...schemaErrors, ...semanticErrors(pack)])]
     return { valid: errors.length === 0, errors }
 }
@@ -189,6 +190,7 @@ function formatSchemaError(err, pack) {
             return `${where}: unknown field "${p.additionalProperty}"${guess ? ` — did you mean "${guess}"?` : ''}`
         }
         case 'type':
+            if (segs.at(-1) === 'resultContains') return `${where}: must be false or a list of values`
             return `${where}: must be ${typeName(p.type)}`
         case 'minLength':
             return `${where}: must not be empty`
@@ -211,6 +213,9 @@ function formatSchemaError(err, pack) {
             return `${where}: must be one of ${p.allowedValues.map(v => `"${v}"`).join(', ')}`
         case 'minimum':
             return `${where}: must be at least ${p.limit}`
+        case 'const':
+            if (segs.at(-1) === 'resultContains') return `${where}: must be false or a list of values`
+            return `${where}: must be ${JSON.stringify(p.allowedValue)}`
         case 'uniqueItems':
             return `${where}: must not contain duplicates`
         default:

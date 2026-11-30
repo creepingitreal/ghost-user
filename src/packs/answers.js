@@ -1,4 +1,4 @@
-// Answer normalisation shared by pack validation and (later) answer checking.
+// Answer normalisation and checking, shared by pack validation and the task screens.
 //
 // Agreed rules: trim; case-insensitive by default; numbers compare by value
 // (8 == 8.0) ignoring thousands separators (436,200 == 436200); spaces around
@@ -43,6 +43,39 @@ export function checkAnswer(input, check) {
         const opts = { caseSensitive: !!check.caseSensitive }
         return normalizeText(input, opts) === normalizeText(exp, opts)
     })
+}
+
+/**
+ * What a task's query result should show, as groups of alternatives: every group
+ * needs one value found. By default that's the answer (or an `accept` alternative);
+ * `resultContains: [..]` lists values instead (for answers worked out from the
+ * result, like "4:3" or a unit conversion); `resultContains: false` turns it off.
+ */
+export function expectedInResult(check) {
+    if (check.resultContains === false) return null
+    if (Array.isArray(check.resultContains)) return check.resultContains.map(v => [v])
+    return [[check.answer, ...(check.accept ?? [])]]
+}
+
+function resultHasValue(results, value, check) {
+    const n = parseNumber(value)
+    const cellCheck = { answer: value, caseSensitive: check.caseSensitive, tolerance: check.tolerance }
+    return results.some(({ values }) =>
+        (n !== null && Number.isInteger(n) && n >= 0 && values.length === n) ||
+        values.some(row => row.some(cell =>
+            cell !== null && (checkAnswer(cell, cellCheck) || (typeof cell === 'string' && revealsAnswer(cell, value))))))
+}
+
+/**
+ * Does the learner's query result (the engine's result sets) show what the task
+ * expects? A value counts as shown when a cell equals it, a text cell contains it
+ * as a whole word or number, or — for whole numbers — a result set has that many rows.
+ */
+export function resultShowsAnswer(results, check) {
+    const groups = expectedInResult(check)
+    if (!groups) return true
+    if (!Array.isArray(results) || !results.length) return false
+    return groups.every(group => group.some(value => resultHasValue(results, value, check)))
 }
 
 /**

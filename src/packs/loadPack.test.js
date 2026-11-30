@@ -91,4 +91,22 @@ describe('checkPack', () => {
             'finale › solution: returns no rows',
         ])
     })
+
+    it("reports a solution whose result doesn't show what the check expects", async () => {
+        const pack = structuredClone(minimal)
+        pack.finale.check = { answer: 'ann:1' }
+        expect(await checkPack(pack, SQL_TEXT, engineFor)).toEqual([
+            'finale › check: the solution\'s result doesn\'t show "ann:1". ' +
+            'If the answer is worked out from the result, list the values it shows in "resultContains", or set it to false.',
+        ])
+    })
+
+    it('accepts resultContains values the solution shows, or the check turned off', async () => {
+        const listed = structuredClone(minimal)
+        listed.finale.check = { answer: 'ann:1', resultContains: ['ann'] }
+        expect(await checkPack(listed, SQL_TEXT, engineFor)).toEqual([])
+        const off = structuredClone(minimal)
+        off.finale.check = { answer: 'ann:1', resultContains: false }
+        expect(await checkPack(off, SQL_TEXT, engineFor)).toEqual([])
+    })
 })

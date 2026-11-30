@@ -147,6 +147,7 @@
 
       <div class="editor-wrap" :class="{ focused: editorFocused }">
         <textarea
+            ref="editorEl"
             v-model="sqlInput"
             class="sql-editor"
             rows="6"
@@ -210,6 +211,20 @@
       <p v-if="attemptCount > 1" class="attempt-count">Attempt {{ attemptCount }} — keep digging.</p>
     </div>
 
+
+    <!-- ── Right answer, but the query result doesn't show it ── -->
+    <transition name="feedback-pop">
+      <div v-if="resultMissing && !taskSolved" class="feedback-panel nudge">
+        <div class="wrong-inner nudge-inner">
+          <span class="wrong-icon nudge-icon">?</span>
+          <p>That's the right answer, but your query results don't show it. Run a query that produces it, or continue.</p>
+        </div>
+        <div class="nudge-actions">
+          <button class="btn secondary small" @click="backToEditor">▶ Run a query</button>
+          <button class="btn success small" @click="solveTask">Continue →</button>
+        </div>
+      </div>
+    </transition>
 
     <!-- ── Wrong feedback (inline, not a panel) ── -->
     <transition name="feedback-pop">
@@ -275,6 +290,7 @@ import ConfirmModal from '../components/ConfirmModal.vue'
 import ClueText from '../components/ClueText.vue'
 import EvidenceList from '../components/EvidenceList.vue'
 import { useEvidence } from '../composables/useEvidence.js'
+import { resultShowsAnswer } from '../packs/answers.js'
 
 const db            = useDb()
 const router        = useRouter()
@@ -320,6 +336,8 @@ const showSchema    = ref(false)
 const storyCollapsed = ref(false)
 const attemptCount  = ref(0)
 const wasAssisted   = ref(false)
+const resultMissing = ref(false)
+const editorEl      = ref(null)
 
 // Hints
 const hintOpen    = ref(false)
@@ -359,6 +377,7 @@ function clearEditor() {
   queryResult.value = null
   queryError.value  = null
   wrongFeedback.value = ''
+  resultMissing.value = false
 }
 
 async function runQuery() {
@@ -368,6 +387,7 @@ async function runQuery() {
   queryResult.value = null
   queryError.value  = null
   wrongFeedback.value = ''
+  resultMissing.value = false
   try {
     queryResult.value = await db.exec(sqlInput.value)
   } catch (e) {
@@ -383,24 +403,38 @@ function submitAnswer() {
   attemptCount.value++
   const validation = task.value.validate(userAnswer.value)
   if (validation === true) {
-    soundStore.play('correct')
-    progressStore.markSolved(mode.value, task.value.id, {
-      clue:      task.value.clue,
-      assisted:  wasAssisted.value,
-      solvedAt:  new Date().toISOString(),
-    })
-    storyCollapsed.value = true
-    wrongFeedback.value  = ''
-
-    if (isLastTask.value) {
-      timerStore.pause()
-    }
+    wrongFeedback.value = ''
+    // A right answer always lets the learner through; if their query result
+    // doesn't show it, nudge them to run one first
+    if (resultShowsAnswer(queryResult.value, task.value.check)) solveTask()
+    else resultMissing.value = true
   } else {
+    resultMissing.value = false
     soundStore.play('wrong')
     wrongFeedback.value = typeof validation === 'string'
         ? validation
         : 'Incorrect. Re-examine your query results.'
   }
+}
+
+function solveTask() {
+  resultMissing.value = false
+  soundStore.play('correct')
+  progressStore.markSolved(mode.value, task.value.id, {
+    clue:      task.value.clue,
+    assisted:  wasAssisted.value,
+    solvedAt:  new Date().toISOString(),
+  })
+  storyCollapsed.value = true
+
+  if (isLastTask.value) {
+    timerStore.pause()
+  }
+}
+
+function backToEditor() {
+  resultMissing.value = false
+  editorEl.value?.focus()
 }
 
 // After the last task, show that track's completion screen; it points to the
@@ -509,6 +543,7 @@ function resetLocalState() {
   queryResult.value    = null
   queryError.value     = null
   wrongFeedback.value  = ''
+  resultMissing.value  = false
   attemptCount.value   = 0
   wasAssisted.value    = false
   hintOpen.value       = false
@@ -520,6 +555,8 @@ function resetLocalState() {
 }
 
 watch(() => route.params.task, resetLocalState)
+// Continue must only ever apply to the answer that was checked
+watch(userAnswer, () => { resultMissing.value = false })
 
 onMounted(() => {
   timerStore.start()

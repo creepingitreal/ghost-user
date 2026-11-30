@@ -6,7 +6,7 @@ import path from 'node:path'
 import initSqlJs from 'sql.js'
 import { createEngine } from '../engine/sqlEngine.js'
 import { validatePack } from './validatePack.js'
-import { checkAnswer } from './answers.js'
+import { checkAnswer, resultShowsAnswer } from './answers.js'
 import { neededClueWords } from './clueRefs.js'
 
 const PACKS_DIR = path.resolve(import.meta.dirname, '../../public/packs')
@@ -47,6 +47,10 @@ describe.each(packDirs)('pack %s', dir => {
 
     it.each(tasks.map(t => [t.id, t]))('expected answer for %s passes its own check', (_, task) => {
         expect(checkAnswer(task.check.answer, task.check)).toBe(true)
+    })
+
+    it.each(tasks.map(t => [t.id, t]))("solution result for %s shows what its check expects", (_, task) => {
+        expect(resultShowsAnswer(engine.exec(task.solution), task.check)).toBe(true)
     })
 })
 
