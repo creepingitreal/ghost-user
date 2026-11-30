@@ -56,7 +56,7 @@ When a section is finished, move it under **Completed** at the bottom.
 
 - [x] Add Vitest; unit-test the statement splitter, validators, progress store, and router guards.
 - [x] Add a **pack test**: run every solution against its seed and assert the expected answer.
-- [x] Add one Playwright E2E test completing a full track (plays every track and the finale of every shipped case).
+- [x] Add one Playwright E2E test completing a full track (plays every track and the finale of every shipped case; loads a custom pack by button and drag-and-drop, plays it, and checks broken packs are refused).
 - [x] Add a GitHub Actions workflow: lint → test → build → deploy to Pages.
 - [x] Stop committing build output to `docs/` manually — deploy the build artifact from CI.
 

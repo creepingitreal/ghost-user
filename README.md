@@ -2,7 +2,7 @@
 
 A browser-based detective game that teaches SQL to engineers who don't use it day to day. You play a forensic analyst investigating a data breach at a fictional company: every clue is hidden in a database, and the only way to find it is to write the query.
 
-**▶ Live demo:** https://creepingitreal.github.io/ghost-user/
+**▶ [Play Ghost User in your browser](https://creepingitreal.github.io/ghost-user/)**: no install or sign-up, and your progress is saved in your browser.
 
 <!-- TODO: add gameplay GIF (docs/media/gameplay.gif) -->
 
@@ -46,7 +46,7 @@ npm run dev      # start dev server
 npm run build    # production build → dist/
 npm test         # run unit tests (engine, MySQL layer, pack validation, every pack's solutions)
 npm run lint     # check code with ESLint
-npm run test:e2e # play every case in Chromium against the production build
+npm run test:e2e # in Chromium, against the production build: play every case, load your own pack
                  # (first time: npx playwright install chromium)
 npm run preview  # serve the production build
 ```

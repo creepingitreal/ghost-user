@@ -1,0 +1,62 @@
+// Shared steps for playing a case like a learner: run each task's solution,
+// submit its answer, follow the track screens, then solve the finale.
+import { expect } from '@playwright/test'
+import fs from 'node:fs'
+import path from 'node:path'
+
+export const PUBLIC_DIR = path.resolve(import.meta.dirname, '../public')
+export const readJson = rel => JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, rel), 'utf8'))
+export const readText = rel => fs.readFileSync(path.join(PUBLIC_DIR, rel), 'utf8')
+
+/** The picker card for a case, found by its title. */
+export const caseCard = (page, title) =>
+  page.locator('.case-card', { has: page.getByRole('heading', { name: title }) })
+
+/** Play every track and the finale, starting on the case's HQ; ends on the victory screen. */
+export async function playFromHQ(page, pack) {
+  const { id } = pack
+  await expect(page).toHaveURL(new RegExp(`/${id}$`))
+
+  const [firstTrack] = pack.tracks
+  await page.locator(`a[href$="/${id}/${firstTrack.id}/${firstTrack.tasks[0].id}"]`).click()
+
+  for (const [t, track] of pack.tracks.entries()) {
+    for (const task of track.tasks) {
+      await expect(page).toHaveURL(new RegExp(`/${id}/${track.id}/${task.id}$`))
+
+      await page.locator('textarea').fill(task.solution)
+      await page.getByRole('button', { name: '▶ Run Query' }).click()
+      await expect(page.locator('.result-panel, .error-panel').first()).toBeVisible()
+      await expect(page.locator('.error-panel')).toHaveCount(0)
+
+      await page.locator('.answer-input').fill(String(task.check.answer))
+      await page.getByRole('button', { name: '✓ Submit' }).click()
+
+      const solved = page.locator('.feedback-panel.correct')
+      await expect(solved.locator('.clue-word')).toHaveText(task.clue.word)
+      await expect(solved.locator('.assisted-badge')).toHaveCount(0)
+      await solved.getByRole('button').click()
+    }
+
+    await expect(page).toHaveURL(new RegExp(`/${id}/final/${track.id}$`))
+    await expect(page.getByRole('heading', { name: track.completion.title })).toBeVisible()
+
+    const next = pack.tracks[t + 1]
+    await page.getByRole('button', {
+      name: next ? `BEGIN ${next.title.toUpperCase()} TRACK` : 'OPEN FINAL DEBRIEF',
+    }).click()
+  }
+
+  const { finale } = pack
+  await expect(page).toHaveURL(new RegExp(`/${id}/final$`))
+  await page.locator('textarea.fin-sql').fill(finale.solution)
+  await page.getByRole('button', { name: '[ RUN QUERY ]' }).click()
+  await expect(page.locator('.fin-results')).toBeVisible()
+  await expect(page.locator('.fin-error')).toHaveCount(0)
+
+  await page.locator('.sus-input').fill(String(finale.check.answer))
+  await page.getByRole('button', { name: '[ SUBMIT ]' }).click()
+
+  await expect(page.locator('.vic-label')).toHaveText(finale.victory.title)
+  await expect(page.locator('.vic-assisted')).toHaveCount(0)
+}
