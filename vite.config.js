@@ -5,7 +5,7 @@ import spaFallback from './vite-plugins/spa-fallback.js'
 
 export default defineConfig({
   plugins: [vue(), packsIndex(), spaFallback()],
-  base: '/',
+  base: '/ghost-user/',
   build: {
     // Raise the warning threshold slightly — anything over this still warns.
     outDir: 'docs',

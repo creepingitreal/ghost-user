@@ -47,7 +47,7 @@ const withoutContents = md => md.replace(/^## Contents\n[\s\S]*?(?=^## )/m, '')
 /**
  * @param {string} markdown
  * @param {{ baseUrl: string, routes?: Record<string, string> }} options  the site's base URL
- *   (e.g. "/") and in-app pages for served files (see resolveLink)
+ *   (e.g. "/ghost-user/") and in-app pages for served files (see resolveLink)
  * @returns {{ title: string, html: string, toc: { id: string, text: string, depth: number }[] }}
  */
 export function renderGuide(markdown, { baseUrl, routes = {} }) {
