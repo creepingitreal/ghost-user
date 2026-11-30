@@ -2,24 +2,19 @@ import { defineStore } from 'pinia'
 
 const STORAGE_KEY = 'sql_escape_progress_v1'
 
+// Saved as { [trackId]: { [taskId]: solvedData } } — unchanged from earlier versions
 function load() {
     try {
-        const data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { basic: {}, advanced: {} }
-        return {
-            ...data,
-            caseSolved: localStorage.getItem('ghost-case-solved') === 'true',
-        }
+        const tracks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}
+        return { tracks, caseSolved: localStorage.getItem('ghost-case-solved') === 'true' }
     } catch {
-        return { basic: {}, advanced: {}, caseSolved: false }
+        return { tracks: {}, caseSolved: false }
     }
 }
 
 function save(state) {
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            basic:    state.basic,
-            advanced: state.advanced,
-        }))
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tracks))
     } catch {}
 }
 
@@ -29,8 +24,8 @@ export const useProgressStore = defineStore('progress', {
     actions: {
         // ── Mark a task solved — accepts optional meta { clue, assisted, solvedAt }
         markSolved(mode, id, meta = {}) {
-            if (!this[mode]) this[mode] = {}
-            this[mode][id] = {
+            this.tracks[mode] ??= {}
+            this.tracks[mode][id] = {
                 solved:   true,
                 clue:     meta.clue     || '',
                 assisted: meta.assisted || false,
@@ -40,48 +35,41 @@ export const useProgressStore = defineStore('progress', {
         },
 
         isSolved(mode, id) {
-            return !!this[mode]?.[id]?.solved
+            return !!this.tracks[mode]?.[id]?.solved
         },
 
         isUnlocked(mode, id) {
             if (id === 1) return true
-            return !!this[mode]?.[id - 1]
+            return !!this.tracks[mode]?.[id - 1]
         },
 
         // ── Returns the full saved object for a task, or null
         getSolvedData(mode, id) {
-            return this[mode]?.[id] || null
+            return this.tracks[mode]?.[id] || null
         },
 
         // ── Count how many tasks are solved in a track
         countSolved(mode) {
-            if (!this[mode]) return 0
-            return Object.values(this[mode]).filter(v => v?.solved).length
+            return Object.values(this.tracks[mode] ?? {}).filter(v => v?.solved).length
         },
 
         // ── Clear task `id` and every later task in the track, so the player
         // replays from there. The finale needs every track, so the case re-opens.
         resetFrom(mode, id) {
-            if (!this[mode]) return
-            this[mode] = Object.fromEntries(
-                Object.entries(this[mode]).filter(([taskId]) => Number(taskId) < id))
+            if (!this.tracks[mode]) return
+            this.tracks[mode] = Object.fromEntries(
+                Object.entries(this.tracks[mode]).filter(([taskId]) => Number(taskId) < id))
             this.clearCaseSolved()
             save(this.$state)
         },
 
-        // ── Reset — accepts optional mode to clear one track, or clears both
+        // ── Reset one track, or every track when no mode is given.
+        // The finale needs every track, so any reset re-opens the case.
         reset(mode) {
-            if (mode) {
-                this[mode] = {}
-                // The case can only be solved via the Advanced track
-                if (mode === 'advanced') this.clearCaseSolved()
-                save(this.$state)
-            } else {
-                this.basic      = {}
-                this.advanced   = {}
-                this.clearCaseSolved()
-                save(this.$state)
-            }
+            if (mode) this.tracks[mode] = {}
+            else this.tracks = {}
+            this.clearCaseSolved()
+            save(this.$state)
         },
         clearCaseSolved() {
             this.caseSolved = false

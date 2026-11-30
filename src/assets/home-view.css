@@ -522,6 +522,20 @@
     padding-bottom: 0.4rem;
 }
 
+.final-link {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    color: var(--green);
+    text-decoration: none;
+    border: 1px solid var(--green-d);
+    padding: 0.45rem 0.9rem;
+    display: inline-block;
+}
+
+.final-link:hover {
+    background: var(--green-faint);
+}
+
 @keyframes pulse {
     50% {
         opacity: 0.2;

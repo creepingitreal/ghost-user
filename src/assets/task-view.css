@@ -36,13 +36,13 @@
     border: 1px solid;
 }
 
-.mode-badge.basic {
+.mode-badge.primary {
     color: var(--green);
     border-color: var(--green);
     background: rgba(0, 255, 65, 0.06);
 }
 
-.mode-badge.advanced {
+.mode-badge.secondary {
     color: var(--amber);
     border-color: var(--amber);
     background: rgba(255, 204, 0, 0.06);

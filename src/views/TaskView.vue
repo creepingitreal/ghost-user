@@ -5,8 +5,8 @@
     <div class="task-nav">
       <BackToHQ label="← Return to HQ" :mode="String(mode)" btn-class="back-link-btn" />
       <div class="task-nav-right">
-        <span class="mode-badge" :class="mode">
-          {{ mode === 'basic' ? '▶ Basic' : '⚡ Advanced' }}
+        <span class="mode-badge" :class="track.variant">
+          {{ track.variant === 'primary' ? '▶' : '⚡' }} {{ track.level }}
         </span>
         <span class="task-counter">Task {{ currentIndex + 1 }} / {{ totalTasks }}</span>
         <span class="timer-display">⏱ {{ timerStore.displayTime }}</span>
@@ -251,7 +251,7 @@
 
     <ConfirmModal
         :open="resetModalOpen"
-        :detail="`All ${mode === 'basic' ? 'Basic' : 'Advanced'} track tasks, clues and timer will be cleared and you'll restart from Task 1.`"
+        :detail="`All ${track.title} track tasks, clues and timer will be cleared and you'll restart from Task 1.`"
         @confirm="resetProgress"
         @cancel="resetModalOpen = false"
     />
@@ -268,8 +268,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useProgressStore }  from '../stores/progressStore.js'
 import { useSoundStore }     from '../stores/soundStore.js'
 import { useTimerStore }     from '../stores/timerStore.js'
-import { basicTasks }        from '../validators/basic.js'
-import { advancedTasks }     from '../validators/advanced.js'
+import { usePackStore }      from '../stores/packStore.js'
 import {useThemeStore} from "../stores/themeStore.js";
 import BackToHQ from "../components/BackToHQ.vue";
 import ConfirmModal from '../components/ConfirmModal.vue'
@@ -285,8 +284,10 @@ const soundStore    = useSoundStore()
 const timerStore    = useTimerStore()
 const theme = useThemeStore()
 
+const packStore  = usePackStore()
 const mode       = computed(() => route.params.mode)
-const tasks      = computed(() => mode.value === 'basic' ? basicTasks : advancedTasks)
+const track      = computed(() => packStore.track(mode.value))
+const tasks      = computed(() => track.value?.tasks ?? [])
 const totalTasks = computed(() => tasks.value.length)
 
 const currentIndex = computed(() => {
@@ -332,10 +333,14 @@ const solutionOpen = ref(false)
 const resetModalOpen = ref(false)
 const showEvidence = ref(false)
 const { clues, earnedCount } = useEvidence()
-const schemaQueries = [
-  'DESCRIBE users;', 'DESCRIBE transactions;', 'DESCRIBE audit_logs;',
-  'DESCRIBE sessions;', 'DESCRIBE network_events;', 'SHOW TABLES;',
-]
+// Schema shortcuts built from the pack's real tables
+const schemaQueries = ref(['SHOW TABLES;'])
+db.exec('SHOW TABLES')
+  .then(res => {
+    const tables = (res[0]?.values ?? []).map(r => r[0])
+    schemaQueries.value = [...tables.map(t => `DESCRIBE ${t};`), 'SHOW TABLES;']
+  })
+  .catch(() => {})
 
 const resultRowCount = computed(() => queryResult.value?.[0]?.values?.length ?? 0)
 
@@ -377,7 +382,7 @@ function submitAnswer() {
   queryError.value = null;
   if (!userAnswer.value.trim()) return
   attemptCount.value++
-  const validation = task.value.validate(queryResult.value, userAnswer.value)
+  const validation = task.value.validate(userAnswer.value)
   if (validation === true) {
     soundStore.play('correct')
     progressStore.markSolved(mode.value, task.value.id, {
@@ -399,27 +404,15 @@ function submitAnswer() {
   }
 }
 
-// The finale needs both tracks; after the last Advanced task, send unfinished
-// players to the Basic track instead of the debrief.
-const basicComplete = computed(() => basicTasks.every(t => progressStore.isSolved('basic', t.id)))
-
-const nextLabel = computed(() => {
-  if (!isLastTask.value) return '▶ Continue Investigation →'
-  if (mode.value === 'basic') return '▶ Field Analysis Complete →'
-  return basicComplete.value ? '🏁 Final Debrief →' : '▶ Complete the Field Analyst track →'
-})
+// After the last task, show that track's completion screen; it points to the
+// next unfinished track or, once every track is done, the Final Debrief.
+const nextLabel = computed(() =>
+  isLastTask.value ? `▶ ${track.value.title} complete →` : '▶ Continue Investigation →')
 
 function nextTask() {
   soundStore.play('navigate')
   if (isLastTask.value) {
-    if (mode.value === 'basic') {
-      router.push({ name: 'final', params: { mode: 'basic' } })
-    } else if (basicComplete.value) {
-      router.push({ name: 'final', params: { mode: 'advanced' } })
-    } else {
-      const resume = basicTasks.find(t => !progressStore.isSolved('basic', t.id)) ?? basicTasks[0]
-      router.push({ name: 'task', params: { mode: 'basic', id: resume.id } })
-    }
+    router.push({ name: 'final', params: { mode: mode.value } })
   } else {
     const next = tasks.value[currentIndex.value + 1]
     router.push({ name: 'task', params: { mode: mode.value, id: next.id } })
@@ -453,9 +446,8 @@ const resetFromDetail = computed(() => {
   const from  = resetFromIndex.value + 1
   const total = totalTasks.value
   const range = from === total ? `Task ${from}` : `Tasks ${from}–${total}`
-  const track = mode.value === 'basic' ? 'Basic' : 'Advanced'
   const caseNote = progressStore.isCaseSolved() ? ' The case will be re-opened.' : ''
-  return `${range} of the ${track} track will be cleared, along with their clues, and you'll replay from Task ${from}.${caseNote}`
+  return `${range} of the ${track.value.title} track will be cleared, along with their clues, and you'll replay from Task ${from}.${caseNote}`
 })
 
 function confirmResetFrom() {

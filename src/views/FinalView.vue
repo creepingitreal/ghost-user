@@ -6,36 +6,36 @@
     <!-- One transition for all stages so screens fade out before the next fades in -->
     <transition name="stage" mode="out-in">
 
-      <!-- ── BASIC COMPLETE — intermediate screen ── -->
-      <div v-if="stage === 'basic-complete'" key="basic-complete" class="debrief">
+      <!-- ── TRACK COMPLETE — intermediate screen ── -->
+      <div v-if="stage === 'track-complete'" key="track-complete" class="debrief">
         <div class="db-header">
-          <div class="eyebrow">OPERATION GHOST USER // BASIC TRACK COMPLETE</div>
-          <h1 class="db-title green">{{ basicTrack.completion.title }}</h1>
-          <p class="db-sub">{{ basicTrack.completion.body }}</p>
+          <div class="eyebrow">{{ caseTitle }} // {{ completedTrack.title.toUpperCase() }} TRACK COMPLETE</div>
+          <h1 class="db-title green">{{ completedTrack.completion.title }}</h1>
+          <p class="db-sub">{{ completedTrack.completion.body }}</p>
         </div>
 
         <div class="evidence-block">
-          <div class="evidence-label">EVIDENCE COLLECTED — BASIC TRACK</div>
-          <EvidenceList :clues="basicClues" />
+          <div class="evidence-label">EVIDENCE COLLECTED — {{ completedTrack.title.toUpperCase() }}</div>
+          <EvidenceList :clues="trackClues" />
         </div>
 
         <div class="cipher">
           <span class="cipher-label">WHAT COMES NEXT</span>
-          <template v-if="advancedComplete">
-            Both tracks are complete. The Final Debrief is open — use the evidence to find who made this breach possible.
+          <template v-if="!nextTrack">
+            Every track is complete. The Final Debrief is open — use the evidence to answer the last question.
           </template>
           <template v-else>
-            Next up: the {{ advancedTrack.title }} track. {{ advancedTrack.description }}
-            Complete it to unlock the Final Debrief.
+            Next up: the {{ nextTrack.title }} track. {{ nextTrack.description }}
+            Complete every track to unlock the Final Debrief.
           </template>
         </div>
 
         <div class="input-section">
-          <button v-if="advancedComplete" class="sub-btn" @click="stage = 'debrief'">
+          <button v-if="!nextTrack" class="sub-btn" @click="router.push({ name: 'final' })">
             [ OPEN FINAL DEBRIEF → ]
           </button>
-          <button v-else class="sub-btn" @click="goAdvanced">
-            [ BEGIN {{ advancedTrack.title.toUpperCase() }} TRACK → ]
+          <button v-else class="sub-btn" @click="goTrack(nextTrack)">
+            [ {{ nextTrackStarted ? 'CONTINUE' : 'BEGIN' }} {{ nextTrack.title.toUpperCase() }} TRACK → ]
           </button>
         </div>
 
@@ -45,8 +45,8 @@
       <!-- ── FINAL DEBRIEF — find the insider ── -->
       <div v-else-if="stage === 'debrief'" key="debrief" class="debrief">
         <div class="db-header">
-          <div class="eyebrow">OPERATION GHOST USER // FINAL DEBRIEF</div>
-          <h1 class="db-title">IDENTIFY THE INSIDER</h1>
+          <div class="eyebrow">{{ caseTitle }} // FINAL DEBRIEF</div>
+          <h1 class="db-title">ONE QUESTION REMAINS</h1>
           <p class="db-sub">
             {{ earnedCount }} of {{ clues.length }} evidence markers collected.
             You've traced the breach from first probe to final logout. One question remains.
@@ -165,12 +165,12 @@
 
 <script setup>
 import '../assets/final-view.css'
-import { ref, computed, onUnmounted } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useProgressStore } from '../stores/progressStore.js'
 import { useSoundStore }    from '../stores/soundStore.js'
-import { advancedTasks }    from '../validators/advanced.js'
-import { activePack, DEFAULT_FEEDBACK } from '../packs/activePack.js'
+import { usePackStore }     from '../stores/packStore.js'
+import { DEFAULT_FEEDBACK } from '../packs/packModel.js'
 import { checkAnswer }      from '../packs/answers.js'
 import BackToHQ from "../components/BackToHQ.vue";
 import EvidenceList from "../components/EvidenceList.vue";
@@ -184,17 +184,28 @@ const router        = useRouter()
 const progressStore = useProgressStore()
 const soundStore    = useSoundStore()
 
-const finale        = activePack.finale
-const basicTrack    = activePack.tracks.find(t => t.id === 'basic')
-const advancedTrack = activePack.tracks.find(t => t.id === 'advanced')
-const advancedComplete = computed(() => advancedTasks.every(t => progressStore.isSolved('advanced', t.id)))
+const packStore = usePackStore()
+const finale    = computed(() => packStore.finale)
+const caseTitle = computed(() => packStore.meta.title.toUpperCase())
 
-const incomingMode = computed(() => route.params?.mode || 'advanced')
-const stage = ref(incomingMode.value === 'basic' ? 'basic-complete' : 'debrief')
+// /final/<track> shows that track's completion screen; /final is the debrief
+const stageFor = mode => (mode ? 'track-complete' : 'debrief')
+const stage = ref(stageFor(route.params.mode))
+watch(() => route.params.mode, mode => { if (stage.value !== 'victory') stage.value = stageFor(mode) })
+
+const completedTrack = computed(() => packStore.track(route.params.mode))
+const trackDone = t => t.tasks.every(task => progressStore.isSolved(t.id, task.id))
+const nextTrack = computed(() => packStore.tracks.find(t => !trackDone(t)) ?? null)
+const nextTrackStarted = computed(() => !!nextTrack.value && progressStore.countSolved(nextTrack.value.id) > 0)
+
+function goTrack(track) {
+  const resume = track.tasks.find(t => !progressStore.isSolved(track.id, t.id)) ?? track.tasks[0]
+  router.push({ name: 'task', params: { mode: track.id, id: resume.id } })
+}
 
 // ── Evidence ──────────────────────────────────────────────────────────────────
-const { clues, cluesFor, earnedCount } = useEvidence()
-const basicClues = cluesFor('basic')
+const { clues, earnedCount } = useEvidence()
+const trackClues = computed(() => clues.value.filter(c => c.mode === route.params.mode))
 
 // ── SQL editor ────────────────────────────────────────────────────────────────
 const db          = useDb()
@@ -223,7 +234,7 @@ const hintOpen     = ref(false)
 const hintIndex    = ref(0)
 const solutionOpen = ref(false)
 const assisted     = ref(false)
-const currentHint  = computed(() => finale.hints[hintIndex.value] ?? '')
+const currentHint  = computed(() => finale.value.hints[hintIndex.value] ?? '')
 const isCode = h => h.includes('\n') || /^(SELECT|WITH|DESCRIBE|SHOW)\b/i.test(h.trim())
 
 function toggleHint() {
@@ -231,7 +242,7 @@ function toggleHint() {
   if (hintOpen.value) { assisted.value = true; soundStore.play('hint') }
 }
 function nextHint() {
-  if (hintIndex.value < finale.hints.length - 1) { hintIndex.value++; soundStore.play('hint') }
+  if (hintIndex.value < finale.value.hints.length - 1) { hintIndex.value++; soundStore.play('hint') }
 }
 function toggleSolution() {
   solutionOpen.value = !solutionOpen.value
@@ -246,23 +257,20 @@ const attempts = ref(0)
 
 function submit() {
   attempts.value++
-  if (checkAnswer(answer.value, finale.check)) {
+  if (checkAnswer(answer.value, finale.value.check)) {
     wrongMsg.value = ''
     stage.value    = 'victory'
     soundStore.play('victory')
     progressStore.markCaseSolved()
     startMatrix()
   } else {
-    wrongMsg.value = finale.feedback ?? DEFAULT_FEEDBACK
+    wrongMsg.value = finale.value.feedback ?? DEFAULT_FEEDBACK
     shaking.value  = true
     soundStore.play('wrong')
     setTimeout(() => { shaking.value = false }, 600)
   }
 }
 
-function goAdvanced() {
-  router.push({ name: 'task', params: { mode: 'advanced', id: 1 } })
-}
 
 // ── Matrix rain ───────────────────────────────────────────────────────────────
 const matrixCanvas = ref(null)

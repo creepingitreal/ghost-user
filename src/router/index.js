@@ -1,20 +1,18 @@
 import {createRouter, createWebHashHistory } from 'vue-router'
 import { pinia } from '../plugins/pinia'
 import { useProgressStore } from '../stores/progressStore'
+import { usePackStore } from '../stores/packStore.js'
 import HomeView from '../views/HomeView.vue'
 import TaskView from '../views/TaskView.vue'
 import FinalView from '../views/FinalView.vue'
 import SplashView from "../views/SplashView.vue";
-import { basicTasks } from '../validators/basic.js'
-import { advancedTasks } from '../validators/advanced.js'
-
-const tasksByMode = { basic: basicTasks, advanced: advancedTasks }
 
 const routes = [
     { path: '/', name: 'splash', component: SplashView },
     { path: '/h-q', name: 'home', component: HomeView },
-    { path: '/:mode(basic|advanced)/:id(\\d+)', name: 'task', component: TaskView, props: true },
-    { path: '/final/:mode(basic|advanced)?', name: 'final', component: FinalView },
+    // /final/<track> is that track's completion screen; /final is the finale
+    { path: '/final/:mode?', name: 'final', component: FinalView },
+    { path: '/:mode/:id(\\d+)', name: 'task', component: TaskView, props: true },
     { path: '/:pathMatch(.*)*', redirect: '/' }
 ]
 
@@ -24,30 +22,28 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
+    if (to.name !== 'final' && to.name !== 'task') return true
+
+    const packs    = usePackStore(pinia)
+    const progress = useProgressStore(pinia)
+    const trackDone = track => track.tasks.every(t => progress.isSolved(track.id, t.id))
+
     if (to.name === 'final') {
-        const progress = useProgressStore(pinia)
-        const trackDone = mode => tasksByMode[mode].every(t => progress.isSolved(mode, t.id))
-        // /final/basic is the Basic track-complete screen; the debrief (no mode or
-        // /final/advanced) is the finale and needs every track complete.
-        const allowed = to.params.mode === 'basic'
-            ? trackDone('basic')
-            : Object.keys(tasksByMode).every(trackDone)
-        return allowed ? true : { name: 'home' }
+        if (!to.params.mode) return packs.tracks.every(trackDone) ? true : { name: 'home' }
+        const track = packs.track(to.params.mode)
+        return track && trackDone(track) ? true : { name: 'home' }
     }
 
-    if (to.name !== 'task') return true
+    const track = packs.track(to.params.mode)
+    if (!track) return { name: 'home' }
 
-    const mode = to.params.mode
     const id = Number(to.params.id)
-    const tasks = tasksByMode[mode]
-
-    const progress = useProgressStore(pinia)
-    const exists = tasks.some(t => t.id === id)
-    if (exists && progress.isUnlocked(mode, id)) return true
+    const exists = track.tasks.some(t => t.id === id)
+    if (exists && progress.isUnlocked(track.id, id)) return true
 
     // Unknown or locked task: send the player to where they left off in one redirect
-    const resumeTask = tasks.find(t => !progress.isSolved(mode, t.id)) ?? tasks[0]
-    return { name: 'task', params: { mode, id: resumeTask.id } }
+    const resumeTask = track.tasks.find(t => !progress.isSolved(track.id, t.id)) ?? track.tasks[0]
+    return { name: 'task', params: { mode: track.id, id: resumeTask.id } }
 })
 
 export default router

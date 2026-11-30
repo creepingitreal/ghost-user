@@ -53,13 +53,15 @@ src/
 ├── engine/
 │   ├── sqlEngine.js         # SQLite database wrapper: seeding, read-only mode, execution
 │   └── mysqlCompat.js       # MySQL compatibility layer (commands, functions, errors)
-├── composables/useDb.js     # Lazy-loads sql.js + WASM + the pack's database in the browser
+├── composables/
+│   ├── useDb.js             # Lazy-loads sql.js + WASM + the active pack's database
+│   └── useEvidence.js       # Evidence board: clues found so far
 ├── packs/
 │   ├── validatePack.js      # Validates content packs (JSON Schema + extra rules)
 │   ├── answers.js           # Answer normalisation and checking rules
-│   └── activePack.js        # The pack currently played (until the pack loader lands)
-├── validators/              # Adapters exposing the pack's tracks to the current views
-├── stores/                  # Pinia: progress, timer, sound, theme
+│   ├── clueRefs.js          # [CLUE] reference parsing, "needed later" clues
+│   └── packModel.js         # Turns pack.json into track/task view models
+├── stores/                  # Pinia: pack, progress, timer, sound, theme
 ├── views/                   # Splash, HQ (home), Task, Final
 ├── components/              # Results table, evidence list, modals, navigation
 └── router/index.js          # Routes + task unlock guard
@@ -77,6 +79,7 @@ public/packs/
 3. Each task in the pack defines a story, prompt, 1–3 hints, a reference solution, a clue (word + evidence note) and a `check` describing the expected answer.
 4. The learner runs queries in the editor, reads the results, and submits an answer.
 5. Solving a task saves progress and unlocks the next one; the router guard blocks skipping ahead.
+6. Screens are driven entirely by the active pack: any number of tracks, with routes `/<track>/<task>`. The Final Debrief unlocks when every track is complete.
 
 ## Supported MySQL features
 
