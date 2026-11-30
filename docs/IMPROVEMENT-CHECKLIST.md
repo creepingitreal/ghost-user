@@ -2,57 +2,9 @@
 
 Prioritised list of changes to turn Ghost User into a portfolio-ready, extensible SQL practice platform.
 Work top to bottom. Each item lists the files involved and a "done when" so it can be picked up and verified independently.
+When a section is finished, move it under **Completed** at the bottom.
 
-**Suggested order:** P0 in one sitting → P1 + P2 together (the pack format and engine shape each other) → write P3 tests alongside, not after.
-
----
-
-## P0 — Broken behaviour & first impressions (quick wins)
-
-- [x] **Remove committed junk**
-  - Delete `.vite/` and `styling-solution-dd.patch`; add `.vite/` to [.gitignore](../.gitignore).
-  - Done when: `git ls-files | grep -E '^\.vite|\.patch$'` returns nothing.
-
-- [x] **Rewrite README** *(gameplay GIF still to record — placeholder in README)*
-  - Replace Vite boilerplate in [README.md](../README.md) with: problem statement, live demo link, GIF, tech stack, setup, how to add assignments.
-  - Done when: a new visitor can understand, run, and extend the project from the README alone.
-
-- [x] **Fix sound name mismatches**
-  - [TaskView.vue](../src/views/TaskView.vue) calls `play('run')` → should be `runQuery`.
-  - [FinalView.vue](../src/views/FinalView.vue) calls `play('victory')` → add a `victory` sound in [soundStore.js](../src/stores/soundStore.js).
-  - Delete unused [useSound.js](../src/composables/useSound.js).
-  - Done when: every `soundStore.play(name)` call maps to an entry in `sounds`.
-
-- [x] **Fix or remove RefreshModal** → replaced by reusable [ConfirmModal.vue](../src/components/ConfirmModal.vue)
-  - [x] Removed `beforeunload` prompt (fired on every page).
-  - [x] Removed dead popstate handler (checked for non-existent `/task/` / `/puzzle/` routes).
-  - [x] Removed misleading "reload erases progress" copy.
-  - [x] Reset buttons (task 🔁, HQ "Clear & restart") use the themed "Are you sure you want to reset progress?" modal instead of native `confirm()`.
-  - [x] HQ "Start new session" clears all progress; status indicator returns to blinking "BREACH ACTIVE".
-  - [x] Resetting the Advanced track also clears the solved-case flag.
-
-- [x] **Guard the final route**
-  - Add a check in [router/index.js](../src/router/index.js) so `/final/advanced` requires the Advanced track complete (and `/final/basic` requires Basic).
-  - Done when: visiting `/#/final` on fresh progress redirects to HQ.
-
-- [x] **Validate task ids**
-  - Unknown ids (e.g. `/basic/6`) silently render task 1; large ids redirect step-by-step.
-  - Done when: out-of-range ids redirect once to the first unsolved task.
-
-- [x] **Fix Advanced task 10** — [advanced.js](../src/validators/advanced.js)
-  - [x] Solution uses `GROUP BY u.username`, merging NULL-username users 4 and 15 → group by `u.id`.
-  - [x] "Divide bytes by 1,000 → MB" is wrong — `amount` is effectively KB (matches `network_events.bytes_sent` ÷ 1,000); wording now says KB → MB.
-  - Done when: solution output has one row per hostile account and the units are correct.
-
-- [x] **Fix data/narrative inconsistencies**
-  - [x] Basic 3 says "not money — records", Basic 4 opens with "$436,200" — now consistently kilobytes of data.
-  - [x] User 15 `PRIV_ESCALATION` moved to 02:13:45, after its `LOGIN` (02:13:40).
-  - [x] Advanced 6 solution now uses `COUNT(*)`.
-  - [x] Stale `GHOST_PROTOCOL` comment corrected to `GHOST`.
-
-- [x] **Remove dead code**
-  - Removed unrouted `LeaderBoardView.vue` and `Banner.vue`, empty `onMounted` in HomeView, route named `'/'` (now `splash`), "Full replacement" comment.
-  - Removed unused store methods (`markHintUsed`, `isHintUsed`, `getSolveTime`) and unused sounds (`keypress`, `clueUnlock`).
+**Suggested order:** P1 + P2 together (the pack format and engine shape each other) → write P3 tests alongside, not after.
 
 ---
 
@@ -140,3 +92,54 @@ Work top to bottom. Each item lists the files involved and a "done when" so it c
 - [ ] Optional in-app pack builder.
 - [ ] README architecture diagram (pack → loader → engine → validator → store) and a "Decisions & trade-offs" section (client-only, WASM engine, client-side answers).
 - [ ] Use small, focused commits with descriptive messages and PRs from now on.
+
+---
+
+# Completed
+
+## ✅ P0 — Broken behaviour & first impressions (complete)
+
+- [x] **Remove committed junk**
+  - Delete `.vite/` and `styling-solution-dd.patch`; add `.vite/` to [.gitignore](../.gitignore).
+  - Done when: `git ls-files | grep -E '^\.vite|\.patch$'` returns nothing.
+
+- [x] **Rewrite README** *(gameplay GIF still to record — placeholder in README)*
+  - Replace Vite boilerplate in [README.md](../README.md) with: problem statement, live demo link, GIF, tech stack, setup, how to add assignments.
+  - Done when: a new visitor can understand, run, and extend the project from the README alone.
+
+- [x] **Fix sound name mismatches**
+  - [TaskView.vue](../src/views/TaskView.vue) calls `play('run')` → should be `runQuery`.
+  - [FinalView.vue](../src/views/FinalView.vue) calls `play('victory')` → add a `victory` sound in [soundStore.js](../src/stores/soundStore.js).
+  - Delete unused [useSound.js](../src/composables/useSound.js).
+  - Done when: every `soundStore.play(name)` call maps to an entry in `sounds`.
+
+- [x] **Fix or remove RefreshModal** → replaced by reusable [ConfirmModal.vue](../src/components/ConfirmModal.vue)
+  - [x] Removed `beforeunload` prompt (fired on every page).
+  - [x] Removed dead popstate handler (checked for non-existent `/task/` / `/puzzle/` routes).
+  - [x] Removed misleading "reload erases progress" copy.
+  - [x] Reset buttons (task 🔁, HQ "Clear & restart") use the themed "Are you sure you want to reset progress?" modal instead of native `confirm()`.
+  - [x] HQ "Start new session" clears all progress; status indicator returns to blinking "BREACH ACTIVE".
+  - [x] Resetting the Advanced track also clears the solved-case flag.
+
+- [x] **Guard the final route**
+  - Add a check in [router/index.js](../src/router/index.js) so `/final/advanced` requires the Advanced track complete (and `/final/basic` requires Basic).
+  - Done when: visiting `/#/final` on fresh progress redirects to HQ.
+
+- [x] **Validate task ids**
+  - Unknown ids (e.g. `/basic/6`) silently render task 1; large ids redirect step-by-step.
+  - Done when: out-of-range ids redirect once to the first unsolved task.
+
+- [x] **Fix Advanced task 10** — [advanced.js](../src/validators/advanced.js)
+  - [x] Solution uses `GROUP BY u.username`, merging NULL-username users 4 and 15 → group by `u.id`.
+  - [x] "Divide bytes by 1,000 → MB" is wrong — `amount` is effectively KB (matches `network_events.bytes_sent` ÷ 1,000); wording now says KB → MB.
+  - Done when: solution output has one row per hostile account and the units are correct.
+
+- [x] **Fix data/narrative inconsistencies**
+  - [x] Basic 3 says "not money — records", Basic 4 opens with "$436,200" — now consistently kilobytes of data.
+  - [x] User 15 `PRIV_ESCALATION` moved to 02:13:45, after its `LOGIN` (02:13:40).
+  - [x] Advanced 6 solution now uses `COUNT(*)`.
+  - [x] Stale `GHOST_PROTOCOL` comment corrected to `GHOST`.
+
+- [x] **Remove dead code**
+  - Removed unrouted `LeaderBoardView.vue` and `Banner.vue`, empty `onMounted` in HomeView, route named `'/'` (now `splash`), "Full replacement" comment.
+  - Removed unused store methods (`markHintUsed`, `isHintUsed`, `getSolveTime`) and unused sounds (`keypress`, `clueUnlock`).
