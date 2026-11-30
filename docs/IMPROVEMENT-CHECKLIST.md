@@ -13,7 +13,7 @@ Work top to bottom. Each item lists the files involved and a "done when" so it c
   - Delete `.vite/` and `styling-solution-dd.patch`; add `.vite/` to [.gitignore](../.gitignore).
   - Done when: `git ls-files | grep -E '^\.vite|\.patch$'` returns nothing.
 
-- [ ] **Rewrite README**
+- [x] **Rewrite README** *(gameplay GIF still to record — placeholder in README)*
   - Replace Vite boilerplate in [README.md](../README.md) with: problem statement, live demo link, GIF, tech stack, setup, how to add assignments.
   - Done when: a new visitor can understand, run, and extend the project from the README alone.
 
