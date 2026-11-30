@@ -81,7 +81,7 @@ describe('validatePack — readable schema errors', () => {
     })
 
     it('explains slug, version and file-name formats', () => {
-        expect(errorsFor(p => { p.id = 'Test Pack' })).toEqual(['id: must be lowercase letters, numbers and single hyphens, e.g. "shell-accounts"'])
+        expect(errorsFor(p => { p.id = 'Test Pack' })).toEqual(['id: must be lowercase letters, numbers and single hyphens, e.g. "count-shell-accounts"'])
         expect(errorsFor(p => { p.version = 'v1' })).toEqual(['version: must look like 1.0.0'])
         expect(errorsFor(p => { p.database = { file: 'data.txt' } }))
             .toEqual(['database › file: must be a .sql file name next to pack.json, e.g. "database.sql"'])
@@ -115,6 +115,11 @@ describe('validatePack — rules beyond the schema', () => {
         const errors = errorsFor(p => { p.formatVersion = SUPPORTED_FORMAT_VERSION + 1 })
         expect(errors).toHaveLength(1)
         expect(errors[0]).toMatch(/format version 2, but this app supports up to version 1/)
+    })
+
+    it('reserves the track ids used in URLs', () => {
+        expect(errorsFor(p => { p.tracks[0].id = 'final' }))
+            .toEqual(['tracks[0] (final): track id "final" is reserved (it\'s part of the app\'s URLs) — choose another'])
     })
 
     it('rejects duplicate track ids and duplicate task ids across the pack', () => {

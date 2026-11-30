@@ -285,14 +285,13 @@ const timerStore    = useTimerStore()
 const theme = useThemeStore()
 
 const packStore  = usePackStore()
-const mode       = computed(() => route.params.mode)
+const mode       = computed(() => route.params.track)
 const track      = computed(() => packStore.track(mode.value))
 const tasks      = computed(() => track.value?.tasks ?? [])
 const totalTasks = computed(() => tasks.value.length)
 
 const currentIndex = computed(() => {
-  const id  = parseInt(route.params.id)
-  const idx = tasks.value.findIndex(t => t.id === id)
+  const idx = tasks.value.findIndex(t => t.id === route.params.task)
   return idx >= 0 ? idx : 0
 })
 const task       = computed(() => tasks.value[currentIndex.value])
@@ -412,10 +411,10 @@ const nextLabel = computed(() =>
 function nextTask() {
   soundStore.play('navigate')
   if (isLastTask.value) {
-    router.push({ name: 'final', params: { mode: mode.value } })
+    router.push({ name: 'final', params: { pack: route.params.pack, track: mode.value } })
   } else {
     const next = tasks.value[currentIndex.value + 1]
-    router.push({ name: 'task', params: { mode: mode.value, id: next.id } })
+    goToTask(next.id)
   }
 }
 
@@ -451,12 +450,13 @@ const resetFromDetail = computed(() => {
 })
 
 function confirmResetFrom() {
-  const target = tasks.value[resetFromIndex.value]
+  const fromIndex = resetFromIndex.value
+  const target = tasks.value[fromIndex]
   resetFromIndex.value = null
-  progressStore.resetFrom(mode.value, target.id)
+  progressStore.resetTasks(mode.value, tasks.value.slice(fromIndex).map(t => t.id))
   timerStore.start()
   if (target.id === task.value.id) resetLocalState()
-  else router.push({ name: 'task', params: { mode: mode.value, id: target.id } })
+  else goToTask(target.id)
 }
 
 const closeNodeMenu = () => { nodeMenu.value = null }
@@ -470,10 +470,14 @@ onUnmounted(() => {
   document.removeEventListener('keydown', onKeydown)
 })
 
+function goToTask(taskId) {
+  router.push({ name: 'task', params: { pack: route.params.pack, track: mode.value, task: taskId } })
+}
+
 function navigateTo(index) {
   const target = tasks.value[index]
   if (progressStore.isSolved(mode.value, target.id) || index <= currentIndex.value) {
-    router.push({ name: 'task', params: { mode: mode.value, id: target.id } })
+    goToTask(target.id)
   }
 }
 
@@ -515,7 +519,7 @@ function resetLocalState() {
   nodeMenu.value       = null
 }
 
-watch(() => route.params.id, resetLocalState)
+watch(() => route.params.task, resetLocalState)
 
 onMounted(() => {
   timerStore.start()
@@ -528,7 +532,7 @@ function resetProgress() {
   timerStore.reset()
   clearEditor()
 
-  router.replace({ name: 'task', params: { mode: mode.value, id: 1 } })
+  router.replace({ name: 'task', params: { pack: route.params.pack, track: mode.value, task: tasks.value[0].id } })
 }
 
 </script>

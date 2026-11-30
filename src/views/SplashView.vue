@@ -153,7 +153,7 @@ function statusFor(c) {
 function enter() {
   if (leaving.value) return
   leaving.value = true
-  setTimeout(() => router.push({ name: 'home' }), 400)
+  setTimeout(() => router.push({ name: 'home', params: { pack: packStore.pack.id } }), 400)
 }
 
 async function openCase(c) {

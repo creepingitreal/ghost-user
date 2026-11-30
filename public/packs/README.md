@@ -69,7 +69,7 @@ Tracks can be played in any order. Tasks inside a track unlock one after another
 
 | Field | Required | Description |
 |---|---|---|
-| `id` | ✅ | Slug, e.g. `basic`. |
+| `id` | ✅ | Slug, e.g. `basic`. Used in URLs (`/<pack>/basic/<task>`); `hq` and `final` are reserved. |
 | `title` | ✅ | e.g. `Field Analyst`. |
 | `level` | ✅ | Badge text, e.g. `Basic`. |
 | `description` | ✅ | The track's "Mission briefing". |
@@ -81,7 +81,7 @@ Tracks can be played in any order. Tasks inside a track unlock one after another
 
 ```json
 {
-  "id": "shell-accounts",
+  "id": "count-shell-accounts",
   "story": "The schema is in front of you. Five tables…",
   "prompt": "How many users are missing at least one critical identity field?",
   "clue": { "word": "HOLLOW", "evidence": "3 accounts have no identity behind them." },
@@ -100,7 +100,7 @@ Tracks can be played in any order. Tasks inside a track unlock one after another
 
 | Field | Required | Description |
 |---|---|---|
-| `id` | ✅ | Slug, unique across the whole pack. Keep it stable — progress is saved against it. |
+| `id` | ✅ | Slug, unique across the whole pack. Used in the task's URL and saved progress, so keep it stable. |
 | `story` | ✅ | Narrative shown above the editor. |
 | `prompt` | ✅ | The question the learner must answer. |
 | `clue.word` | ✅ | Word awarded when the task is solved. |
@@ -209,11 +209,11 @@ A dropped pack with the same `id` as a built-in pack replaces it for the session
 Invalid packs are rejected with every problem listed at once, pointing at the exact place:
 
 ```text
-tracks[0] (basic) › tasks[2] (shell-accounts): missing required field "solution"
-tracks[0] (basic) › tasks[2] (shell-accounts): unknown field "hint" — did you mean "hints"?
-tracks[0] (basic) › tasks[2] (shell-accounts) › hints: must have 1–3 items (has 4)
+tracks[0] (basic) › tasks[2] (count-shell-accounts): missing required field "solution"
+tracks[0] (basic) › tasks[2] (count-shell-accounts): unknown field "hint" — did you mean "hints"?
+tracks[0] (basic) › tasks[2] (count-shell-accounts) › hints: must have 1–3 items (has 4)
 finale › answerPlaceholder: must not reveal the answer ("ann")
-tracks[1] (advanced) › tasks[6] (erased-logs) › clue › evidence: references unknown clue [ORIGN]
+tracks[1] (advanced) › tasks[6] (count-erased-entries) › clue › evidence: references unknown clue [ORIGN]
 database: use exactly one of "file" or "sql"
 ```
 

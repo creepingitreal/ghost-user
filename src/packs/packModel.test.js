@@ -1,15 +1,15 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
-import { buildTracks } from './packModel.js'
+import { buildTracks, isTaskUnlocked, resumeTask } from './packModel.js'
 import minimal from './fixtures/minimal-pack.json'
 
 const nexus = JSON.parse(fs.readFileSync(new URL('../../public/packs/nexus-breach/pack.json', import.meta.url), 'utf8'))
 
 describe('buildTracks', () => {
-    it('numbers tasks by position and keeps their slugs', () => {
+    it('identifies tasks by slug and numbers them for display', () => {
         const [basic, advanced] = buildTracks(nexus)
-        expect(basic.tasks.map(t => t.id)).toEqual([1, 2, 3, 4, 5])
-        expect(basic.tasks[0]).toMatchObject({ slug: 'map-schema', clue: 'GHOST' })
+        expect(basic.tasks.map(t => t.number)).toEqual([1, 2, 3, 4, 5])
+        expect(basic.tasks[0]).toMatchObject({ id: 'count-user-columns', clue: 'GHOST' })
         expect(advanced.tasks).toHaveLength(10)
     })
 
@@ -34,5 +34,23 @@ describe('buildTracks', () => {
         expect(basic.tasks[2].validate('-436,200.00')).toBe(true)
         expect(basic.tasks[3].validate('4 : 3')).toBe(true)
         expect(basic.tasks[3].validate('4:4')).toBe(nexus.tracks[0].tasks[3].feedback)
+    })
+})
+
+describe('unlocking', () => {
+    const [basic] = buildTracks(nexus)
+    const solved = new Set(['count-user-columns', 'count-shell-accounts'])
+    const isSolved = (_track, id) => solved.has(id)
+
+    it('opens a task once every earlier task is solved', () => {
+        expect(isTaskUnlocked(basic, 'count-user-columns', isSolved)).toBe(true)
+        expect(isTaskUnlocked(basic, 'total-data-exported', isSolved)).toBe(true)
+        expect(isTaskUnlocked(basic, 'find-brute-forced-account', isSolved)).toBe(false)
+        expect(isTaskUnlocked(basic, 'no-such-task', isSolved)).toBe(false)
+    })
+
+    it('resumes at the first unsolved task', () => {
+        expect(resumeTask(basic, isSolved).id).toBe('total-data-exported')
+        expect(resumeTask(basic, () => true).id).toBe('count-user-columns')
     })
 })

@@ -49,7 +49,7 @@ export const usePackStore = defineStore('pack', {
         setPack(pack, source = 'builtin') {
             this.pack = pack
             this.source = source
-            useProgressStore().usePack(pack.id)
+            useProgressStore().usePack(pack.id, pack)
         },
 
         track(id) {
@@ -108,6 +108,21 @@ export const usePackStore = defineStore('pack', {
             this.customs = this.customs.filter(p => p.id !== id)
             this.saveCustoms()
             if (wasActive) await this.openBuiltin(this.index[0]?.id ?? DEFAULT_PACK)
+        },
+
+        /** Open a pack named in a URL: a dropped pack from this session, else a built-in one. */
+        async openPackById(id) {
+            if (this.customs.some(p => p.id === id)) {
+                this.openCustom(id)
+                return true
+            }
+            if (!this.index.some(e => e.id === id)) return false
+            try {
+                await this.openBuiltin(id)
+                return true
+            } catch {
+                return false
+            }
         },
 
         /** On start-up: this session's dropped pack if one was in play, else the last built-in pack. */

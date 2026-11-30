@@ -31,7 +31,7 @@
         </div>
 
         <div class="input-section">
-          <button v-if="!nextTrack" class="sub-btn" @click="router.push({ name: 'final' })">
+          <button v-if="!nextTrack" class="sub-btn" @click="router.push({ name: 'final', params: { pack: route.params.pack } })">
             [ OPEN FINAL DEBRIEF → ]
           </button>
           <button v-else class="sub-btn" @click="goTrack(nextTrack)">
@@ -130,7 +130,7 @@
           <div v-if="wrongMsg" class="wrong-msg">✗ {{ wrongMsg }}</div>
         </div>
 
-        <router-link :to="{ name: 'home' }" class="back-link">← Return to HQ</router-link>
+        <router-link :to="{ name: 'home', params: { pack: route.params.pack } }" class="back-link">← Return to HQ</router-link>
       </div>
 
       <!-- ── VICTORY ── -->
@@ -170,7 +170,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useProgressStore } from '../stores/progressStore.js'
 import { useSoundStore }    from '../stores/soundStore.js'
 import { usePackStore }     from '../stores/packStore.js'
-import { DEFAULT_FEEDBACK } from '../packs/packModel.js'
+import { DEFAULT_FEEDBACK, resumeTask } from '../packs/packModel.js'
 import { checkAnswer }      from '../packs/answers.js'
 import BackToHQ from "../components/BackToHQ.vue";
 import EvidenceList from "../components/EvidenceList.vue";
@@ -190,22 +190,22 @@ const caseTitle = computed(() => packStore.meta.title.toUpperCase())
 
 // /final/<track> shows that track's completion screen; /final is the debrief
 const stageFor = mode => (mode ? 'track-complete' : 'debrief')
-const stage = ref(stageFor(route.params.mode))
-watch(() => route.params.mode, mode => { if (stage.value !== 'victory') stage.value = stageFor(mode) })
+const stage = ref(stageFor(route.params.track))
+watch(() => route.params.track, track => { if (stage.value !== 'victory') stage.value = stageFor(track) })
 
-const completedTrack = computed(() => packStore.track(route.params.mode))
+const completedTrack = computed(() => packStore.track(route.params.track))
 const trackDone = t => t.tasks.every(task => progressStore.isSolved(t.id, task.id))
 const nextTrack = computed(() => packStore.tracks.find(t => !trackDone(t)) ?? null)
 const nextTrackStarted = computed(() => !!nextTrack.value && progressStore.countSolved(nextTrack.value.id) > 0)
 
 function goTrack(track) {
-  const resume = track.tasks.find(t => !progressStore.isSolved(track.id, t.id)) ?? track.tasks[0]
-  router.push({ name: 'task', params: { mode: track.id, id: resume.id } })
+  const resume = resumeTask(track, progressStore.isSolved)
+  router.push({ name: 'task', params: { pack: route.params.pack, track: track.id, task: resume.id } })
 }
 
 // ── Evidence ──────────────────────────────────────────────────────────────────
 const { clues, earnedCount } = useEvidence()
-const trackClues = computed(() => clues.value.filter(c => c.mode === route.params.mode))
+const trackClues = computed(() => clues.value.filter(c => c.mode === route.params.track))
 
 // ── SQL editor ────────────────────────────────────────────────────────────────
 const db          = useDb()

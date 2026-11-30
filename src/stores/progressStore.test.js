@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
-import { useProgressStore, loadProgress } from './progressStore.js'
+import { useProgressStore, loadProgress, slugKeys } from './progressStore.js'
 
 // Minimal localStorage for the Node test environment
 beforeEach(() => {
@@ -13,32 +13,48 @@ beforeEach(() => {
     setActivePinia(createPinia())
 })
 
-describe('progressStore.resetFrom', () => {
+describe('progressStore.resetTasks', () => {
     let store
+    const slugs = ['a', 'b', 'c', 'd', 'e']
     beforeEach(() => {
         store = useProgressStore()
         store.usePack('test-pack')
-        for (let id = 1; id <= 5; id++) store.markSolved('basic', id)
-        store.markSolved('advanced', 1)
+        slugs.forEach(id => store.markSolved('basic', id))
+        store.markSolved('advanced', 'x')
         store.markCaseSolved()
     })
 
-    it('clears the chosen task and every later task in that track only', () => {
-        store.resetFrom('basic', 3)
-        expect([1, 2, 3, 4, 5].map(id => store.isSolved('basic', id))).toEqual([true, true, false, false, false])
-        expect(store.isSolved('advanced', 1)).toBe(true)
-        expect(store.isUnlocked('basic', 3)).toBe(true)
-        expect(store.isUnlocked('basic', 4)).toBe(false)
+    it('clears only the given tasks in that track ("reset progress to here")', () => {
+        store.resetTasks('basic', slugs.slice(2))
+        expect(slugs.map(id => store.isSolved('basic', id))).toEqual([true, true, false, false, false])
+        expect(store.isSolved('advanced', 'x')).toBe(true)
     })
 
     it('re-opens a solved case', () => {
-        store.resetFrom('basic', 5)
+        store.resetTasks('basic', ['e'])
         expect(store.caseSolved).toBe(false)
     })
+})
 
-    it('resetting from task 1 clears the whole track', () => {
-        store.resetFrom('basic', 1)
-        expect(store.countSolved('basic')).toBe(0)
+describe('slug keys', () => {
+    const pack = { tracks: [{ id: 'basic', tasks: [{ id: 'first' }, { id: 'second' }] }] }
+
+    it('converts position keys saved by earlier versions to task slugs', () => {
+        expect(slugKeys({ basic: { 1: { solved: true }, 2: { solved: true }, 9: { solved: true } } }, pack))
+            .toEqual({ basic: { first: { solved: true }, second: { solved: true } } })
+    })
+
+    it('leaves slug keys alone', () => {
+        const tracks = { basic: { first: { solved: true } } }
+        expect(slugKeys(tracks, pack)).toBe(tracks)
+    })
+
+    it('upgrades and re-saves when switching to a pack', () => {
+        localStorage.setItem('ghost-user:progress:p', JSON.stringify({ tracks: { basic: { 2: { solved: true } } }, caseSolved: false }))
+        const store = useProgressStore()
+        store.usePack('p', pack)
+        expect(store.isSolved('basic', 'second')).toBe(true)
+        expect(JSON.parse(localStorage.getItem('ghost-user:progress:p')).tracks).toEqual({ basic: { second: { solved: true } } })
     })
 })
 
@@ -46,15 +62,15 @@ describe('per-pack progress', () => {
     it('keeps each pack\'s progress and case status separate', () => {
         const store = useProgressStore()
         store.usePack('pack-a')
-        store.markSolved('basic', 1)
+        store.markSolved('basic', 'first')
         store.markCaseSolved()
 
         store.usePack('pack-b')
-        expect(store.isSolved('basic', 1)).toBe(false)
+        expect(store.isSolved('basic', 'first')).toBe(false)
         expect(store.caseSolved).toBe(false)
 
         store.usePack('pack-a')
-        expect(store.isSolved('basic', 1)).toBe(true)
+        expect(store.isSolved('basic', 'first')).toBe(true)
         expect(store.caseSolved).toBe(true)
     })
 

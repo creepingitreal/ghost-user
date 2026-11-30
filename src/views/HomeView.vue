@@ -89,7 +89,7 @@
           <template v-if="track.complete">
             <div class="complete-msg" :class="{ 'adv-complete-msg': track.alt }">✓ All tasks solved</div>
             <div class="complete-actions">
-              <router-link :to="{ name: 'task', params: { mode: track.id, id: 1 } }" class="track-btn" :class="track.alt ? 'adv-btn' : 'basic-btn'">
+              <router-link :to="{ name: 'task', params: { pack: packStore.pack.id, track: track.id, task: track.tasks[0].id } }" class="track-btn" :class="track.alt ? 'adv-btn' : 'basic-btn'">
                 REVIEW TRACK&nbsp;<span class="btn-arrow">→</span>
               </router-link>
               <button class="reset-btn" :class="{ 'adv-reset-btn': track.alt }" @click="confirmReset(track.id)">↺ Clear &amp; restart</button>
@@ -105,7 +105,7 @@
       </div>
 
       <div class="home-footer">
-        <router-link v-if="allComplete" :to="{ name: 'final' }" class="final-link">▶ Open the Final Debrief</router-link>
+        <router-link v-if="allComplete" :to="{ name: 'final', params: { pack: packStore.pack.id } }" class="final-link">▶ Open the Final Debrief</router-link>
         <template v-else>Complete {{ trackCards.length > 1 ? 'every track' : 'the track' }} to unlock the Final Debrief.</template>
       </div>
 
@@ -131,6 +131,7 @@ import { ref, computed } from 'vue'
 import { useProgressStore } from '../stores/progressStore.js'
 import { useTimerStore } from '../stores/timerStore.js'
 import { usePackStore } from '../stores/packStore.js'
+import { resumeTask } from '../packs/packModel.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 
 const progressStore = useProgressStore()
@@ -165,14 +166,14 @@ function statClass(stat) {
 // ── Track cards ───────────────────────────────────────────────────────────────
 const trackCards = computed(() => packStore.tracks.map(track => {
   const solved = track.tasks.filter(t => progressStore.isSolved(track.id, t.id)).length
-  const resume = track.tasks.find(t => !progressStore.isSolved(track.id, t.id)) ?? track.tasks[0]
+  const resume = resumeTask(track, progressStore.isSolved)
   return {
     ...track,
     alt: track.variant === 'secondary',
     solved,
     total: track.tasks.length,
     complete: solved === track.tasks.length,
-    startRoute: { name: 'task', params: { mode: track.id, id: resume.id } },
+    startRoute: { name: 'task', params: { pack: packStore.pack.id, track: track.id, task: resume.id } },
   }
 }))
 

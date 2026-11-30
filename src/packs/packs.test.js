@@ -60,11 +60,11 @@ describe('nexus-breach', () => {
         const answers = Object.fromEntries(
             [...pack.tracks.flatMap(t => t.tasks), pack.finale].map(t => [t.id, t.check.answer]))
         expect(answers).toEqual({
-            'map-schema': 8, 'shell-accounts': 3, 'data-outflow': -436200, 'forced-entry': '4:3',
-            'origin-ip': '185.220.101.34', 'hostile-accounts': 4, 'automated-tools': 4, 'first-contact': 443,
-            'largest-extraction': 11, 'puppet-account': 'ghost_proc_44', 'privilege-escalation': 3,
-            'erased-logs': 44, 'attack-timeline': 'DATA_EXFIL', 'exfil-volume': 436200000,
-            'ranked-accounts': 210, 'find-the-insider': 'liam.cross',
+            'count-user-columns': 8, 'count-shell-accounts': 3, 'total-data-exported': -436200, 'find-brute-forced-account': '4:3',
+            'find-external-ip': '185.220.101.34', 'count-hostile-accounts': 4, 'count-scripted-sessions': 4, 'find-first-port': 443,
+            'find-largest-extraction': 11, 'find-puppet-username': 'ghost_proc_44', 'count-privilege-escalations': 3,
+            'count-erased-entries': 44, 'find-final-action': 'DATA_EXFIL', 'total-bytes-exfiltrated': 436200000,
+            'largest-account-total': 210, 'find-the-insider': 'liam.cross',
         })
     })
 
@@ -81,7 +81,7 @@ describe('nexus-breach', () => {
     })
 
     it('Advanced 10 accepts megabytes only, not the raw kilobyte total', () => {
-        const task = pack.tracks[1].tasks.find(t => t.id === 'ranked-accounts')
+        const task = pack.tracks[1].tasks.find(t => t.id === 'largest-account-total')
         expect(checkAnswer('210', task.check)).toBe(true)
         expect(checkAnswer('210000', task.check)).toBe(false)
     })
@@ -91,7 +91,7 @@ describe('nexus-breach', () => {
     })
 
     it('Advanced 5 no longer tells players to remember the username', () => {
-        const task = pack.tracks[1].tasks.find(t => t.id === 'puppet-account')
+        const task = pack.tracks[1].tasks.find(t => t.id === 'find-puppet-username')
         expect(task.story).not.toMatch(/Final Debrief|note this username/i)
     })
 })

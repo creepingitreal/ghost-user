@@ -50,7 +50,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useProgressStore } from '../stores/progressStore.js'
 
 const props = defineProps({
@@ -69,12 +69,13 @@ const props = defineProps({
 })
 
 const router        = useRouter()
+const route         = useRoute()
 const progressStore = useProgressStore()
 const open          = ref(false)
 
 function saveAndGo() {
   open.value = false
-  router.push({ name: 'home' })
+  router.push({ name: 'home', params: { pack: route.params.pack } })
 }
 
 function discardAndGo() {
@@ -82,6 +83,6 @@ function discardAndGo() {
     progressStore.reset(props.mode)
   }
   open.value = false
-  router.push({ name: 'home' })
+  router.push({ name: 'home', params: { pack: route.params.pack } })
 }
 </script>

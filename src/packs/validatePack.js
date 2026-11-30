@@ -8,6 +8,9 @@ import { CLUE_REF } from './clueRefs.js'
 
 export const SUPPORTED_FORMAT_VERSION = 1
 
+// Used in URLs: /<pack>/hq and /<pack>/final
+const RESERVED_TRACK_IDS = ['hq', 'final']
+
 let _validate = null
 function getValidator() {
     // verbose: errors carry their schema, used for "did you mean" suggestions.
@@ -46,6 +49,9 @@ function semanticErrors(pack) {
     const trackIds = new Map()
     tracks.forEach((track, i) => {
         if (typeof track?.id !== 'string') return
+        if (RESERVED_TRACK_IDS.includes(track.id)) {
+            errors.push(`${label(pack, ['tracks', i])}: track id "${track.id}" is reserved (it's part of the app's URLs) — choose another`)
+        }
         if (trackIds.has(track.id)) {
             errors.push(`${label(pack, ['tracks', i])}: duplicate track id "${track.id}" (also used by tracks[${trackIds.get(track.id)}])`)
         } else trackIds.set(track.id, i)
@@ -142,7 +148,7 @@ function clueReferenceErrors(pack, tracks) {
 
 // ── Error formatting ──────────────────────────────────────────────────────────
 
-// Turns ['tracks', 0, 'tasks', 2, 'hints'] into `tracks[0] (basic) › tasks[2] (shell-accounts) › hints`
+// Turns ['tracks', 0, 'tasks', 2, 'hints'] into `tracks[0] (basic) › tasks[2] (count-shell-accounts) › hints`
 function label(pack, segments) {
     if (!segments.length) return 'pack'
     const parts = []
@@ -164,7 +170,7 @@ const TYPE_NAMES = { string: 'text', number: 'a number', integer: 'a whole numbe
 const typeName = t => (Array.isArray(t) ? t.map(x => TYPE_NAMES[x] ?? x).join(' or ') : TYPE_NAMES[t] ?? t)
 
 function patternMessage(pattern) {
-    if (pattern.startsWith('^[a-z0-9]+')) return 'must be lowercase letters, numbers and single hyphens, e.g. "shell-accounts"'
+    if (pattern.startsWith('^[a-z0-9]+')) return 'must be lowercase letters, numbers and single hyphens, e.g. "count-shell-accounts"'
     if (pattern.includes('\\.sql$')) return 'must be a .sql file name next to pack.json, e.g. "database.sql"'
     if (pattern.startsWith('^\\d+\\.\\d+')) return 'must look like 1.0.0'
     return `must match ${pattern}`

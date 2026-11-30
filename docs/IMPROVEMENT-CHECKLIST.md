@@ -21,9 +21,9 @@ When a section is finished, move it under **Completed** at the bottom.
 - [x] **Pack loader**
   - Built-in packs listed from `public/packs/*` (index generated at build); case picker; drag-and-drop of pack.json + database.sql, a folder, or a single-file bundle; validated, database loaded and every solution run before play; download as single file; progress saved per pack (legacy progress migrated).
 
-- [ ] **Generic routing & counts**
-  - Routes become `/:pack/:track/:id`.
-  - Remove hardcoded `/5`, `/10`, `=== 5`, and `CORRECT = 'ghost_proc_44'` — derive from pack data.
+- [x] **Generic routing & counts**
+  - Clean URLs `/:pack/hq`, `/:pack/:track/:task` (task slugs), `/:pack/final[/:track]`; legacy `#/…` links redirect; `404.html` fallback for GitHub Pages.
+  - Hardcoded counts and the finale answer removed — everything derives from the pack; progress keyed by pack and task slug.
 
 - [ ] **Declarative validators**
   - Replace inline `validate()` functions with data rules: `answer`, `resultMatches`, `rowCount`, `mustUse`.

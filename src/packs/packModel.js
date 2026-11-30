@@ -32,8 +32,10 @@ export function buildTracks(pack) {
 
 function buildTask(task, index, needed) {
     return {
-        id: index + 1,
-        slug: task.id,
+        // Tasks are identified by their stable slug (URLs, saved progress);
+        // `number` is only for display ("Task 3 / 10")
+        id: task.id,
+        number: index + 1,
         story: task.story,
         prompt: task.prompt,
         clue: task.clue.word,
@@ -48,4 +50,16 @@ function buildTask(task, index, needed) {
             return checkAnswer(answer, task.check) || (task.feedback ?? DEFAULT_FEEDBACK)
         },
     }
+}
+
+/** A task is open once every earlier task in its track is solved. */
+export function isTaskUnlocked(track, taskId, isSolved) {
+    const index = track.tasks.findIndex(t => t.id === taskId)
+    if (index < 0) return false
+    return track.tasks.slice(0, index).every(t => isSolved(track.id, t.id))
+}
+
+/** First unsolved task in a track (or the first task if all are solved). */
+export function resumeTask(track, isSolved) {
+    return track.tasks.find(t => !isSolved(track.id, t.id)) ?? track.tasks[0]
 }

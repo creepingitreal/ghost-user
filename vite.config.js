@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import packsIndex from './vite-plugins/packs-index.js'
+import spaFallback from './vite-plugins/spa-fallback.js'
 
 export default defineConfig({
-  plugins: [vue(), packsIndex()],
+  plugins: [vue(), packsIndex(), spaFallback()],
   base: '/ghost-user/',
   build: {
     // Raise the warning threshold slightly — anything over this still warns.

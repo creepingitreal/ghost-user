@@ -77,7 +77,7 @@
       },
       "tasks": [
         {
-          "id": "map-schema",
+          "id": "count-user-columns",
           "story": "03:47. The call drags you out of a dead sleep.\n\n\"We've been hit.\"\n\nYour CISO's voice is flat. Controlled. That's worse than panic.\n\nNexus Financial's production database — fifteen years of client portfolios, trading histories, and personnel records — was accessed by something that has no right to exist in your systems. No alarm fired. No access log flagged it. Whatever got in knew exactly where to look.\n\nYou have a read-only forensic mirror of the database and six hours before the regulators arrive. The lawyers are already on standby.\n\nBefore you can find what was taken, you need to know what's there. You have credentials but no documentation. Map the terrain.",
           "prompt": "You have database access but no schema. What tables exist in this database, and what does the structure of the users table actually look like? How many columns are in the users table?",
           "clue": {
@@ -98,7 +98,7 @@
           "successMessage": "Solid. The picture is beginning to form."
         },
         {
-          "id": "shell-accounts",
+          "id": "count-shell-accounts",
           "story": "The schema is in front of you. Thousands of rows.\n\nYou pull up the users table and start scanning. Most records look legitimate — names, corporate email addresses, departments, roles. Standard employee data.\n\nThen you notice it. Several rows are hollow. Where username should be, there's nothing. Where email should be, nothing. Where department should be, nothing. Not blank strings — actual NULL values. Missing data where an identity should exist.\n\nThis isn't sloppy data entry. The pattern is too deliberate. These records have just enough presence to function as accounts — they can authenticate — but there's no real person attached to them. No trail to follow.\n\nSomeone planted them. The question is how many.",
           "prompt": "Some user records appear to be shells — real accounts with no identity data behind them. How many users are missing at least one critical identity field?",
           "clue": {
@@ -119,7 +119,7 @@
           "successMessage": "Good work, Analyst. Another piece falls into place."
         },
         {
-          "id": "data-outflow",
+          "id": "total-data-exported",
           "story": "The shell accounts you exposed. Created to be used and forgotten.\n\nYou move to the transactions table. Most entries are routine — service deployments, internal transfers, data reads. The kind of activity you'd expect on any given workday.\n\nThen you spot the anomaly. A cluster of transactions, all of the same type, all carrying negative amounts. In this system's ledger, negative means outbound. Data leaving the building, measured in kilobytes. Not money — records. Client portfolios. Trading histories. Whatever this system holds.\n\nEvery one of them hit on the same night.\n\nThe total figure you calculate here will appear verbatim in the regulatory filing. It needs to be exact.",
           "prompt": "Something was flowing out of the system — transactions with a specific type and negative amounts. What was the total amount of everything that left?",
           "clue": {
@@ -140,7 +140,7 @@
           "successMessage": "Confirmed. The data doesn't lie — even when someone tries to make it."
         },
         {
-          "id": "forced-entry",
+          "id": "find-brute-forced-account",
           "story": "Hundreds of megabytes of client data, extracted in under four minutes.\n\nBut before any of that could happen, the attacker needed a way in. You check the audit_logs table — and there it is. The forensic fingerprint of a forced entry.\n\nA tight sequence of failed login attempts, all targeting the same account, all arriving within seconds of each other. Not someone mistyping their password. A machine trying combinations at speed.\n\nStandard lockout policy should have triggered after the third attempt. It didn't. Either the policy was bypassed or someone with the right access quietly turned it off.\n\nOne account bore the brunt of it. You need to know which one — and how hard they hit it.",
           "prompt": "The audit logs recorded the forced entry attempt. Which account was targeted, and how many failed attempts were made against it? Give your answer as user_id:count.",
           "clue": {
@@ -161,7 +161,7 @@
           "successMessage": "Excellent. The Ghost User's trail grows clearer."
         },
         {
-          "id": "origin-ip",
+          "id": "find-external-ip",
           "story": "The brute force got in.\n\nNow you need the origin point — where the attack actually came from. Every transaction in this database carries a record of the IP address that triggered it. Your internal infrastructure operates on a known, predictable IP range. Everything else is external.\n\nMost of the activity in this table traces back to internal addresses — employees going about their day. But mixed in with the legitimate traffic, something stands out. An address that has no business being here.\n\nFind it. That's the attacker's machine. Every other thread of the investigation leads back to it.",
           "prompt": "Internal systems operate on a predictable IP range. The transactions table records the source IP for every action. Is there anything in there that doesn't belong?",
           "clue": {
@@ -203,7 +203,7 @@
       },
       "tasks": [
         {
-          "id": "hostile-accounts",
+          "id": "count-hostile-accounts",
           "story": "The breach was coordinated. Multiple accounts. One night. Six minutes from first probe to last data burst.\n\nThe sessions table logs every authenticated connection to the system — who connected, from where, and when. On June 3rd, something hit from outside the corporate network and opened sessions across several accounts simultaneously.\n\nBefore you can trace what they took, you need to know how many accounts they had control of.",
           "prompt": "On the night of the breach, how many distinct user accounts had sessions from outside the internal range in [TERMINUS]?",
           "clue": {
@@ -224,7 +224,7 @@
           "successMessage": "Solid. The picture is beginning to form."
         },
         {
-          "id": "automated-tools",
+          "id": "count-scripted-sessions",
           "story": "The compromised accounts are known. But look at how they connected.\n\nA real employee at their desk uses a browser. Their sessions carry a user_agent string beginning with \"Mozilla\" — every major browser sends it. What you're seeing in these hostile sessions is something else entirely. Not one of them used a browser. Every single connection came from automated tooling — curl, python-requests, scripted API calls.\n\nThis isn't someone stumbling across a vulnerability and poking around out of curiosity. Someone built infrastructure for this attack. Tested it. Deployed it. This was rehearsed.",
           "prompt": "Every session from the hostile accounts in [PERIMETER] left a user_agent record. How many of them came from automated tools rather than a browser?",
           "clue": {
@@ -245,7 +245,7 @@
           "successMessage": "Good work, Analyst. Another piece falls into place."
         },
         {
-          "id": "first-contact",
+          "id": "find-first-port",
           "story": "Scripted sessions. Pre-written tools. A rehearsed, planned operation.\n\nBefore any account was touched, before any data moved, the attacker was already probing. The network_events table captures every packet crossing the perimeter — including the very first contact. Their first knock tells you how they approached.\n\nWhat they connected to first reveals their initial access vector.",
           "prompt": "Before authenticating, the attacker at [TERMINUS] made network contact. What was the very first port they reached out to?",
           "clue": {
@@ -266,7 +266,7 @@
           "successMessage": "Confirmed. The data doesn't lie — even when someone tries to make it."
         },
         {
-          "id": "largest-extraction",
+          "id": "find-largest-extraction",
           "story": "They came in through the same channel as legitimate web traffic — invisible to standard monitoring.\n\nAmong all the transactions that moved data out of the building, one stands apart. The single largest extraction. One account, one transaction, one catastrophic loss. Everything else was noise around this central act.\n\nThis is the account the entire operation was built to serve.",
           "prompt": "One transaction dwarfs all others in terms of data moved out. Which user_id was responsible for it?",
           "clue": {
@@ -287,7 +287,7 @@
           "successMessage": "Excellent. The Ghost User's trail grows clearer."
         },
         {
-          "id": "puppet-account",
+          "id": "find-puppet-username",
           "story": "The account behind the largest extraction keeps appearing everywhere in the logs.\n\nPull its full record. Created the same morning as the breach — minutes before the first failed login attempt. Email domain: nonexistent. Department: SYSTEM. Active flag: disabled. This account was created for one purpose, and that purpose was this attack.\n\nIts username is the only fingerprint it left behind.\n\nBut accounts don't create themselves. Someone had to open the door for it.",
           "prompt": "Pull the complete profile for the account in [CROWN]. What is its username?",
           "clue": {
@@ -308,7 +308,7 @@
           "successMessage": "Outstanding. You're thinking like an investigator now."
         },
         {
-          "id": "privilege-escalation",
+          "id": "count-privilege-escalations",
           "story": "That username is deliberate — designed to look like an automated system process, the kind of thing that gets ignored in log reviews.\n\nBut a service account doesn't need root privileges. To get those, the attacker had to make explicit escalation moves — overwriting role assignments, granting admin rights to multiple accounts in the span of minutes.\n\nThose events are logged. They weren't erased fast enough.",
           "prompt": "How many privilege escalation events are recorded in the audit logs?",
           "clue": {
@@ -329,7 +329,7 @@
           "successMessage": "Remarkable. Most analysts miss that."
         },
         {
-          "id": "erased-logs",
+          "id": "count-erased-entries",
           "story": "The escalations took under ninety seconds. Then came the erasure.\n\nWith root access, the attacker turned their attention to the audit trail itself — the very evidence you're using right now. They ran ALTER_AUDIT_LOG operations, deleting rows, truncating tables, trying to make the breach invisible.\n\nBut they missed something. One surviving log entry still describes exactly how much they erased.",
           "prompt": "One surviving log entry describes the scale of the deletion. How many audit entries did they erase?",
           "clue": {
@@ -350,7 +350,7 @@
           "successMessage": "The net is tightening."
         },
         {
-          "id": "attack-timeline",
+          "id": "find-final-action",
           "story": "The erasure didn't get everything.\n\nYou need the full sequence — every action from the first contact onwards, in order, through to the final disconnect. The complication: some of the accounts involved have NULL usernames (the shell accounts you exposed earlier). A standard JOIN would silently drop those rows, leaving gaps in the timeline you can't afford.\n\nYou need every event visible. When you look at the complete picture, just before the logouts, the last thing the attacker did before going dark tells you the true purpose of the operation.",
           "prompt": "Reconstruct the complete activity timeline from the first contact in [ORIGIN] onwards. What was the final action taken before the attacker's sessions ended?",
           "clue": {
@@ -371,7 +371,7 @@
           "successMessage": "Every query brings us closer."
         },
         {
-          "id": "exfil-volume",
+          "id": "total-bytes-exfiltrated",
           "story": "The timeline showed what the attacker was doing right up until they logged out.\n\nThe network layer captured what the application layer tried to hide. Four DATA_OUT bursts, each one a wave of records leaving through the same channel as the first contact, timed to the second with the outflow you totalled earlier.\n\nThis is the number that goes in the breach notification. This is the figure the regulators will quote. It needs to be exact.",
           "prompt": "The network layer recorded every byte that left the building. What is the total volume of data that was exfiltrated, in bytes?",
           "clue": {
@@ -392,7 +392,7 @@
           "successMessage": "Almost there. One final step."
         },
         {
-          "id": "ranked-accounts",
+          "id": "largest-account-total",
           "story": "You have all the pieces. Now build the final picture.\n\nA Common Table Expression lets you name an intermediate result and reference it like a table in the same query. This is the cleanest way to solve multi-step problems: first isolate which accounts had hostile sessions, then join to users and transactions, then aggregate.\n\nRun the full query. Look at the ranked output. The largest single-account exfil total — expressed in megabytes — is your final evidence figure. That number goes in the report — but the file isn't closed yet.",
           "prompt": "Using a CTE that isolates the scripted sessions in [REMOTE], link them to users and to the outflow transactions in [OUTFLOW], then rank accounts by total data extracted. What is the largest individual account total, in megabytes? (Transaction amounts are recorded in kilobytes — divide by 1,000.)",
           "clue": {

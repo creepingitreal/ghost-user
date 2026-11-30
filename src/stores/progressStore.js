@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 
-// Progress is saved per pack: { tracks: { [trackId]: { [taskId]: solvedData } }, caseSolved }
+// Progress is saved per pack: { tracks: { [trackId]: { [taskSlug]: solvedData } }, caseSolved }
 const keyFor = packId => `ghost-user:progress:${packId}`
 
 // Before packs existed, progress lived in two global keys; it belongs to nexus-breach
@@ -28,6 +28,28 @@ export function loadProgress(packId) {
     }
 }
 
+// Earlier versions keyed tasks by position (1, 2, 3…); convert those keys to the
+// pack's task slugs. Unknown positions are dropped.
+export function slugKeys(tracks, pack) {
+    if (!pack) return tracks
+    let changed = false
+    const out = {}
+    for (const [trackId, tasks] of Object.entries(tracks)) {
+        const order = pack.tracks.find(t => t.id === trackId)?.tasks.map(t => t.id) ?? []
+        out[trackId] = {}
+        for (const [key, data] of Object.entries(tasks)) {
+            if (/^\d+$/.test(key)) {
+                changed = true
+                const slug = order[Number(key) - 1]
+                if (slug) out[trackId][slug] = data
+            } else {
+                out[trackId][key] = data
+            }
+        }
+    }
+    return changed ? out : tracks
+}
+
 function save(state) {
     if (!state.packId) return
     try {
@@ -39,10 +61,14 @@ export const useProgressStore = defineStore('progress', {
     state: () => ({ packId: null, tracks: {}, caseSolved: false }),
 
     actions: {
-        // ── Switch to a pack's saved progress
-        usePack(packId) {
+        // ── Switch to a pack's saved progress (pass the pack to upgrade old position keys)
+        usePack(packId, pack = null) {
+            const saved = loadProgress(packId)
+            const tracks = slugKeys(saved.tracks, pack)
             this.packId = packId
-            Object.assign(this, loadProgress(packId))
+            this.tracks = tracks
+            this.caseSolved = saved.caseSolved
+            if (tracks !== saved.tracks) save(this.$state)
         },
 
         // ── Mark a task solved — accepts optional meta { clue, assisted, solvedAt }
@@ -61,11 +87,6 @@ export const useProgressStore = defineStore('progress', {
             return !!this.tracks[mode]?.[id]?.solved
         },
 
-        isUnlocked(mode, id) {
-            if (id === 1) return true
-            return !!this.tracks[mode]?.[id - 1]
-        },
-
         // ── Returns the full saved object for a task, or null
         getSolvedData(mode, id) {
             return this.tracks[mode]?.[id] || null
@@ -76,12 +97,12 @@ export const useProgressStore = defineStore('progress', {
             return Object.values(this.tracks[mode] ?? {}).filter(v => v?.solved).length
         },
 
-        // ── Clear task `id` and every later task in the track, so the player
-        // replays from there. The finale needs every track, so the case re-opens.
-        resetFrom(mode, id) {
+        // ── Clear the given tasks (e.g. "reset progress to here": a task and every
+        // later one). The finale needs every track, so the case re-opens.
+        resetTasks(mode, taskIds) {
             if (!this.tracks[mode]) return
             this.tracks[mode] = Object.fromEntries(
-                Object.entries(this.tracks[mode]).filter(([taskId]) => Number(taskId) < id))
+                Object.entries(this.tracks[mode]).filter(([taskId]) => !taskIds.includes(taskId)))
             this.caseSolved = false
             save(this.$state)
         },

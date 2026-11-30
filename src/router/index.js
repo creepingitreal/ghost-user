@@ -1,49 +1,74 @@
-import {createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import { pinia } from '../plugins/pinia'
 import { useProgressStore } from '../stores/progressStore'
 import { usePackStore } from '../stores/packStore.js'
+import { legacyHashRedirect, LEGACY_PACK } from './legacy.js'
+import { isTaskUnlocked, resumeTask } from '../packs/packModel.js'
 import HomeView from '../views/HomeView.vue'
 import TaskView from '../views/TaskView.vue'
 import FinalView from '../views/FinalView.vue'
 import SplashView from "../views/SplashView.vue";
+import NotFoundView from '../views/NotFoundView.vue'
+import { notFoundRoute, setNotFound } from './notFound.js'
 
+// Clean URLs, e.g. /ghost-user/nexus-breach/basic/count-user-columns. On GitHub Pages,
+// deep links are served by 404.html (a copy of index.html made at build time).
 const routes = [
     { path: '/', name: 'splash', component: SplashView },
-    { path: '/h-q', name: 'home', component: HomeView },
+    { path: '/:pack', redirect: to => ({ name: 'home', params: { pack: to.params.pack } }) },
+    { path: '/:pack/hq', name: 'home', component: HomeView },
     // /final/<track> is that track's completion screen; /final is the finale
-    { path: '/final/:mode?', name: 'final', component: FinalView },
-    { path: '/:mode/:id(\\d+)', name: 'task', component: TaskView, props: true },
-    { path: '/:pathMatch(.*)*', redirect: '/' }
+    { path: '/:pack/final/:track?', name: 'final', component: FinalView },
+    { path: '/:pack/:track/:task', name: 'task', component: TaskView },
+    { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundView },
 ]
 
 const router = createRouter({
-    history: createWebHashHistory(import.meta.env.BASE_URL),
-    routes
+    history: createWebHistory(import.meta.env.BASE_URL),
+    routes,
 })
 
-router.beforeEach((to) => {
-    if (to.name !== 'final' && to.name !== 'task') return true
-
+router.beforeEach(async (to) => {
     const packs    = usePackStore(pinia)
     const progress = useProgressStore(pinia)
-    const trackDone = track => track.tasks.every(t => progress.isSolved(track.id, t.id))
 
-    if (to.name === 'final') {
-        if (!to.params.mode) return packs.tracks.every(trackDone) ? true : { name: 'home' }
-        const track = packs.track(to.params.mode)
-        return track && trackDone(track) ? true : { name: 'home' }
+    // A fresh navigation: forget why the last one was "not found"
+    if (to.name !== 'not-found') setNotFound({})
+
+    if (to.name === 'splash' && to.hash.startsWith('#/')) {
+        if (packs.pack?.id !== LEGACY_PACK) await packs.openPackById(LEGACY_PACK)
+        return legacyHashRedirect(to.hash, id => packs.track(id))
     }
 
-    const track = packs.track(to.params.mode)
-    if (!track) return { name: 'home' }
+    if (!to.params.pack) return true
 
-    const id = Number(to.params.id)
-    const exists = track.tasks.some(t => t.id === id)
-    if (exists && progress.isUnlocked(track.id, id)) return true
+    // The URL names the pack: load it if it isn't the one in play
+    if (packs.pack?.id !== to.params.pack) {
+        const opened = await packs.openPackById(to.params.pack)
+        if (!opened) return notFoundRoute(to, { kind: 'pack', pack: to.params.pack })
+    }
 
-    // Unknown or locked task: send the player to where they left off in one redirect
-    const resumeTask = track.tasks.find(t => !progress.isSolved(track.id, t.id)) ?? track.tasks[0]
-    return { name: 'task', params: { mode: track.id, id: resumeTask.id } }
+    if (to.name === 'home') return true
+
+    const isSolved  = (trackId, taskId) => progress.isSolved(trackId, taskId)
+    const trackDone = track => track.tasks.every(t => isSolved(track.id, t.id))
+
+    if (to.name === 'final') {
+        if (!to.params.track) return packs.tracks.every(trackDone) ? true : { name: 'home', params: to.params }
+        const track = packs.track(to.params.track)
+        if (!track) return notFoundRoute(to, { kind: 'track', pack: to.params.pack, track: to.params.track })
+        return trackDone(track) ? true : { name: 'home', params: { pack: to.params.pack } }
+    }
+
+    const track = packs.track(to.params.track)
+    if (!track) return notFoundRoute(to, { kind: 'track', pack: to.params.pack, track: to.params.track })
+    if (!track.tasks.some(t => t.id === to.params.task)) {
+        return notFoundRoute(to, { kind: 'task', pack: to.params.pack, track: track.id, task: to.params.task })
+    }
+    if (isTaskUnlocked(track, to.params.task, isSolved)) return true
+
+    // Locked task: send the player to where they left off in one redirect
+    return { name: 'task', params: { pack: to.params.pack, track: track.id, task: resumeTask(track, isSolved).id } }
 })
 
 export default router
