@@ -59,6 +59,16 @@ export const useProgressStore = defineStore('progress', {
             return Object.values(this[mode]).filter(v => v?.solved).length
         },
 
+        // ── Clear task `id` and every later task in the track, so the player
+        // replays from there. The finale needs every track, so the case re-opens.
+        resetFrom(mode, id) {
+            if (!this[mode]) return
+            this[mode] = Object.fromEntries(
+                Object.entries(this[mode]).filter(([taskId]) => Number(taskId) < id))
+            this.clearCaseSolved()
+            save(this.$state)
+        },
+
         // ── Reset — accepts optional mode to clear one track, or clears both
         reset(mode) {
             if (mode) {

@@ -26,19 +26,35 @@
     <div class="progress-bar-wrap">
       <!-- nodes first in DOM so bar renders behind via z-index -->
       <div class="progress-nodes">
-        <div
-            v-for="(t, i) in tasks" :key="t.id"
-            class="progress-node"
-            :class="{
-            done:   progressStore.isSolved(mode, t.id),
-            active: i === currentIndex,
-            locked: i > currentIndex && !progressStore.isSolved(mode, t.id)
-          }"
-            @click="navigateTo(i)"
-            :title="`Task ${i+1}${progressStore.isSolved(mode, t.id) ? ' ✓' : ''}`"
-        >
-          <span v-if="progressStore.isSolved(mode, t.id)">✓</span>
-          <span v-else>{{ i + 1 }}</span>
+        <div v-for="(t, i) in tasks" :key="t.id" class="progress-node-wrap">
+          <div
+              class="progress-node"
+              :class="{
+              done:   progressStore.isSolved(mode, t.id),
+              active: i === currentIndex,
+              locked: i > currentIndex && !progressStore.isSolved(mode, t.id)
+            }"
+              :aria-haspopup="progressStore.isSolved(mode, t.id) ? 'menu' : undefined"
+              :aria-expanded="nodeMenu === i"
+              @click.stop="onNodeClick(i)"
+              :title="`Task ${i+1}${progressStore.isSolved(mode, t.id) ? ' ✓' : ''}`"
+          >
+            <span v-if="progressStore.isSolved(mode, t.id)">✓</span>
+            <span v-else>{{ i + 1 }}</span>
+          </div>
+
+          <!-- Solved node: view it, or replay the track from here -->
+          <div
+              v-if="nodeMenu === i"
+              class="node-menu"
+              :class="{ 'align-right': i >= tasks.length / 2 }"
+              role="menu"
+              @click.stop
+          >
+            <div class="node-menu-title">TASK {{ i + 1 }} ✓</div>
+            <button class="node-menu-item" role="menuitem" @click="viewTask(i)">▶ View task</button>
+            <button class="node-menu-item danger" role="menuitem" @click="askResetFrom(i)">↺ Reset progress to here</button>
+          </div>
         </div>
       </div>
 
@@ -225,6 +241,15 @@
     </transition>
 
     <ConfirmModal
+        :open="resetFromIndex !== null"
+        title="RESET TO THIS TASK?"
+        :detail="resetFromDetail"
+        confirm-label="RESET FROM HERE"
+        @confirm="confirmResetFrom"
+        @cancel="resetFromIndex = null"
+    />
+
+    <ConfirmModal
         :open="resetModalOpen"
         :detail="`All ${mode === 'basic' ? 'Basic' : 'Advanced'} track tasks, clues and timer will be cleared and you'll restart from Task 1.`"
         @confirm="resetProgress"
@@ -237,7 +262,7 @@
 <script setup>
 import '../assets/task-view.css'
 import ResultsTable from '../components/ResultsTable.vue'
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useDb }             from '../composables/useDb'
 import { useRouter, useRoute } from 'vue-router'
 import { useProgressStore }  from '../stores/progressStore.js'
@@ -401,6 +426,58 @@ function nextTask() {
   }
 }
 
+// ── Progress-bar node menu ────────────────────────────────────────────────────
+const nodeMenu       = ref(null)   // index of the node whose menu is open
+const resetFromIndex = ref(null)   // index awaiting reset confirmation
+
+function onNodeClick(i) {
+  if (progressStore.isSolved(mode.value, tasks.value[i].id)) {
+    nodeMenu.value = nodeMenu.value === i ? null : i
+  } else {
+    navigateTo(i)
+  }
+}
+
+function viewTask(i) {
+  nodeMenu.value = null
+  navigateTo(i)
+}
+
+function askResetFrom(i) {
+  nodeMenu.value = null
+  resetFromIndex.value = i
+}
+
+const resetFromDetail = computed(() => {
+  if (resetFromIndex.value === null) return ''
+  const from  = resetFromIndex.value + 1
+  const total = totalTasks.value
+  const range = from === total ? `Task ${from}` : `Tasks ${from}–${total}`
+  const track = mode.value === 'basic' ? 'Basic' : 'Advanced'
+  const caseNote = progressStore.isCaseSolved() ? ' The case will be re-opened.' : ''
+  return `${range} of the ${track} track will be cleared, along with their clues, and you'll replay from Task ${from}.${caseNote}`
+})
+
+function confirmResetFrom() {
+  const target = tasks.value[resetFromIndex.value]
+  resetFromIndex.value = null
+  progressStore.resetFrom(mode.value, target.id)
+  timerStore.start()
+  if (target.id === task.value.id) resetLocalState()
+  else router.push({ name: 'task', params: { mode: mode.value, id: target.id } })
+}
+
+const closeNodeMenu = () => { nodeMenu.value = null }
+const onKeydown = e => { if (e.key === 'Escape') closeNodeMenu() }
+onMounted(() => {
+  document.addEventListener('click', closeNodeMenu)
+  document.addEventListener('keydown', onKeydown)
+})
+onUnmounted(() => {
+  document.removeEventListener('click', closeNodeMenu)
+  document.removeEventListener('keydown', onKeydown)
+})
+
 function navigateTo(index) {
   const target = tasks.value[index]
   if (progressStore.isSolved(mode.value, target.id) || index <= currentIndex.value) {
@@ -430,7 +507,7 @@ function toggleSolution() {
 }
 
 // ── Reset LOCAL state when task changes (store state persists) ────────────────
-watch(() => route.params.id, () => {
+function resetLocalState() {
   sqlInput.value       = ''
   userAnswer.value     = ''
   queryResult.value    = null
@@ -443,7 +520,10 @@ watch(() => route.params.id, () => {
   solutionOpen.value   = false
   storyCollapsed.value = taskSolved.value   // collapse if already solved
   showSchema.value     = false
-}, { immediate: false })
+  nodeMenu.value       = null
+}
+
+watch(() => route.params.id, resetLocalState)
 
 onMounted(() => {
   timerStore.start()
