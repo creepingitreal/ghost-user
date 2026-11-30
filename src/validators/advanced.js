@@ -121,10 +121,9 @@ export const advancedTasks = [
             'You want to count rows matching a specific escalation action type — run SELECT DISTINCT action FROM audit_logs to see what values exist.',
             'Once you know the exact action string, COUNT(*) with a WHERE clause gives you the total.',
         ],
-        solution: `SELECT user_id, detail, created_at
+        solution: `SELECT COUNT(*) AS escalations
                    FROM audit_logs
-                   WHERE action = 'PRIV_ESCALATION'
-                   ORDER BY created_at;`,
+                   WHERE action = 'PRIV_ESCALATION';`,
         validate(res, answer) {
             if (parseInt(answer?.trim(), 10) === 3) return true
             return 'Filter the audit_logs table by the privilege escalation action type and count the matching rows.'

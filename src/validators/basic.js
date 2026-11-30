@@ -2,7 +2,7 @@
 //
 // CIPHER DESIGN:
 //   Clue first letters spell G · H · O · S · T
-//   B1: GHOST_PROTOCOL → G
+//   B1: GHOST          → G
 //   B2: HOLLOW         → H
 //   B3: OUTFLOW        → O
 //   B4: SIEGE          → S
@@ -55,8 +55,8 @@ export const basicTasks = [
 
     {
         id: 3,
-        story: `Three shell accounts. Created to be used and forgotten.\n\nYou move to the transactions table. Most entries are routine — service deployments, internal transfers, data reads. The kind of activity you'd expect on any given workday.\n\nThen you spot the anomaly. A cluster of transactions, all of the same type, all carrying negative amounts. In this system's ledger, negative means outbound. Data leaving the building. Not money — records. Client portfolios. Trading histories. Whatever this system holds.\n\nEvery one of them hit on the same night.\n\nThe total figure you calculate here will appear verbatim in the regulatory filing. It needs to be exact.`,
-        prompt: `Something was flowing out of the system — transactions with a specific type and negative amounts. What was the total value of everything that left?`,
+        story: `Three shell accounts. Created to be used and forgotten.\n\nYou move to the transactions table. Most entries are routine — service deployments, internal transfers, data reads. The kind of activity you'd expect on any given workday.\n\nThen you spot the anomaly. A cluster of transactions, all of the same type, all carrying negative amounts. In this system's ledger, negative means outbound. Data leaving the building, measured in kilobytes. Not money — records. Client portfolios. Trading histories. Whatever this system holds.\n\nEvery one of them hit on the same night.\n\nThe total figure you calculate here will appear verbatim in the regulatory filing. It needs to be exact.`,
+        prompt: `Something was flowing out of the system — transactions with a specific type and negative amounts. What was the total amount of everything that left?`,
         expectedAnswer: '-436200',
         clue: 'OUTFLOW',
         hints: [
@@ -78,7 +78,7 @@ export const basicTasks = [
 
     {
         id: 4,
-        story: `$436,200 in data value. Extracted in under four minutes.\n\nBut before any of that could happen, the attacker needed a way in. You check the audit_logs table — and there it is. The forensic fingerprint of a forced entry.\n\nA tight sequence of failed login attempts, all targeting the same account, all arriving within seconds of each other. Not someone mistyping their password. A machine trying combinations at speed.\n\nStandard lockout policy should have triggered after the third attempt. It didn't. Either the policy was bypassed or someone with the right access quietly turned it off.\n\nOne account bore the brunt of it. You need to know which one — and how hard they hit it.`,
+        story: `436,200 KB — over 400 megabytes of client data. Extracted in under four minutes.\n\nBut before any of that could happen, the attacker needed a way in. You check the audit_logs table — and there it is. The forensic fingerprint of a forced entry.\n\nA tight sequence of failed login attempts, all targeting the same account, all arriving within seconds of each other. Not someone mistyping their password. A machine trying combinations at speed.\n\nStandard lockout policy should have triggered after the third attempt. It didn't. Either the policy was bypassed or someone with the right access quietly turned it off.\n\nOne account bore the brunt of it. You need to know which one — and how hard they hit it.`,
         prompt: `The audit logs recorded the forced entry attempt. Which account was targeted, and how many failed attempts were made against it? Give your answer as user_id:count.`,
         expectedAnswer: '4:3',
         clue: 'SIEGE',

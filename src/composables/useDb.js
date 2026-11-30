@@ -123,7 +123,7 @@ function seed() {
         {id:16, user_id:11, type:'priv_grant',   amount:0,      target:'root_shell',       ip_address:'185.220.101.34', created_at:'2024-06-03 02:13:05', status:'success'},
         {id:17, user_id:3,  type:'transfer',     amount:12000,  target:'account_91',       ip_address:'10.0.0.8',       created_at:'2024-05-15 14:00:00', status:'success'},
         {id:18, user_id:9,  type:'data_read',    amount:100,    target:'ops_report',       ip_address:'10.0.0.40',      created_at:'2024-05-29 08:10:00', status:'success'},
-        {id:19, user_id:15, type:'priv_grant',   amount:0,      target:'root_shell',       ip_address:'185.220.101.34', created_at:'2024-06-03 02:13:15', status:'success'},
+        {id:19, user_id:15, type:'priv_grant',   amount:0,      target:'root_shell',       ip_address:'185.220.101.34', created_at:'2024-06-03 02:13:45', status:'success'},
         {id:20, user_id:7,  type:'data_export',  amount:-55000, target:'external_drop',    ip_address:'185.220.101.34', created_at:'2024-06-03 02:14:55', status:'success'},
     ])
 
@@ -148,7 +148,7 @@ function seed() {
         {id:11, user_id:7,  action:'CONFIG_CHANGE',   detail:'auth_config overwritten',          ip_address:'185.220.101.34', created_at:'2024-06-03 02:13:10'},
         {id:12, user_id:11, action:'CONFIG_CHANGE',   detail:'audit_config overwritten',         ip_address:'185.220.101.34', created_at:'2024-06-03 02:13:30'},
         {id:13, user_id:15, action:'LOGIN',           detail:'External phantom account login',   ip_address:'185.220.101.34', created_at:'2024-06-03 02:13:40'},
-        {id:14, user_id:15, action:'PRIV_ESCALATION', detail:'Phantom account granted root',     ip_address:'185.220.101.34', created_at:'2024-06-03 02:13:15'},
+        {id:14, user_id:15, action:'PRIV_ESCALATION', detail:'Phantom account granted root',     ip_address:'185.220.101.34', created_at:'2024-06-03 02:13:45'},
         {id:15, user_id:4,  action:'ALTER_AUDIT_LOG', detail:'Deleted 44 entries from audit_log',ip_address:'185.220.101.34', created_at:'2024-06-03 02:14:00'},
         {id:16, user_id:11, action:'ALTER_AUDIT_LOG', detail:'Truncated audit_log table',        ip_address:'185.220.101.34', created_at:'2024-06-03 02:14:10'},
         {id:17, user_id:4,  action:'DATA_EXFIL',      detail:'Bulk export to external_drop',     ip_address:'185.220.101.34', created_at:'2024-06-03 02:14:22'},

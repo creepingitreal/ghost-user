@@ -66,7 +66,7 @@ INSERT INTO transactions VALUES
                              (16, 11, 'priv_grant',    0.00,    'root_shell',       '185.220.101.34','2024-06-03 02:13:05', 'success'),
                              (17, 3,  'transfer',      12000.00,'account_91',       '10.0.0.8',      '2024-05-15 14:00:00', 'success'),
                              (18, 9,  'data_read',     100.00,  'ops_report',       '10.0.0.40',     '2024-05-29 08:10:00', 'success'),
-                             (19, 15, 'priv_grant',    0.00,    'root_shell',       '185.220.101.34','2024-06-03 02:13:15', 'success'),
+                             (19, 15, 'priv_grant',    0.00,    'root_shell',       '185.220.101.34','2024-06-03 02:13:45', 'success'),
                              (20, 7,  'data_export',  -55000.00,'external_drop',    '185.220.101.34','2024-06-03 02:14:55', 'success');
 
 -- ============================================================
@@ -96,7 +96,7 @@ INSERT INTO audit_logs VALUES
                            (11, 7,  'CONFIG_CHANGE',    'auth_config overwritten',           '185.220.101.34', '2024-06-03 02:13:10'),
                            (12, 11, 'CONFIG_CHANGE',    'audit_config overwritten',          '185.220.101.34', '2024-06-03 02:13:30'),
                            (13, 15, 'LOGIN',            'External phantom account login',    '185.220.101.34', '2024-06-03 02:13:40'),
-                           (14, 15, 'PRIV_ESCALATION',  'Phantom account granted root',      '185.220.101.34', '2024-06-03 02:13:15'),
+                           (14, 15, 'PRIV_ESCALATION',  'Phantom account granted root',      '185.220.101.34', '2024-06-03 02:13:45'),
                            (15, 4,  'ALTER_AUDIT_LOG',  'Deleted 44 entries from audit_log', '185.220.101.34', '2024-06-03 02:14:00'),
                            (16, 11, 'ALTER_AUDIT_LOG',  'Truncated audit_log table',         '185.220.101.34', '2024-06-03 02:14:10'),
                            (17, 4,  'DATA_EXFIL',       'Bulk export to external_drop',      '185.220.101.34', '2024-06-03 02:14:22'),

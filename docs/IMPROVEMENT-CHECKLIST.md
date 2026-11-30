@@ -44,11 +44,11 @@ Work top to bottom. Each item lists the files involved and a "done when" so it c
   - [x] "Divide bytes by 1,000 → MB" is wrong — `amount` is effectively KB (matches `network_events.bytes_sent` ÷ 1,000); wording now says KB → MB.
   - Done when: solution output has one row per hostile account and the units are correct.
 
-- [ ] **Fix data/narrative inconsistencies**
-  - [ ] Basic 3 says "not money — records", Basic 4 opens with "$436,200" — [basic.js](../src/validators/basic.js).
-  - [ ] User 15 `PRIV_ESCALATION` (02:13:15) occurs before its `LOGIN` (02:13:40) — [useDb.js](../src/composables/useDb.js).
-  - [ ] Advanced 6 asks for a count but the solution lists rows — use `COUNT(*)`.
-  - [ ] Stale `GHOST_PROTOCOL` comment in [basic.js](../src/validators/basic.js) (clue is now `GHOST`).
+- [x] **Fix data/narrative inconsistencies**
+  - [x] Basic 3 says "not money — records", Basic 4 opens with "$436,200" — now consistently kilobytes of data.
+  - [x] User 15 `PRIV_ESCALATION` moved to 02:13:45, after its `LOGIN` (02:13:40).
+  - [x] Advanced 6 solution now uses `COUNT(*)`.
+  - [x] Stale `GHOST_PROTOCOL` comment corrected to `GHOST`.
 
 - [ ] **Remove dead code**
   - Unrouted [LeaderBoardView.vue](../src/views/LeaderBoardView.vue), [Banner.vue](../src/components/Banner.vue), empty `onMounted` in [HomeView.vue](../src/views/HomeView.vue), route named `'/'`, "Full replacement" comments in stores.
