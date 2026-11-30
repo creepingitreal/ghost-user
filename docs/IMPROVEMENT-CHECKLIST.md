@@ -1,0 +1,139 @@
+# Ghost User — Improvement Checklist
+
+Prioritised list of changes to turn Ghost User into a portfolio-ready, extensible SQL practice platform.
+Work top to bottom. Each item lists the files involved and a "done when" so it can be picked up and verified independently.
+
+**Suggested order:** P0 in one sitting → P1 + P2 together (the pack format and engine shape each other) → write P3 tests alongside, not after.
+
+---
+
+## P0 — Broken behaviour & first impressions (quick wins)
+
+- [x] **Remove committed junk**
+  - Delete `.vite/` and `styling-solution-dd.patch`; add `.vite/` to [.gitignore](../.gitignore).
+  - Done when: `git ls-files | grep -E '^\.vite|\.patch$'` returns nothing.
+
+- [ ] **Rewrite README**
+  - Replace Vite boilerplate in [README.md](../README.md) with: problem statement, live demo link, GIF, tech stack, setup, how to add assignments.
+  - Done when: a new visitor can understand, run, and extend the project from the README alone.
+
+- [ ] **Fix sound name mismatches**
+  - [TaskView.vue](../src/views/TaskView.vue) calls `play('run')` → should be `runQuery`.
+  - [FinalView.vue](../src/views/FinalView.vue) calls `play('victory')` → add a `victory` sound in [soundStore.js](../src/stores/soundStore.js).
+  - Delete unused [useSound.js](../src/composables/useSound.js).
+  - Done when: every `soundStore.play(name)` call maps to an entry in `sounds`.
+
+- [ ] **Fix or remove RefreshModal** — [RefreshModal.vue](../src/components/RefreshModal.vue)
+  - [ ] `beforeunload` fires on every page (including splash) — scope it or remove it.
+  - [ ] Popstate checks for `/task/` / `/puzzle/`, which never exist — routes are `/basic/:id` and `/advanced/:id`.
+  - [ ] Copy claims reload erases progress; it doesn't (localStorage persists) — make copy match behaviour.
+  - Done when: the modal only appears when intended and its message is accurate.
+
+- [ ] **Guard the final route**
+  - Add a check in [router/index.js](../src/router/index.js) so `/final/advanced` requires the Advanced track complete (and `/final/basic` requires Basic).
+  - Done when: visiting `/#/final` on fresh progress redirects to HQ.
+
+- [ ] **Validate task ids**
+  - Unknown ids (e.g. `/basic/6`) silently render task 1; large ids redirect step-by-step.
+  - Done when: out-of-range ids redirect once to the first unsolved task.
+
+- [ ] **Fix Advanced task 10** — [advanced.js](../src/validators/advanced.js)
+  - [ ] Solution uses `GROUP BY u.username`, merging NULL-username users 4 and 15 → group by `u.id`.
+  - [ ] "Divide bytes by 1,000 → MB" is wrong (`amount` isn't bytes; bytes ÷ 1,000 = KB) — fix wording.
+  - Done when: solution output has one row per hostile account and the units are correct.
+
+- [ ] **Fix data/narrative inconsistencies**
+  - [ ] Basic 3 says "not money — records", Basic 4 opens with "$436,200" — [basic.js](../src/validators/basic.js).
+  - [ ] User 15 `PRIV_ESCALATION` (02:13:15) occurs before its `LOGIN` (02:13:40) — [useDb.js](../src/composables/useDb.js).
+  - [ ] Advanced 6 asks for a count but the solution lists rows — use `COUNT(*)`.
+  - [ ] Stale `GHOST_PROTOCOL` comment in [basic.js](../src/validators/basic.js) (clue is now `GHOST`).
+
+- [ ] **Remove dead code**
+  - Unrouted [LeaderBoardView.vue](../src/views/LeaderBoardView.vue), [Banner.vue](../src/components/Banner.vue), empty `onMounted` in [HomeView.vue](../src/views/HomeView.vue), route named `'/'`, "Full replacement" comments in stores.
+
+---
+
+## P1 — Core architecture (main portfolio value)
+
+- [ ] **Define a content pack format**
+  - JSON/YAML + JSON Schema: `meta`, `schema.sql`, `seed.sql`, `tracks[]`, `tasks[]`, `finale`.
+  - Done when: a schema file exists and an invalid pack produces readable validation errors.
+
+- [ ] **Migrate "Ghost User" into the first pack**
+  - Make the pack `.sql` the single source of truth; delete duplicated schema in [useDb.js](../src/composables/useDb.js) (CREATE + fake DESCRIBE) and the unused [public/db/ghost-user-db.sql](../public/db/ghost-user-db.sql).
+
+- [ ] **Pack loader**
+  - Load from `public/packs/*` and via drag-and-drop upload; validate against the schema.
+
+- [ ] **Generic routing & counts**
+  - Routes become `/:pack/:track/:id`.
+  - Remove hardcoded `/5`, `/10`, `=== 5`, and `CORRECT = 'ghost_proc_44'` — derive from pack data.
+
+- [ ] **Declarative validators**
+  - Replace inline `validate()` functions with data rules: `answer`, `resultMatches`, `rowCount`, `mustUse`.
+  - Done when: tasks contain no executable code.
+
+- [ ] **Validate the learner's query result, not just the typed answer**
+  - Run the reference solution and diff result sets (order-insensitive unless `ORDER BY` is required, numeric tolerance).
+  - Done when: entering the correct answer without running a matching query does not pass (where the task requires it).
+
+- [ ] **Ship a second pack** (e.g. e-commerce orders) to prove pluggability.
+
+---
+
+## P2 — Engine & correctness
+
+- [ ] Replace AlaSQL with **sql.js (SQLite WASM)** or **DuckDB-WASM**; update the "MySQL dialect" claim in [HomeView.vue](../src/views/HomeView.vue).
+- [ ] Derive `SHOW TABLES` / `DESCRIBE` output from the engine, not hardcoded strings.
+- [ ] Enforce read-only: block DDL/DML or restore from a snapshot per run (currently `DROP TABLE users` breaks all later tasks until reload).
+- [ ] Display all result sets for multi-statement queries (currently only the last is shown).
+- [ ] Keep column headers on empty results — [ResultsTable.vue](../src/components/ResultsTable.vue); distinguish "0 rows" from errors.
+- [ ] Make `splitStatements` in [useDb.js](../src/composables/useDb.js) ignore `;` inside `--` and `/* */` comments.
+
+---
+
+## P3 — Testing & CI
+
+- [ ] Add Vitest; unit-test the statement splitter, validators, progress store, and router guards.
+- [ ] Add a **pack test**: run every solution against its seed and assert the expected answer.
+- [ ] Add one Playwright E2E test completing a full track.
+- [ ] Add a GitHub Actions workflow: lint → test → build → deploy to Pages.
+- [ ] Stop committing build output to `docs/` manually — deploy the build artifact from CI.
+
+---
+
+## P4 — Code quality
+
+- [ ] Migrate to TypeScript (or add JSDoc types for Pack / Task / Progress models).
+- [ ] Add ESLint + Prettier with `lint` and `format` scripts in [package.json](../package.json).
+- [ ] Clean up [progressStore.js](../src/stores/progressStore.js):
+  - [ ] Single versioned storage key with a migration path.
+  - [ ] Persist hint usage (`save()` currently drops it).
+  - [ ] Persist solve times, or remove `getSolveTime`.
+  - [ ] One reset path (RefreshModal currently clears keys by prefix separately).
+- [ ] Fix [timerStore.js](../src/stores/timerStore.js): pause on leaving a task, scope per track, persist time on solve.
+- [ ] Replace sound name strings with a typed enum.
+- [ ] Bump `version` from `0.0.0` and start a `CHANGELOG.md`.
+
+---
+
+## P5 — Learner experience
+
+- [ ] CodeMirror 6 SQL editor with highlighting and schema-aware autocomplete.
+- [ ] Schema sidebar / ER diagram generated from the active pack.
+- [ ] End-of-track summary: time, attempts, hints used, assisted tasks, shareable result.
+- [ ] Accessibility:
+  - [ ] Keyboard navigation.
+  - [ ] ARIA labels and focus trapping on modals.
+  - [ ] Respect `prefers-reduced-motion` for the matrix animation in [FinalView.vue](../src/views/FinalView.vue).
+  - [ ] Colour contrast audit (light and dark themes).
+
+---
+
+## P6 — Authoring & presentation
+
+- [ ] `npm run pack:validate <dir>` — schema check plus running all solutions.
+- [ ] Authoring guide (`docs/authoring.md`) with a worked example pack.
+- [ ] Optional in-app pack builder.
+- [ ] README architecture diagram (pack → loader → engine → validator → store) and a "Decisions & trade-offs" section (client-only, WASM engine, client-side answers).
+- [ ] Use small, focused commits with descriptive messages and PRs from now on.
