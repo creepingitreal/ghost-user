@@ -34,14 +34,11 @@ public/packs/
 
 ## Quick start
 
-1. Copy [`src/packs/fixtures/minimal-pack.json`](../../src/packs/fixtures/minimal-pack.json) to `public/packs/my-case/pack.json`. It's the smallest valid pack. For a full example, see [`nexus-breach/pack.json`](nexus-breach/pack.json).
+1. Download the two templates: [`pack.json`](../templates/pack.json) and [`database.sql`](../templates/database.sql) (or **Download all** on the guide's Templates page for both in one zip). Together they're a small working case that passes every check. For a complete case, see the example [`nexus-breach/pack.json`](nexus-breach/pack.json).
 2. Set a new `id` (e.g. `"my-case"`). **The id is used in URLs and saved progress — never change it after people start playing.**
-3. Point `$schema` at the schema so VS Code autocompletes fields and underlines mistakes as you type:
-   ```json
-   "$schema": "../pack.schema.json"
-   ```
-4. Move the SQL into `database.sql` and replace `"database": { "sql": "…" }` with `"database": { "file": "database.sql" }`.
-5. Write your story, tracks and tasks.
+3. Replace the tables in `database.sql` with your own data.
+4. Write your story, tracks and tasks in `pack.json`. The template's `"$schema"` line makes editors such as VS Code autocomplete fields and underline mistakes as you type.
+5. Drop both files on the case picker to try it, or put them in `public/packs/<id>/` to ship it with the app.
 
 ## pack.json reference
 
@@ -50,7 +47,7 @@ All text is **plain text**. Use `\n` for line breaks; the app handles all stylin
 | Field | Required | Description |
 |---|---|---|
 | `formatVersion` | ✅ | Pack format version. Currently `1`. |
-| `id` | ✅ | Lowercase slug, e.g. `nexus-breach`. Never change it after release. |
+| `id` | ✅ | Lowercase slug, e.g. `nexus-breach`. Used in URLs (`/<pack>/hq`); `guide` is reserved. Never change it after release. |
 | `version` | | Your content version, e.g. `1.0.0`. Display only — editing text doesn't reset anyone's progress. |
 | `meta.title` / `meta.description` | ✅ | Shown on the case picker. |
 | `meta.author`, `estimatedMinutes`, `difficulty`, `tags` | | Extra details for the case picker. |

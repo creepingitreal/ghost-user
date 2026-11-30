@@ -104,7 +104,7 @@ Not supported: `USE`, `SHOW DATABASES`, stored procedures, user variables and `i
 
 Cases are **content packs**: a `pack.json` (story, tracks, tasks, finale) plus a `database.sql`, in `public/packs/<id>/`. No code changes are needed to rewrite the story, add tasks or change the data.
 
-- **Authoring guide:** [public/packs/README.md](public/packs/README.md)
+- **Authoring guide:** [public/packs/README.md](public/packs/README.md), also shown in the app at `/guide` (linked from the case picker)
 - **Schema:** [public/packs/pack.schema.json](public/packs/pack.schema.json) — point `$schema` at it for autocomplete in VS Code
 - `npm test` validates every pack and runs every reference solution against its database.
 

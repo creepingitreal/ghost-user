@@ -10,6 +10,8 @@ export const SUPPORTED_FORMAT_VERSION = 1
 
 // Used in URLs: /<pack>/hq and /<pack>/final
 const RESERVED_TRACK_IDS = ['hq', 'final']
+// Top-level app pages share the URL space with pack ids (/guide vs /<pack>)
+export const RESERVED_PACK_IDS = ['guide']
 
 let _validate = null
 function getValidator() {
@@ -46,6 +48,10 @@ export function validatePack(pack) {
 function semanticErrors(pack) {
     const errors = []
     const tracks = Array.isArray(pack.tracks) ? pack.tracks : []
+
+    if (RESERVED_PACK_IDS.includes(pack.id)) {
+        errors.push(`pack: id "${pack.id}" is reserved (it's part of the app's URLs) — choose another`)
+    }
 
     const trackIds = new Map()
     tracks.forEach((track, i) => {

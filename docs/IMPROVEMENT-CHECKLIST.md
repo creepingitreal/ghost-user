@@ -90,7 +90,9 @@ When a section is finished, move it under **Completed** at the bottom.
 ## P6 — Authoring & presentation
 
 - [ ] `npm run pack:validate <dir>` — schema check plus running all solutions.
-- [ ] Authoring guide (`docs/authoring.md`) with a worked example pack.
+- [ ] Authoring guide with a worked example pack.
+  - [x] Guide: [public/packs/README.md](../public/packs/README.md), rendered in the app at `/guide` (contents sidebar, copyable code, links that work from the site, back-to-top), with Guide / Example / Templates shortcut buttons under the title; Example and Templates sections at the end of the guide (also under PACKS in the sidebar) show pack.json + database.sql with copy / download per file and Download all (zip). Templates are in `public/templates/` and tested to pass every pack check.
+  - [ ] Worked example pack.
 - [ ] Optional in-app pack builder.
 - [ ] README architecture diagram (pack → loader → engine → validator → store) and a "Decisions & trade-offs" section (client-only, WASM engine, client-side answers).
 - [ ] Use small, focused commits with descriptive messages and PRs from now on.

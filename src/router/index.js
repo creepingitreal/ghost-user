@@ -15,6 +15,8 @@ import { notFoundRoute, setNotFound } from './notFound.js'
 // deep links are served by 404.html (a copy of index.html made at build time).
 const routes = [
     { path: '/', name: 'splash', component: SplashView },
+    // Before /:pack, so "guide" is never read as a pack id (the id is reserved)
+    { path: '/guide', name: 'guide', component: () => import('../views/GuideView.vue') },
     { path: '/:pack', redirect: to => ({ name: 'home', params: { pack: to.params.pack } }) },
     { path: '/:pack/hq', name: 'home', component: HomeView },
     // /final/<track> is that track's completion screen; /final is the finale

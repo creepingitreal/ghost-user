@@ -15,7 +15,7 @@
       [ CHOOSE FILES ]
       <input type="file" multiple accept=".json,.sql,application/json" @change="onPick" />
     </label>
-    <p class="dz-note">Kept for this browser session only. Max 5 MB. <a :href="guideUrl" target="_blank" rel="noopener">How to write a pack</a></p>
+    <p class="dz-note">Kept for this browser session only. Max 5 MB. <router-link :to="{ name: 'guide' }" target="_blank">How to write a pack</router-link></p>
 
     <p v-if="checking" class="dz-status">Checking pack — validating, loading the database and running every solution…</p>
 
@@ -41,8 +41,6 @@ const emit = defineEmits(['loaded'])
 const dragOver = ref(false)
 const checking = ref(false)
 const errors   = ref([])
-// The authoring guide ships with the site next to the packs
-const guideUrl = `${import.meta.env.BASE_URL}packs/README.md`
 
 async function handle(readFiles) {
   dragOver.value = false

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://creepingitreal.github.io/ghost-user/packs/pack.schema.json",
+  "formatVersion": 1,
+  "id": "my-case",
+  "version": "1.0.0",
+  "meta": {
+    "title": "My Case",
+    "description": "One or two sentences shown on the case picker. What happened, and what's at stake?",
+    "author": "Your name",
+    "estimatedMinutes": 10,
+    "difficulty": "Beginner",
+    "tags": ["joins", "aggregates"]
+  },
+  "database": { "file": "database.sql" },
+  "ui": {
+    "teaser": "A short hook shown under the title on HQ.",
+    "header": { "eyebrow": "MY ORGANISATION // CASE PORTAL" },
+    "status": { "active": "CASE OPEN", "resolved": "CASE CLOSED" },
+    "stats": [
+      { "label": "SUSPECTS", "value": "3", "tone": "warning" },
+      { "label": "CULPRIT", "value": "UNKNOWN", "resolvedValue": "IDENTIFIED", "tone": "danger" }
+    ],
+    "briefing": {
+      "title": "// CASE BRIEFING",
+      "resolvedTitle": "// CASE CLOSED",
+      "body": "The opening briefing on HQ. Set the scene: who you are, what went wrong, which tables you can query.\n\nA blank line starts a new paragraph."
+    }
+  },
+  "tracks": [
+    {
+      "id": "basic",
+      "title": "Investigator",
+      "level": "Basic",
+      "description": "What this track covers, shown on its HQ card.",
+      "skills": ["SELECT", "COUNT", "JOIN"],
+      "completion": {
+        "title": "TRACK COMPLETE",
+        "body": "Shown when every task in this track is solved."
+      },
+      "tasks": [
+        {
+          "id": "count-suspects",
+          "story": "The story for this task: what's just happened and why this question matters.",
+          "prompt": "How many suspects are on file?",
+          "clue": {
+            "word": "ROSTER",
+            "evidence": "Three people are on the suspect list."
+          },
+          "hints": [
+            "COUNT(*) counts the rows in a table.",
+            "SELECT COUNT(*) FROM suspects;"
+          ],
+          "solution": "SELECT COUNT(*) AS suspects FROM suspects;",
+          "check": { "answer": 3 },
+          "answerPlaceholder": "number of suspects",
+          "feedback": "Shown after a wrong answer. Nudge the learner without giving it away."
+        },
+        {
+          "id": "find-vault-visitor",
+          "story": "Someone entered the vault late at night.",
+          "prompt": "Who visited the vault? Give their name.",
+          "clue": {
+            "word": "VAULT",
+            "evidence": "Cleo Brandt was in the vault at 23:42."
+          },
+          "hints": [
+            "Join visits to suspects on suspect_id.",
+            "Filter on room = 'vault'."
+          ],
+          "solution": "SELECT s.name, v.visited_at\n  FROM visits v\n  JOIN suspects s ON s.id = v.suspect_id\n  WHERE v.room = 'vault';",
+          "check": { "answer": "Cleo Brandt" },
+          "answerPlaceholder": "full name"
+        }
+      ]
+    }
+  ],
+  "finale": {
+    "requires": "all",
+    "id": "name-the-culprit",
+    "story": "The finale unlocks once every track is complete. It's a real SQL question that brings the evidence together.",
+    "prompt": "Use [VAULT]. What is the role of the person who entered the vault?",
+    "hints": ["Look the person up in suspects."],
+    "solution": "SELECT name, role FROM suspects WHERE name = 'Cleo Brandt';",
+    "check": { "answer": "manager" },
+    "answerPlaceholder": "their role",
+    "victory": {
+      "eyebrow": "CASE CLOSED",
+      "title": "CULPRIT IDENTIFIED",
+      "message": "The closing message shown on the victory screen."
+    }
+  }
+}

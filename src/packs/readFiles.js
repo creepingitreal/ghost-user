@@ -50,7 +50,12 @@ export function readFileList(fileList) {
 
 /** Offer a JSON object as a file download. */
 export function downloadJson(data, filename) {
-    const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' })
+    downloadText(JSON.stringify(data, null, 2) + '\n', filename)
+}
+
+/** Save text (or bytes) as a file, exactly as given. */
+export function downloadText(text, filename, type = 'application/json') {
+    const blob = new Blob([text], { type })
     const url = URL.createObjectURL(blob)
     const a = Object.assign(document.createElement('a'), { href: url, download: filename })
     document.body.appendChild(a)

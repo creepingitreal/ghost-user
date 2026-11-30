@@ -99,3 +99,23 @@ describe('nexus-breach', () => {
         expect(task.story).not.toMatch(/Final Debrief|note this username/i)
     })
 })
+
+describe('starter templates (public/templates)', () => {
+    const dir = path.resolve(import.meta.dirname, '../../public/templates')
+    const pack = JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8'))
+    const sql = fs.readFileSync(path.join(dir, pack.database.file), 'utf8')
+
+    it('pass every check a dropped pack goes through, unedited', async () => {
+        const { checkPack } = await import('./loadPack.js')
+        expect(await checkPack(pack, sql, seed => createEngine({ SQL, seedSql: seed }))).toEqual([])
+    })
+
+    it('point editors at the hosted schema for autocomplete', () => {
+        const schema = JSON.parse(fs.readFileSync(path.join(PACKS_DIR, 'pack.schema.json'), 'utf8'))
+        expect(pack.$schema).toBe(schema.$id)
+    })
+
+    it("don't clash with a built-in pack id", () => {
+        expect(packDirs).not.toContain(pack.id)
+    })
+})

@@ -38,7 +38,7 @@
 .debrief {
     position: relative;
     z-index: 2;
-    max-width: 780px;
+    max-width: 1024px;
     width: 100%;
     padding: 2rem 1.5rem;
     display: flex;
@@ -72,7 +72,6 @@
     font-size: 0.8rem;
     color: var(--muted);
     line-height: 1.65;
-    max-width: 580px;
     margin: 0 auto;
 }
 
