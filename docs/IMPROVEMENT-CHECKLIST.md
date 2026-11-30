@@ -13,8 +13,8 @@ When a section is finished, move it under **Completed** at the bottom.
 - [x] Add Vitest; unit-test the statement splitter, validators, progress store, and router guards.
 - [x] Add a **pack test**: run every solution against its seed and assert the expected answer.
 - [ ] Add one Playwright E2E test completing a full track.
-- [ ] Add a GitHub Actions workflow: lint → test → build → deploy to Pages.
-- [ ] Stop committing build output to `docs/` manually — deploy the build artifact from CI.
+- [x] Add a GitHub Actions workflow: lint → test → build → deploy to Pages.
+- [x] Stop committing build output to `docs/` manually — deploy the build artifact from CI.
 
 ---
 

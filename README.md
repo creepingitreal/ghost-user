@@ -34,7 +34,7 @@ Most SQL tutorials are dry, one-off exercises. Ghost User wraps progressively ha
 | Build    | Vite                                                |
 | Tests    | Vitest                                              |
 | Linting  | ESLint (`eslint-plugin-vue`)                        |
-| Hosting  | GitHub Pages (built to `docs/`)                     |
+| Hosting  | GitHub Pages, deployed by GitHub Actions on push to `master` |
 
 ## Getting started
 
@@ -43,7 +43,7 @@ Requires Node.js 20.19+.
 ```bash
 npm install
 npm run dev      # start dev server
-npm run build    # production build → docs/
+npm run build    # production build → dist/
 npm test         # run unit tests (engine, MySQL layer, pack validation, every pack's solutions)
 npm run lint     # check code with ESLint
 npm run preview  # serve the production build

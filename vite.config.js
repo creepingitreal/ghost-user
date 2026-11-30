@@ -7,8 +7,8 @@ export default defineConfig({
   plugins: [vue(), packsIndex(), spaFallback()],
   base: '/ghost-user/',
   build: {
+    // Builds go to dist/ (Vite's default, git-ignored); CI deploys it to GitHub Pages.
     // Raise the warning threshold slightly — anything over this still warns.
-    outDir: 'docs',
     chunkSizeWarningLimit: 600,
 
     rollupOptions: {
