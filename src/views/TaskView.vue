@@ -308,7 +308,7 @@ function clearEditor() {
 
 async function runQuery() {
   if (!sqlInput.value.trim() || running.value) return
-  soundStore.play('run')
+  soundStore.play('runQuery')
   running.value     = true
   queryResult.value = null
   queryError.value  = null

@@ -17,7 +17,7 @@ Work top to bottom. Each item lists the files involved and a "done when" so it c
   - Replace Vite boilerplate in [README.md](../README.md) with: problem statement, live demo link, GIF, tech stack, setup, how to add assignments.
   - Done when: a new visitor can understand, run, and extend the project from the README alone.
 
-- [ ] **Fix sound name mismatches**
+- [x] **Fix sound name mismatches**
   - [TaskView.vue](../src/views/TaskView.vue) calls `play('run')` → should be `runQuery`.
   - [FinalView.vue](../src/views/FinalView.vue) calls `play('victory')` → add a `victory` sound in [soundStore.js](../src/stores/soundStore.js).
   - Delete unused [useSound.js](../src/composables/useSound.js).

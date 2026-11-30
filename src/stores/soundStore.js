@@ -88,6 +88,17 @@ export const sounds = {
         })
     },
 
+    // Case solved: rising arpeggio resolving on a held chord
+    victory() {
+        play(ctx => {
+            tone(ctx, 392, 0,    0.15, 0.35, 'square')  // G4
+            tone(ctx, 523, 0.15, 0.15, 0.35, 'square')  // C5
+            tone(ctx, 659, 0.3,  0.15, 0.35, 'square')  // E5
+            tone(ctx, 784, 0.45, 0.6,  0.3,  'sine')    // G5
+            tone(ctx, 1047,0.45, 0.6,  0.25, 'sine')    // C6
+        })
+    },
+
     // Unlock clue: short triumphant blip
     clueUnlock() {
         play(ctx => {
