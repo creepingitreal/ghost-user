@@ -224,7 +224,7 @@ To share a pack as one file, inline the SQL instead of referencing a file:
 "database": { "sql": "CREATE TABLE users (id INTEGER, name TEXT);\nINSERT INTO users VALUES (1, 'ann');" }
 ```
 
-Bundles are limited to 5 MB. You rarely need to build one by hand: the app also accepts `pack.json` + `database.sql` dropped together, and every card on the case picker has a **Download as single file** button. Downloading a built-in pack is a quick way to start your own.
+Bundles are limited to 5 MB. You rarely need to build one by hand: the app also accepts `pack.json` + `database.sql` dropped together. To start from a built-in pack, use **Download all** on the guide's Example packs page.
 
 A dropped pack with the same `id` as a built-in pack replaces it for the session and shares its saved progress. This is handy for testing story edits. Give the pack a new `id` to keep progress separate.
 

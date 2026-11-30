@@ -32,8 +32,13 @@
               <span v-for="t in c.tags" :key="t" class="case-tag">{{ t }}</span>
             </div>
             <div class="case-actions">
-              <button class="enter-btn" :disabled="busy" @click="openCase(c)">[ OPEN CASE ]</button>
-              <button class="case-link" :disabled="busy" @click="download(c)">⬇ Download as single file</button>
+              <button
+                  class="enter-btn"
+                  :class="c.status.tone"
+                  :disabled="busy"
+                  :title="c.status.tone === 'solved' ? 'Solved. Open it to look back over the case.' : undefined"
+                  @click="openCase(c)"
+              >{{ OPEN_LABELS[c.status.tone] }}</button>
               <button v-if="c.custom" class="case-link" :disabled="busy" @click="packStore.removeCustom(c.id)">✕ Remove this case</button>
             </div>
           </article>
@@ -56,10 +61,8 @@
 import '../assets/splash-view.css'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { usePackStore, fetchBuiltinPack, fetchPackSql } from '../stores/packStore.js'
+import { usePackStore } from '../stores/packStore.js'
 import { useProgressStore, loadProgress } from '../stores/progressStore.js'
-import { toBundle } from '../packs/loadPack.js'
-import { downloadJson } from '../packs/readFiles.js'
 import PackDropZone from '../components/PackDropZone.vue'
 
 const router    = useRouter()
@@ -139,6 +142,9 @@ const cases = computed(() => {
 })
 
 // Progress summary for a card, from that pack's saved progress
+// Open button text by status tone (colours in splash-view.css)
+const OPEN_LABELS = { new: '[ OPEN CASE ]', progress: '[ CONTINUE CASE ]', solved: '[ CASE CLOSED ]' }
+
 function statusFor(c) {
   // The pack in play reads the live store, so the card updates immediately
   const saved = c.current ? progressStore.$state : loadProgress(c.id)
@@ -174,18 +180,6 @@ async function openCase(c) {
     }
   }
   enter()
-}
-
-async function download(c) {
-  loadError.value = ''
-  busy.value = true
-  try {
-    const pack = c.custom ? packStore.customs.find(p => p.id === c.id) : await fetchBuiltinPack(c.id)
-    downloadJson(toBundle(pack, await fetchPackSql(pack)), `${c.id}.pack.json`)
-  } catch (e) {
-    loadError.value = `Download failed: ${e.message}`
-  }
-  busy.value = false
 }
 
 function onCustomLoaded(bundle) {

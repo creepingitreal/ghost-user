@@ -162,7 +162,7 @@
             "SELECT MIN(taken_at) AS first_payment\nFROM payments\nWHERE bill_id IN (\n  SELECT bill_id FROM payments\n  GROUP BY bill_id\n  HAVING COUNT(*) > 1\n);"
           ],
           "solution": "SELECT MIN(taken_at) AS first_payment\nFROM payments\nWHERE bill_id IN (\n  SELECT bill_id\n  FROM payments\n  GROUP BY bill_id\n  HAVING COUNT(*) > 1\n);",
-          "check": { "answer": "08:17" },
+          "check": { "answer": "08:17", "accept": ["08:17:05", "2025-03-12 08:17", "2025-03-12 08:17:05"] },
           "answerPlaceholder": "HH:MM",
           "feedback": "Look only at payments on bills that were paid more than once, and take the earliest taken_at. Give the hours and minutes, like 14:05.",
           "successMessage": "08:17. Clive goes to tell his team they can have lunch."

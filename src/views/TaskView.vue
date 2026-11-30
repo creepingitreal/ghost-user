@@ -60,7 +60,7 @@
       </div>
 
       <div class="progress-bg">
-        <div class="progress-fill" :style="{ width: progressPct + '%' }" :class="{ 'complete': isLastTask && taskSolved }" />
+        <div class="progress-fill" :style="{ width: progressPct + '%' }" :class="{ 'complete': allSolved }" />
       </div>
     </div>
 
@@ -313,7 +313,13 @@ const currentIndex = computed(() => {
 })
 const task       = computed(() => tasks.value[currentIndex.value])
 const isLastTask = computed(() => currentIndex.value === tasks.value.length - 1)
-const progressPct = computed(() => (currentIndex.value / totalTasks.value) * 100)
+// Fill up to the next task to solve (every node once all are solved). Nodes are spread
+// edge to edge, so node i sits at i / (n - 1) of the bar.
+const solvedCount = computed(() => tasks.value.filter(t => progressStore.isSolved(mode.value, t.id)).length)
+const allSolved   = computed(() => totalTasks.value > 0 && solvedCount.value === totalTasks.value)
+const progressPct = computed(() => totalTasks.value <= 1
+    ? (allSolved.value ? 100 : 0)
+    : (Math.min(solvedCount.value, totalTasks.value - 1) / (totalTasks.value - 1)) * 100)
 
 // ── Solved state — always read from store (survives navigation) ───────────────
 const taskSolved = computed(() => progressStore.isSolved(mode.value, task.value?.id))
