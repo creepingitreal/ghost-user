@@ -5,12 +5,16 @@ import HomeView from '../views/HomeView.vue'
 import TaskView from '../views/TaskView.vue'
 import FinalView from '../views/FinalView.vue'
 import SplashView from "../views/SplashView.vue";
+import { basicTasks } from '../validators/basic.js'
+import { advancedTasks } from '../validators/advanced.js'
+
+const tasksByMode = { basic: basicTasks, advanced: advancedTasks }
 
 const routes = [
     { path: '/', name: '/', component: SplashView },
     { path: '/h-q', name: 'home', component: HomeView },
     { path: '/:mode(basic|advanced)/:id(\\d+)', name: 'task', component: TaskView, props: true },
-    { path: '/final/:mode?', name: 'final', component: FinalView },
+    { path: '/final/:mode(basic|advanced)?', name: 'final', component: FinalView },
     { path: '/:pathMatch(.*)*', redirect: '/' }
 ]
 
@@ -20,6 +24,14 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
+    if (to.name === 'final') {
+        // FinalView defaults to the advanced debrief when no mode is given
+        const mode = to.params.mode || 'advanced'
+        const progress = useProgressStore(pinia)
+        const complete = tasksByMode[mode].every(t => progress.isSolved(mode, t.id))
+        return complete ? true : { name: 'home' }
+    }
+
     if (to.name !== 'task') return true
 
     const mode = to.params.mode

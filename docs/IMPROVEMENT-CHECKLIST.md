@@ -31,7 +31,7 @@ Work top to bottom. Each item lists the files involved and a "done when" so it c
   - [x] HQ "Start new session" clears all progress; status indicator returns to blinking "BREACH ACTIVE".
   - [x] Resetting the Advanced track also clears the solved-case flag.
 
-- [ ] **Guard the final route**
+- [x] **Guard the final route**
   - Add a check in [router/index.js](../src/router/index.js) so `/final/advanced` requires the Advanced track complete (and `/final/basic` requires Basic).
   - Done when: visiting `/#/final` on fresh progress redirects to HQ.
 
