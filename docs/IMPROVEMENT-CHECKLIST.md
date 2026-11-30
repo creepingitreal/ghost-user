@@ -39,9 +39,9 @@ Work top to bottom. Each item lists the files involved and a "done when" so it c
   - Unknown ids (e.g. `/basic/6`) silently render task 1; large ids redirect step-by-step.
   - Done when: out-of-range ids redirect once to the first unsolved task.
 
-- [ ] **Fix Advanced task 10** — [advanced.js](../src/validators/advanced.js)
-  - [ ] Solution uses `GROUP BY u.username`, merging NULL-username users 4 and 15 → group by `u.id`.
-  - [ ] "Divide bytes by 1,000 → MB" is wrong (`amount` isn't bytes; bytes ÷ 1,000 = KB) — fix wording.
+- [x] **Fix Advanced task 10** — [advanced.js](../src/validators/advanced.js)
+  - [x] Solution uses `GROUP BY u.username`, merging NULL-username users 4 and 15 → group by `u.id`.
+  - [x] "Divide bytes by 1,000 → MB" is wrong — `amount` is effectively KB (matches `network_events.bytes_sent` ÷ 1,000); wording now says KB → MB.
   - Done when: solution output has one row per hostile account and the units are correct.
 
 - [ ] **Fix data/narrative inconsistencies**

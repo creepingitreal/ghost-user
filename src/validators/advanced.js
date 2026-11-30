@@ -200,29 +200,32 @@ export const advancedTasks = [
     {
         id: 10,
         story: `You have all the pieces. Now build the final picture.\n\nA Common Table Expression lets you name an intermediate result and reference it like a table in the same query. This is the cleanest way to solve multi-step problems: first isolate which accounts had hostile sessions, then join to users and transactions, then aggregate.\n\nRun the full query. Look at the ranked output. The largest single-account exfil total — expressed in megabytes — is your final evidence figure. That number closes the file.`,
-        prompt: `Using a CTE that links hostile sessions → users → transactions, rank accounts by total data extracted. What is the largest individual account total, in megabytes (divide bytes by 1,000)?`,
+        prompt: `Using a CTE that links hostile sessions → users → transactions, rank accounts by total data extracted. What is the largest individual account total, in megabytes? (Transaction amounts are recorded in kilobytes — divide by 1,000.)`,
         expectedAnswer: '210',
         clue: 'MASTERMIND',
         hints: [
             'Start with: WITH hostile AS ( SELECT DISTINCT user_id FROM sessions WHERE ip_address NOT LIKE \'10.%\' )',
-            'Join the CTE result to users (for usernames) and to transactions (for amounts). Group by username.',
-            'SUM(ABS(amount)) gives total extracted per account. The top row has the answer — divide that number by 1000 for MB.',
+            'Join the CTE result to users (for usernames) and to transactions (for amounts). Group by user id, not username — some hostile accounts have NULL usernames and would be merged into one row. COALESCE gives them a readable label.',
+            'Filter to data_export transactions and SUM(ABS(amount)) for the total extracted per account (in KB). The top row has the answer — divide by 1,000 for MB.',
         ],
         solution: `WITH hostile AS (SELECT DISTINCT user_id
                                     FROM sessions
                                     WHERE ip_address NOT LIKE '10.%')
-                   SELECT u.username, SUM(ABS(t.amount)) AS total_exfil
+                   SELECT u.id,
+                          COALESCE(u.username, '[UNKNOWN]') AS username,
+                          SUM(ABS(t.amount))                AS total_exfil_kb
                    FROM hostile h
                             JOIN users u ON h.user_id = u.id
                             JOIN transactions t ON t.user_id = u.id
-                   GROUP BY u.username
-                   ORDER BY total_exfil DESC;`,
+                   WHERE t.type = 'data_export'
+                   GROUP BY u.id, u.username
+                   ORDER BY total_exfil_kb DESC;`,
         validate(res, answer) {
             const n = parseInt(answer?.trim(), 10)
             if (n === 210) return true
             // Accept if they enter the raw value without converting
             if (n === 210000) return true
-            return 'Run the full CTE query, look at the largest value in the total_exfil column, and divide it by 1000 to get megabytes. Do not enter a username here.'
+            return 'Run the full CTE query, take the largest value in the total column (kilobytes) and divide it by 1,000 to get megabytes. Do not enter a username here.'
         },
     },
 ]
