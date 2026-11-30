@@ -50,8 +50,9 @@ Work top to bottom. Each item lists the files involved and a "done when" so it c
   - [x] Advanced 6 solution now uses `COUNT(*)`.
   - [x] Stale `GHOST_PROTOCOL` comment corrected to `GHOST`.
 
-- [ ] **Remove dead code**
-  - Unrouted [LeaderBoardView.vue](../src/views/LeaderBoardView.vue), [Banner.vue](../src/components/Banner.vue), empty `onMounted` in [HomeView.vue](../src/views/HomeView.vue), route named `'/'`, "Full replacement" comments in stores.
+- [x] **Remove dead code**
+  - Removed unrouted `LeaderBoardView.vue` and `Banner.vue`, empty `onMounted` in HomeView, route named `'/'` (now `splash`), "Full replacement" comment.
+  - Removed unused store methods (`markHintUsed`, `isHintUsed`, `getSolveTime`) and unused sounds (`keypress`, `clueUnlock`).
 
 ---
 
@@ -110,8 +111,8 @@ Work top to bottom. Each item lists the files involved and a "done when" so it c
 - [ ] Add ESLint + Prettier with `lint` and `format` scripts in [package.json](../package.json).
 - [ ] Clean up [progressStore.js](../src/stores/progressStore.js):
   - [ ] Single versioned storage key with a migration path.
-  - [ ] Persist hint usage (`save()` currently drops it).
-  - [ ] Persist solve times, or remove `getSolveTime`.
+  - [ ] If hint-usage tracking is wanted beyond the `assisted` flag, add and persist it.
+  - [ ] Persist per-task solve times (needed for any future leaderboard).
   - [ ] One reset path (RefreshModal currently clears keys by prefix separately).
 - [ ] Fix [timerStore.js](../src/stores/timerStore.js): pause on leaving a task, scope per track, persist time on solve.
 - [ ] Replace sound name strings with a typed enum.

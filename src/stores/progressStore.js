@@ -1,7 +1,3 @@
-// src/stores/progressStore.js
-// Full replacement — adds countSolved(), getSolvedData(), mode arg on reset(),
-// and meta object support on markSolved(). All existing methods preserved.
-
 import { defineStore } from 'pinia'
 
 const STORAGE_KEY = 'sql_escape_progress_v1'
@@ -97,22 +93,6 @@ export const useProgressStore = defineStore('progress', {
             } catch {
                 return false
             }
-        },
-
-        markHintUsed(mode, id) {
-            const key = mode === 'basic' ? 'basicHints' : 'advancedHints'
-            if (!this[key]) this[key] = {}
-            this[key][id] = true
-            save(this.$state)
-        },
-
-        isHintUsed(mode, id) {
-            const key = mode === 'basic' ? 'basicHints' : 'advancedHints'
-            return !!this[key]?.[id]
-        },
-
-        getSolveTime(mode, id) {
-            return this[mode]?.[id]?.timeMs || null
         },
     },
 })

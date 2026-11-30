@@ -11,7 +11,7 @@ import { advancedTasks } from '../validators/advanced.js'
 const tasksByMode = { basic: basicTasks, advanced: advancedTasks }
 
 const routes = [
-    { path: '/', name: '/', component: SplashView },
+    { path: '/', name: 'splash', component: SplashView },
     { path: '/h-q', name: 'home', component: HomeView },
     { path: '/:mode(basic|advanced)/:id(\\d+)', name: 'task', component: TaskView, props: true },
     { path: '/final/:mode(basic|advanced)?', name: 'final', component: FinalView },

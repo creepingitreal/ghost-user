@@ -49,11 +49,6 @@ function tone(ctx, freq, start, duration, gain = 0.3, type = 'sine') {
 // ── Named sounds ──────────────────────────────────────────────────────────────
 
 export const sounds = {
-    // Keypress: soft click
-    keypress() {
-        play(ctx => beep(ctx, 1200, 0.04, 0.12, 'square'))
-    },
-
     // Run query: ascending two-tone blip
     runQuery() {
         play(ctx => {
@@ -96,15 +91,6 @@ export const sounds = {
             tone(ctx, 659, 0.3,  0.15, 0.35, 'square')  // E5
             tone(ctx, 784, 0.45, 0.6,  0.3,  'sine')    // G5
             tone(ctx, 1047,0.45, 0.6,  0.25, 'sine')    // C6
-        })
-    },
-
-    // Unlock clue: short triumphant blip
-    clueUnlock() {
-        play(ctx => {
-            tone(ctx, 880, 0,    0.08, 0.3, 'square')
-            tone(ctx, 1100,0.1,  0.08, 0.3, 'square')
-            tone(ctx, 1320,0.2,  0.15, 0.3, 'square')
         })
     },
 
