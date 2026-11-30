@@ -217,6 +217,7 @@
             <span v-if="solvedData?.assisted" class="assisted-badge">⚠ ASSISTED</span>
           </div>
           <p class="clue-evidence"><ClueText :text="task.evidence" /></p>
+          <p v-if="task.needed" class="clue-needed">★ Needed later — a later question uses this clue.</p>
         </div>
         <p class="feedback-msg">{{ task.successMessage }}</p>
         <button class="btn large" @click="nextTask">{{ nextLabel }}</button>

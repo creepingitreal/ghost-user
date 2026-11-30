@@ -11,7 +11,7 @@ A **content pack** is a self-contained SQL investigation: a database, one or mor
 - [pack.json reference](#packjson-reference)
 - [Writing tasks](#writing-tasks)
 - [How answers are checked](#how-answers-are-checked)
-- [Linking evidence with [CLUE] references](#linking-evidence-with-clue-references)
+- [How clues work](#how-clues-work)
 - [The finale](#the-finale)
 - [database.sql](#databasesql)
 - [Changing the story of an existing pack](#changing-the-story-of-an-existing-pack)
@@ -101,7 +101,7 @@ Tracks can be played in any order. Tasks inside a track unlock one after another
 | `story` | ✅ | Narrative shown above the editor. |
 | `prompt` | ✅ | The question the learner must answer. |
 | `clue.word` | ✅ | Word awarded when the task is solved. |
-| `clue.evidence` | ✅ | One-line fact added to the **evidence board**, which learners can see throughout the game and use in the finale. Can reference other clues — see [Linking evidence](#linking-evidence-with-clue-references). |
+| `clue.evidence` | ✅ | One-line fact added to the **evidence board**, which learners can see throughout the game. If a later question needs this clue, state the concrete value here (an IP, an id, a time). See [How clues work](#how-clues-work). |
 | `hints` | ✅ | 1–3 hints, from a gentle nudge to near-solution. Hints that look like SQL get an "Insert into editor" button automatically. |
 | `solution` | ✅ | A reference query. Shown on request (the task is then marked *assisted*) and run by the automated tests. |
 | `check` | ✅ | How the answer is checked — see below. |
@@ -111,21 +111,30 @@ Tracks can be played in any order. Tasks inside a track unlock one after another
 
 **Good hints** move from *what to think about* → *which SQL feature to use* → *nearly the whole query*.
 
-## Linking evidence with [CLUE] references
+## How clues work
 
-Make learners connect the evidence instead of reading it off one card. Write another clue's word in square brackets and it becomes a reference:
+Every task awards a clue: a word plus a one-line **evidence note**, collected on the evidence board.
+
+**Clue references are optional.** A pack where every clue stands alone, even one that states answers directly, is perfectly valid. If you want tasks to build on each other, a question can name an earlier clue by writing its word in square brackets in the `prompt`:
 
 ```json
-{ "word": "ORIGIN",   "evidence": "First hostile contact: port 443 at 02:09:00. Nothing external happened before then." },
-{ "word": "EXPUNGED", "evidence": "The erasures only reach back to the first contact in [ORIGIN]. Anything logged before that survived." }
+{ "word": "TERMINUS", "evidence": "Attacker IP: 185.220.101.34. Everything internal sits on 10.x." }
+…
+"prompt": "Before authenticating, the attacker at [TERMINUS] made network contact. What was the very first port they reached out to?"
 ```
 
-- A few **anchor** clues state concrete facts (a time, an IP range, a table). **Lead** clues point back at them, so the learner has to cross-reference the board to build the final query.
-- On the evidence board a reference appears as a chip; clicking it highlights the clue it points to. If that clue hasn't been found yet, the chip shows as locked.
-- References work in `story`, `prompt`, `hints` and `clue.evidence`. Use the exact clue word in capitals; a reference to a clue that doesn't exist is a validation error.
-- **Reference clues, don't repeat answers.** Write "the account in [CROWN]" rather than "user 11", and "the internal range from [TERMINUS]" rather than `10.%`. Learners then use the evidence board instead of reading the previous answer off the screen. Clicking a chip in a story, prompt or hint shows that clue's evidence note, so make sure each referenced note states the fact the next step needs.
-- A task may reference clues from earlier tasks in its own track, or from any other track. Referencing a clue found later in the same track is an error, because the learner can't have it yet. Clues from another track show as locked (with where to find them) until that track is played.
-- Not every clue has to feed the finale — a mix of leads and plain story facts works well.
+- The reference appears as a chip. Clicking it shows that clue's evidence note, so learners never have to remember earlier answers. If the clue hasn't been found yet (tracks can be played in any order), the chip shows where to find it.
+- Any clue referenced in a prompt is automatically flagged **★ Needed later** on the evidence board and when it's solved. Authors don't tag anything.
+- Validation only checks references that are there: they must name a real clue, and may not point to a clue found later in the same track. Clues from other tracks are fine.
+
+Recommendations if you use references (the Nexus Breach pack follows these):
+
+- Put the concrete value the solution uses in the referenced clue's evidence note.
+- Reference a clue only where the solution actually uses it, and spread dependencies across different clues rather than leaning on one.
+
+**Hints guide the query, not the clues.** Hints teach how to think about the SQL ("you need three filters: the action type, where it came from, a time window"). A `[CLUE]` reference in a hint is a validation error. Use placeholders such as `<the account id>` in a skeleton query.
+
+**Optional: keep stories from giving answers away.** If tasks build on each other, describe earlier findings instead of repeating them ("the account behind the largest extraction" rather than "user 11 keeps appearing"), so learners use the evidence board.
 
 ## How answers are checked
 

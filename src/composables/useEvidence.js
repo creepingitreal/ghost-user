@@ -19,6 +19,7 @@ export function useEvidence() {
         return tasks.map((t, i) => ({
             word: t.clue,
             evidence: t.evidence,
+            needed: t.needed,
             mode,
             earned: progress.isSolved(mode, t.id),
             source: `${prefix} ${String(i + 1).padStart(2, '0')}`,

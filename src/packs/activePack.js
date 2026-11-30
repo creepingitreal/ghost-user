@@ -2,6 +2,7 @@
 // item) will replace this static import with built-in and dropped-in packs.
 import pack from '../../public/packs/nexus-breach/pack.json'
 import { checkAnswer } from './answers.js'
+import { neededClueWords } from './clueRefs.js'
 
 export const activePack = pack
 
@@ -9,6 +10,9 @@ export const databaseUrl = `${import.meta.env.BASE_URL}packs/${pack.id}/${pack.d
 
 export const DEFAULT_FEEDBACK = 'Incorrect. Re-examine your query results.'
 export const DEFAULT_SUCCESS = 'Confirmed.'
+
+// Clues a later question depends on (referenced in a prompt)
+export const neededClues = neededClueWords(pack)
 
 /**
  * Adapt a pack track to the task shape the current views and router use
@@ -25,6 +29,7 @@ export function legacyTasks(trackId) {
         expectedAnswer: String(task.check.answer),
         clue: task.clue.word,
         evidence: task.clue.evidence,
+        needed: neededClues.has(task.clue.word),
         hints: task.hints,
         solution: task.solution,
         answerPlaceholder: task.answerPlaceholder,

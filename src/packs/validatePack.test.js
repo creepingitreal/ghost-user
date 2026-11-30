@@ -23,6 +23,14 @@ describe('validatePack — valid packs', () => {
         })).toEqual([])
     })
 
+    it('does not require clue references: standalone clues that state answers are valid', () => {
+        expect(errorsFor(p => {
+            p.tracks[0].tasks[0].story = 'The answer to the last case was 42. Now count the users.'
+            p.tracks[0].tasks[0].clue.evidence = 'There are 2 users: ann and bob.'
+            p.finale.prompt = 'User 1 is ann. Confirm their name.'
+        })).toEqual([])
+    })
+
     it('accepts a database file reference instead of inline SQL', () => {
         expect(errorsFor(p => { p.database = { file: 'database.sql' } })).toEqual([])
     })
@@ -130,10 +138,9 @@ describe('validatePack — rules beyond the schema', () => {
         })).toEqual(['finale › answerPlaceholder: must not reveal the answer ("annie")'])
     })
 
-    it('checks [CLUE] references in story, prompt, hints and evidence', () => {
+    it('checks [CLUE] references in story, prompt and evidence', () => {
         expect(errorsFor(p => {
-            p.tracks[0].tasks[0].clue.evidence = 'A plain note.'
-            p.finale.hints = ['Remember [TWO].']
+            p.finale.prompt = 'Using [TWO], what is the name of user 1?'
         })).toEqual([])
         expect(errorsFor(p => {
             p.tracks[0].tasks[0].clue.evidence = 'See [TOW].'
@@ -142,6 +149,11 @@ describe('validatePack — rules beyond the schema', () => {
             'tracks[0] (basic) › tasks[0] (count-users) › clue › evidence: references unknown clue [TOW]',
             'finale › story: references unknown clue [ORIGIN]',
         ])
+    })
+
+    it('rejects clue references in hints — hints guide the query, the prompt names the clue', () => {
+        expect(errorsFor(p => { p.finale.hints = ['Remember [TWO].'] }))
+            .toEqual(['finale › hints[0]: hints should guide the query, not reference clues — name [TWO] in the prompt instead'])
     })
 
     it('rejects references to a clue found later in the same track, allows other tracks', () => {
@@ -154,8 +166,8 @@ describe('validatePack — rules beyond the schema', () => {
             later.id = 'count-again'
             later.clue.word = 'AGAIN'
             p.tracks[0].tasks.push(later)
-            p.tracks[0].tasks[0].hints = ['Think about [AGAIN].']
-        })).toEqual(['tracks[0] (basic) › tasks[0] (count-users) › hints[0]: references [AGAIN], which is only found later in this track'])
+            p.tracks[0].tasks[0].prompt = 'Think about [AGAIN].'
+        })).toEqual(['tracks[0] (basic) › tasks[0] (count-users) › prompt: references [AGAIN], which is only found later in this track'])
 
         expect(errorsFor(p => {
             const other = structuredClone(p.tracks[0])

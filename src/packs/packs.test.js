@@ -7,6 +7,7 @@ import initSqlJs from 'sql.js'
 import { createEngine } from '../engine/sqlEngine.js'
 import { validatePack } from './validatePack.js'
 import { checkAnswer } from './answers.js'
+import { neededClueWords } from './clueRefs.js'
 
 const PACKS_DIR = path.resolve(import.meta.dirname, '../../public/packs')
 const packDirs = fs.readdirSync(PACKS_DIR, { withFileTypes: true })
@@ -83,6 +84,10 @@ describe('nexus-breach', () => {
         const task = pack.tracks[1].tasks.find(t => t.id === 'ranked-accounts')
         expect(checkAnswer('210', task.check)).toBe(true)
         expect(checkAnswer('210000', task.check)).toBe(false)
+    })
+
+    it('flags exactly the clues later questions depend on as needed', () => {
+        expect(neededClueWords(pack)).toEqual(new Set(['TERMINUS', 'PERIMETER', 'CROWN', 'ORIGIN', 'REMOTE', 'OUTFLOW', 'SIEGE']))
     })
 
     it('Advanced 5 no longer tells players to remember the username', () => {

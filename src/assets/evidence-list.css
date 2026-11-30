@@ -40,6 +40,15 @@
 .ev-word {
     color: var(--green);
     letter-spacing: 0.08em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.ev-needed {
+    font-size: 0.55rem;
+    letter-spacing: 0.06em;
+    color: var(--amber);
 }
 
 .ev-row.locked .ev-word {

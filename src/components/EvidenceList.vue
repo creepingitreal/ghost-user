@@ -8,7 +8,10 @@
         :class="{ locked: !c.earned, flash: flashing === c.word }"
     >
       <span class="ev-source">{{ c.source }}</span>
-      <span class="ev-word">{{ c.earned ? c.word : '░░░░░░░' }}</span>
+      <span class="ev-word">
+        {{ c.earned ? c.word : '░░░░░░░' }}
+        <span v-if="c.earned && c.needed" class="ev-needed" title="A later question uses this clue">★ Needed later</span>
+      </span>
       <span class="ev-note">
         <template v-if="c.earned">
           <template v-for="(part, i) in splitClueRefs(c.evidence)" :key="i">
@@ -35,7 +38,7 @@ import { ref } from 'vue'
 import { splitClueRefs } from '../packs/clueRefs.js'
 
 const props = defineProps({
-  // [{ word, evidence, earned, source }]
+  // [{ word, evidence, earned, source, needed? }]
   clues: { type: Array, required: true },
 })
 

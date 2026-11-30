@@ -99,9 +99,10 @@ function checkRules(pack, task, path) {
     return errors
 }
 
-// [CLUE] references in story, prompt, hints and evidence must name a real clue
-// word, and may not point at a clue later in the same track (it could never be
-// found yet). Clues from other tracks are fine: tracks can be played in any order.
+// [CLUE] references must name a real clue word, and may not point at a clue
+// later in the same track (it could never be found yet). Clues from other tracks
+// are fine: tracks can be played in any order. Hints may not reference clues at
+// all — they guide the query; the prompt names the clues a task needs.
 function clueReferenceErrors(pack, tracks) {
     const errors = []
     const owner = new Map()   // clue word → { track index, task index }
@@ -126,7 +127,9 @@ function clueReferenceErrors(pack, tracks) {
             for (const [, word] of text.matchAll(CLUE_REF)) {
                 const ref = owner.get(word)
                 const where = `${label(pack, path)} › ${field}`
-                if (!ref) {
+                if (field.startsWith('hints')) {
+                    errors.push(`${where}: hints should guide the query, not reference clues — name [${word}] in the prompt instead`)
+                } else if (!ref) {
                     errors.push(`${where}: references unknown clue [${word}]`)
                 } else if (pos && ref.ti === pos.ti && ref.ki >= pos.ki) {
                     errors.push(`${where}: references [${word}], which is only found ${ref.ki === pos.ki ? 'by solving this task' : 'later in this track'}`)
