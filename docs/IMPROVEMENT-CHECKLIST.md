@@ -25,8 +25,8 @@ When a section is finished, move it under **Completed** at the bottom.
   - Clean URLs `/:pack/hq`, `/:pack/:track/:task` (task slugs), `/:pack/final[/:track]`; legacy `#/…` links redirect; `404.html` fallback for GitHub Pages.
   - Hardcoded counts and the finale answer removed — everything derives from the pack; progress keyed by pack and task slug.
 
-- [ ] **Declarative validators**
-  - Replace inline `validate()` functions with data rules: `answer`, `resultMatches`, `rowCount`, `mustUse`.
+- [x] **Declarative validators**
+  - Inline `validate()` functions replaced by a declarative `check` (`answer`, `accept`, `caseSensitive`, `tolerance`); the schema rejects code-like fields. Result-based rules (`resultContains`, `resultMatches`, `mustUse`) come with the next item.
   - Done when: tasks contain no executable code.
 
 - [ ] **Validate the learner's query result, not just the typed answer**
@@ -50,8 +50,8 @@ When a section is finished, move it under **Completed** at the bottom.
 
 ## P3 — Testing & CI
 
-- [ ] Add Vitest; unit-test the statement splitter, validators, progress store, and router guards.
-- [ ] Add a **pack test**: run every solution against its seed and assert the expected answer.
+- [x] Add Vitest; unit-test the statement splitter, validators, progress store, and router guards.
+- [x] Add a **pack test**: run every solution against its seed and assert the expected answer.
 - [ ] Add one Playwright E2E test completing a full track.
 - [ ] Add a GitHub Actions workflow: lint → test → build → deploy to Pages.
 - [ ] Stop committing build output to `docs/` manually — deploy the build artifact from CI.

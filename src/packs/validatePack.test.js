@@ -108,6 +108,15 @@ describe('validatePack — readable schema errors', () => {
     it('does not allow a clue on the finale', () => {
         expect(errorsFor(p => { p.finale.clue = { word: 'X', evidence: 'Y' } })).toEqual(['finale: unknown field "clue"'])
     })
+
+    it('rejects executable validators: answers are checked only by declarative check rules', () => {
+        expect(errorsFor(p => { p.tracks[0].tasks[0].validate = 'answer => answer == 2' }))
+            .toEqual(['tracks[0] (basic) › tasks[0] (count-users): unknown field "validate"'])
+        expect(errorsFor(p => { p.finale.validate = 'answer => true' }))
+            .toEqual(['finale: unknown field "validate"'])
+        expect(errorsFor(p => { p.tracks[0].tasks[0].check.fn = 'return true' }))
+            .toEqual(['tracks[0] (basic) › tasks[0] (count-users) › check: unknown field "fn"'])
+    })
 })
 
 describe('validatePack — rules beyond the schema', () => {
