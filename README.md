@@ -53,6 +53,9 @@ src/
 │   ├── sqlEngine.js         # SQLite database wrapper: seeding, read-only mode, execution
 │   └── mysqlCompat.js       # MySQL compatibility layer (commands, functions, errors)
 ├── composables/useDb.js     # Lazy-loads sql.js + WASM + seed in the browser
+├── packs/
+│   ├── validatePack.js      # Validates content packs (JSON Schema + extra rules)
+│   └── answers.js           # Answer normalisation rules
 ├── validators/
 │   ├── basic.js             # Basic track tasks
 │   └── advanced.js          # Advanced track tasks
@@ -104,4 +107,4 @@ Tasks currently live in `src/validators/basic.js` and `src/validators/advanced.j
 
 To change the dataset, edit `public/db/ghost-user-db.sql` (SQLite-compatible SQL). `npm test` re-runs every task's reference solution against it.
 
-> **Planned:** a data-driven *content pack* format (schema + seed SQL + tasks as JSON/YAML) so new scenarios can be dropped in without touching code.
+> **In progress:** a data-driven *content pack* format (JSON + SQL) so new cases can be added, or their story rewritten, without touching code. See the [pack authoring guide](public/packs/README.md) and [pack.schema.json](public/packs/pack.schema.json).

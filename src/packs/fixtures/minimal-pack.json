@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../public/packs/pack.schema.json",
+  "formatVersion": 1,
+  "id": "test-pack",
+  "version": "1.0.0",
+  "meta": { "title": "Test Pack", "description": "Smallest valid pack, used by tests." },
+  "database": { "sql": "CREATE TABLE users (id INTEGER, name TEXT); INSERT INTO users VALUES (1, 'ann'), (2, 'bob');" },
+  "ui": {
+    "teaser": "Two users. One question.",
+    "header": { "eyebrow": "TEST // PORTAL" },
+    "status": { "active": "OPEN", "resolved": "CLOSED" },
+    "stats": [{ "label": "USERS", "value": "2", "resolvedValue": "COUNTED", "tone": "warning" }],
+    "briefing": { "title": "Briefing", "resolvedTitle": "Closed", "body": "Count the users." }
+  },
+  "tracks": [
+    {
+      "id": "basic",
+      "title": "Counter",
+      "level": "Basic",
+      "description": "Count things.",
+      "skills": ["COUNT"],
+      "completion": { "title": "DONE", "body": "You counted." },
+      "tasks": [
+        {
+          "id": "count-users",
+          "story": "Someone needs a number.",
+          "prompt": "How many users are there?",
+          "clue": { "word": "TWO", "evidence": "There are 2 users." },
+          "hints": ["COUNT(*) counts rows."],
+          "solution": "SELECT COUNT(*) FROM users;",
+          "check": { "answer": 2 },
+          "answerPlaceholder": "number of users"
+        }
+      ]
+    }
+  ],
+  "finale": {
+    "requires": "all",
+    "id": "name-the-first",
+    "story": "One user came first.",
+    "prompt": "What is the name of user 1?",
+    "hints": ["Filter by id."],
+    "solution": "SELECT name FROM users WHERE id = 1;",
+    "check": { "answer": "ann" },
+    "victory": { "eyebrow": "CASE CLOSED", "title": "FOUND", "message": "Well done." }
+  }
+}

@@ -1,0 +1,43 @@
+// Answer normalisation shared by pack validation and (later) answer checking.
+//
+// Agreed rules: trim; case-insensitive by default; numbers compare by value
+// (8 == 8.0) ignoring thousands separators (436,200 == 436200); spaces around
+// : , / - are ignored in text ("4 : 3" == "4:3").
+
+const NUMBER = /^[-+]?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$|^[-+]?\.\d+$/
+
+/** Parse a learner/author value as a number, or null if it isn't one. */
+export function parseNumber(value) {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : null
+    if (value === null || value === undefined) return null
+    const s = String(value).trim()
+    if (!NUMBER.test(s)) return null
+    return Number(s.replace(/,/g, ''))
+}
+
+/** Canonical text form used for comparison. */
+export function normalizeText(value, { caseSensitive = false } = {}) {
+    const s = String(value ?? '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/\s*([:,/-])\s*/g, '$1')
+    return caseSensitive ? s : s.toLowerCase()
+}
+
+const escapeRegExp = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * Does `text` give away `answer`? Numbers match any numeric token of equal value
+ * ("e.g. 3.0" reveals 3; "18" doesn't reveal 8); text matches as a whole word/phrase.
+ */
+export function revealsAnswer(text, answer) {
+    const n = parseNumber(answer)
+    if (n !== null) {
+        const tokens = String(text).match(/[-+]?\d[\d,]*(\.\d+)?/g) ?? []
+        return tokens.some(t => parseNumber(t) === n)
+    }
+    const needle = normalizeText(answer)
+    if (!needle) return false
+    const hay = normalizeText(text)
+    return new RegExp(`(^|[^a-z0-9_])${escapeRegExp(needle)}($|[^a-z0-9_])`).test(hay)
+}

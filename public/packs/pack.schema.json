@@ -1,0 +1,223 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://creepingitreal.github.io/ghost-user/packs/pack.schema.json",
+  "title": "Ghost User content pack",
+  "description": "A story-driven SQL investigation: a database, one or more tracks of tasks, and a finale. See public/packs/README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "id", "meta", "database", "ui", "tracks", "finale"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "formatVersion": {
+      "description": "Version of this pack format the pack follows.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "id": {
+      "description": "Stable pack id used in URLs and saved progress. Never change it after release.",
+      "$ref": "#/definitions/slug"
+    },
+    "version": {
+      "description": "Optional content version, for display only (e.g. 1.0.0).",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "description"],
+      "properties": {
+        "title": { "$ref": "#/definitions/text" },
+        "description": { "$ref": "#/definitions/text" },
+        "author": { "$ref": "#/definitions/text" },
+        "estimatedMinutes": { "type": "integer", "minimum": 1 },
+        "difficulty": { "$ref": "#/definitions/text" },
+        "tags": { "type": "array", "items": { "$ref": "#/definitions/text" }, "uniqueItems": true }
+      }
+    },
+    "database": {
+      "description": "The pack's database: a .sql file next to pack.json, or the SQL inlined (single-file bundle). Use exactly one.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "file": { "type": "string", "pattern": "^[A-Za-z0-9._-]+\\.sql$" },
+        "sql": { "$ref": "#/definitions/text" }
+      }
+    },
+    "ui": {
+      "description": "All scenario-specific screen text.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["teaser", "header", "status", "briefing"],
+      "properties": {
+        "teaser": {
+          "description": "Short text on this pack's card in the case picker.",
+          "$ref": "#/definitions/text"
+        },
+        "header": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["eyebrow"],
+          "properties": { "eyebrow": { "$ref": "#/definitions/text" } }
+        },
+        "status": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["active", "resolved"],
+          "properties": {
+            "active": { "$ref": "#/definitions/text" },
+            "resolved": { "$ref": "#/definitions/text" }
+          }
+        },
+        "stats": {
+          "description": "Boxes in the HQ incident strip. Optional; may be empty.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "value"],
+            "properties": {
+              "label": { "$ref": "#/definitions/text" },
+              "value": { "$ref": "#/definitions/text" },
+              "resolvedValue": { "$ref": "#/definitions/text" },
+              "tone": { "enum": ["danger", "warning"] }
+            }
+          }
+        },
+        "briefing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "resolvedTitle", "body"],
+          "properties": {
+            "title": { "$ref": "#/definitions/text" },
+            "resolvedTitle": { "$ref": "#/definitions/text" },
+            "body": { "$ref": "#/definitions/text" }
+          }
+        }
+      }
+    },
+    "tracks": {
+      "description": "One or more tracks. Tracks can be played in any order; tasks within a track unlock in sequence.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/track" }
+    },
+    "finale": { "$ref": "#/definitions/finale" }
+  },
+  "definitions": {
+    "text": { "type": "string", "minLength": 1 },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "level", "description", "completion", "tasks"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "title": { "$ref": "#/definitions/text" },
+        "level": { "$ref": "#/definitions/text" },
+        "description": { "$ref": "#/definitions/text" },
+        "skills": { "type": "array", "items": { "$ref": "#/definitions/text" } },
+        "completion": {
+          "description": "Shown when the track is finished.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "body"],
+          "properties": {
+            "title": { "$ref": "#/definitions/text" },
+            "body": { "$ref": "#/definitions/text" }
+          }
+        },
+        "tasks": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/task" } }
+      }
+    },
+    "hints": {
+      "description": "1 to 3 progressive hints, from a gentle nudge to near-solution.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": { "$ref": "#/definitions/text" }
+    },
+    "answerValue": { "type": ["string", "number"], "minLength": 1 },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["answer"],
+      "properties": {
+        "answer": { "$ref": "#/definitions/answerValue" },
+        "accept": {
+          "description": "Genuine alternative answers.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/answerValue" }
+        },
+        "caseSensitive": { "type": "boolean" },
+        "tolerance": {
+          "description": "Allowed numeric difference for decimal answers.",
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "story", "prompt", "clue", "hints", "solution", "check"],
+      "properties": {
+        "id": { "$ref": "#/definitions/slug" },
+        "story": { "$ref": "#/definitions/text" },
+        "prompt": { "$ref": "#/definitions/text" },
+        "clue": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["word", "evidence"],
+          "properties": {
+            "word": { "$ref": "#/definitions/text" },
+            "evidence": {
+              "description": "One-line note added to the evidence board.",
+              "$ref": "#/definitions/text"
+            }
+          }
+        },
+        "hints": { "$ref": "#/definitions/hints" },
+        "solution": { "$ref": "#/definitions/text" },
+        "check": { "$ref": "#/definitions/check" },
+        "answerPlaceholder": {
+          "description": "Grey hint text in the empty answer box. Must not contain the answer.",
+          "$ref": "#/definitions/text"
+        },
+        "feedback": { "$ref": "#/definitions/text" },
+        "successMessage": { "$ref": "#/definitions/text" }
+      }
+    },
+    "finale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requires", "id", "story", "prompt", "hints", "solution", "check", "victory"],
+      "properties": {
+        "requires": { "description": "Which tracks must be complete to unlock the finale.", "enum": ["all"] },
+        "id": { "$ref": "#/definitions/slug" },
+        "story": { "$ref": "#/definitions/text" },
+        "prompt": { "$ref": "#/definitions/text" },
+        "hints": { "$ref": "#/definitions/hints" },
+        "solution": { "$ref": "#/definitions/text" },
+        "check": { "$ref": "#/definitions/check" },
+        "answerPlaceholder": { "$ref": "#/definitions/text" },
+        "feedback": { "$ref": "#/definitions/text" },
+        "victory": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["eyebrow", "title", "message"],
+          "properties": {
+            "eyebrow": { "$ref": "#/definitions/text" },
+            "title": { "$ref": "#/definitions/text" },
+            "message": { "$ref": "#/definitions/text" }
+          }
+        }
+      }
+    }
+  }
+}

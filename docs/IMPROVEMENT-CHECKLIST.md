@@ -10,8 +10,8 @@ When a section is finished, move it under **Completed** at the bottom.
 
 ## P1 — Core architecture (main portfolio value)
 
-- [ ] **Define a content pack format**
-  - JSON/YAML + JSON Schema: `meta`, `schema.sql`, `seed.sql`, `tracks[]`, `tasks[]`, `finale`.
+- [x] **Define a content pack format**
+  - JSON + JSON Schema ([pack.schema.json](../public/packs/pack.schema.json)): `meta`, `database.sql`, `ui`, `tracks[]`, `tasks[]`, `finale`; validator in [validatePack.js](../src/packs/validatePack.js); guide in [public/packs/README.md](../public/packs/README.md).
   - Done when: a schema file exists and an invalid pack produces readable validation errors.
 
 - [ ] **Migrate "Ghost User" into the first pack**
