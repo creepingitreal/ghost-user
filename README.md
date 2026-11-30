@@ -86,8 +86,4 @@ Tasks currently live in `src/validators/basic.js` and `src/validators/advanced.j
 
 To change the dataset, edit the `seed()` function in `src/composables/useDb.js`.
 
-> **Planned:** a data-driven *content pack* format (schema + seed SQL + tasks as JSON/YAML) so new scenarios can be dropped in without touching code. See the [improvement checklist](docs/IMPROVEMENT-CHECKLIST.md).
-
-## Roadmap
-
-See [docs/IMPROVEMENT-CHECKLIST.md](docs/IMPROVEMENT-CHECKLIST.md) for the prioritised list of planned work.
+> **Planned:** a data-driven *content pack* format (schema + seed SQL + tasks as JSON/YAML) so new scenarios can be dropped in without touching code.
