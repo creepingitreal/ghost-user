@@ -36,13 +36,15 @@ router.beforeEach((to) => {
 
     const mode = to.params.mode
     const id = Number(to.params.id)
+    const tasks = tasksByMode[mode]
 
     const progress = useProgressStore(pinia)
-    if (id === 1) return true
+    const exists = tasks.some(t => t.id === id)
+    if (exists && progress.isUnlocked(mode, id)) return true
 
-    return progress.isUnlocked(mode, id)
-        ? true
-        : { name: 'task', params: { mode, id: id - 1 } }
+    // Unknown or locked task: send the player to where they left off in one redirect
+    const resumeTask = tasks.find(t => !progress.isSolved(mode, t.id)) ?? tasks[0]
+    return { name: 'task', params: { mode, id: resumeTask.id } }
 })
 
 export default router

@@ -35,7 +35,7 @@ Work top to bottom. Each item lists the files involved and a "done when" so it c
   - Add a check in [router/index.js](../src/router/index.js) so `/final/advanced` requires the Advanced track complete (and `/final/basic` requires Basic).
   - Done when: visiting `/#/final` on fresh progress redirects to HQ.
 
-- [ ] **Validate task ids**
+- [x] **Validate task ids**
   - Unknown ids (e.g. `/basic/6`) silently render task 1; large ids redirect step-by-step.
   - Done when: out-of-range ids redirect once to the first unsolved task.
 
