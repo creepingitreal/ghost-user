@@ -13,7 +13,7 @@
         <button class="btn secondary small" @click="soundStore.toggle()" :title="soundStore.muted ? 'Unmute' : 'Mute'">
           {{ soundStore.muted ? '🔇' : '🔊' }}
         </button>
-        <button class="btn secondary small" @click="resetProgress">
+        <button class="btn secondary small" @click="resetModalOpen = true" title="Reset track progress">
           🔁
         </button>
         <button class="btn secondary small" @click="theme.toggle()">
@@ -212,6 +212,13 @@
       </div>
     </transition>
 
+    <ConfirmModal
+        :open="resetModalOpen"
+        :detail="`All ${mode === 'basic' ? 'Basic' : 'Advanced'} track tasks, clues and timer will be cleared and you'll restart from Task 1.`"
+        @confirm="resetProgress"
+        @cancel="resetModalOpen = false"
+    />
+
   </div>
 </template>
 
@@ -228,6 +235,7 @@ import { basicTasks }        from '../validators/basic.js'
 import { advancedTasks }     from '../validators/advanced.js'
 import {useThemeStore} from "../stores/themeStore.js";
 import BackToHQ from "../components/BackToHQ.vue";
+import ConfirmModal from '../components/ConfirmModal.vue'
 
 const db            = useDb()
 const router        = useRouter()
@@ -281,6 +289,7 @@ const currentHint = computed(() => task.value.hints?.[hintIndex.value] ?? '')
 // Solution
 const solutionOpen = ref(false)
 
+const resetModalOpen = ref(false)
 const schemaQueries = [
   'DESCRIBE users;', 'DESCRIBE transactions;', 'DESCRIBE audit_logs;',
   'DESCRIBE sessions;', 'DESCRIBE network_events;', 'SHOW TABLES;',
@@ -428,13 +437,12 @@ onMounted(() => {
 })
 
 function resetProgress() {
-  if (confirm('Reset all progress for this track?')) {
-    progressStore.reset(mode.value)
-    timerStore.reset()
-    clearEditor()
+  resetModalOpen.value = false
+  progressStore.reset(mode.value)
+  timerStore.reset()
+  clearEditor()
 
-    router.replace({ name: 'task', params: { mode: mode.value, id: 1 } })
-  }
+  router.replace({ name: 'task', params: { mode: mode.value, id: 1 } })
 }
 
 </script>

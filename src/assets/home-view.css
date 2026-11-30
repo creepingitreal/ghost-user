@@ -509,6 +509,11 @@
 }
 
 /* ── Footer ── */
+.new-session-row {
+    display: flex;
+    justify-content: center;
+}
+
 .home-footer {
     font-size: 0.58rem;
     letter-spacing: 0.06em;

@@ -181,16 +181,32 @@
       <div class="home-footer">
         Complete the Advanced track to unlock the Final Debrief — identify the perpetrator.
       </div>
+
+      <div v-if="hasAnyProgress" class="new-session-row">
+        <button class="reset-btn new-session-btn" @click="confirmReset('all')">↺ Start new session</button>
+      </div>
     </div>
+
+    <ConfirmModal
+        :open="pendingReset !== null"
+        :title="pendingReset === 'all' ? 'START NEW SESSION?' : 'RESET PROGRESS?'"
+        :detail="resetDetail"
+        :confirm-label="pendingReset === 'all' ? 'START OVER' : 'RESET PROGRESS'"
+        @confirm="doReset"
+        @cancel="pendingReset = null"
+    />
   </div>
 </template>
 
 <script setup>
 import '../assets/home-view.css'
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { useProgressStore } from '../stores/progressStore.js'
+import { useTimerStore } from '../stores/timerStore.js'
+import ConfirmModal from '../components/ConfirmModal.vue'
 
 const progressStore = useProgressStore()
+const timerStore    = useTimerStore()
 
 const descOpen = ref({ basic: false, advanced: false })
 function toggleDesc(track) { descOpen.value[track] = !descOpen.value[track] }
@@ -234,15 +250,32 @@ const advStartRoute = computed(() => ({
 const caseSolved = computed(() => progressStore.isCaseSolved())
 
 // ── Reset ─────────────────────────────────────────────────────────────────────
-function confirmReset(mode) {
-  const label = mode === 'basic' ? 'Basic' : 'Advanced'
-  if (confirm(`Clear all ${label} track progress and start from the beginning?`)) {
-    progressStore.reset(mode)
+// pendingReset: null (closed) | 'basic' | 'advanced' | 'all'
+const pendingReset = ref(null)
+
+const hasAnyProgress = computed(() =>
+    basicSolved.value > 0 || advSolved.value > 0 || caseSolved.value
+)
+
+const resetDetail = computed(() => {
+  if (pendingReset.value === 'all') {
+    return 'All progress across both tracks, collected clues and the case status will be cleared.'
   }
+  const label = pendingReset.value === 'basic' ? 'Basic' : 'Advanced'
+  return `All ${label} track tasks and clues will be cleared and you'll restart from Task 1.`
+})
+
+function confirmReset(scope) {
+  pendingReset.value = scope
 }
 
-// Refresh counts on mount in case store was hydrated before component loaded
-onMounted(() => {
-  // progressStore already reads from localStorage on init — nothing extra needed
-})
+function doReset() {
+  if (pendingReset.value === 'all') {
+    progressStore.reset()
+    timerStore.reset()
+  } else {
+    progressStore.reset(pendingReset.value)
+  }
+  pendingReset.value = null
+}
 </script>

@@ -23,11 +23,13 @@ Work top to bottom. Each item lists the files involved and a "done when" so it c
   - Delete unused [useSound.js](../src/composables/useSound.js).
   - Done when: every `soundStore.play(name)` call maps to an entry in `sounds`.
 
-- [ ] **Fix or remove RefreshModal** — [RefreshModal.vue](../src/components/RefreshModal.vue)
-  - [ ] `beforeunload` fires on every page (including splash) — scope it or remove it.
-  - [ ] Popstate checks for `/task/` / `/puzzle/`, which never exist — routes are `/basic/:id` and `/advanced/:id`.
-  - [ ] Copy claims reload erases progress; it doesn't (localStorage persists) — make copy match behaviour.
-  - Done when: the modal only appears when intended and its message is accurate.
+- [x] **Fix or remove RefreshModal** → replaced by reusable [ConfirmModal.vue](../src/components/ConfirmModal.vue)
+  - [x] Removed `beforeunload` prompt (fired on every page).
+  - [x] Removed dead popstate handler (checked for non-existent `/task/` / `/puzzle/` routes).
+  - [x] Removed misleading "reload erases progress" copy.
+  - [x] Reset buttons (task 🔁, HQ "Clear & restart") use the themed "Are you sure you want to reset progress?" modal instead of native `confirm()`.
+  - [x] HQ "Start new session" clears all progress; status indicator returns to blinking "BREACH ACTIVE".
+  - [x] Resetting the Advanced track also clears the solved-case flag.
 
 - [ ] **Guard the final route**
   - Add a check in [router/index.js](../src/router/index.js) so `/final/advanced` requires the Advanced track complete (and `/final/basic` requires Basic).

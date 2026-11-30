@@ -67,14 +67,19 @@ export const useProgressStore = defineStore('progress', {
         reset(mode) {
             if (mode) {
                 this[mode] = {}
+                // The case can only be solved via the Advanced track
+                if (mode === 'advanced') this.clearCaseSolved()
                 save(this.$state)
             } else {
                 this.basic      = {}
                 this.advanced   = {}
-                this.caseSolved = false
+                this.clearCaseSolved()
                 save(this.$state)
-                try { localStorage.removeItem('ghost-case-solved') } catch {}
             }
+        },
+        clearCaseSolved() {
+            this.caseSolved = false
+            try { localStorage.removeItem('ghost-case-solved') } catch {}
         },
         markCaseSolved() {
             this.caseSolved = true
