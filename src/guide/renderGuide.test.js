@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { renderGuide, resolveLink, slugify, highlightJson, highlightSql, REPO_BLOB_URL } from './renderGuide.js'
+import { renderGuide, renderSections, resolveLink, slugify, highlightJson, highlightSql, REPO_BLOB_URL } from './renderGuide.js'
 
 const BASE = '/ghost-user/'
 
@@ -142,5 +142,23 @@ describe('highlightSql', () => {
         const plain = highlightSql(sql).replace(/<[^>]+>/g, '')
             .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
         expect(plain).toBe(sql)
+    })
+})
+
+describe('renderSections', () => {
+    it('splits a file into one page per ## section', () => {
+        const out = renderSections('# Tips\n\nIntro.\n\n## Stories\n\nKeep it short.\n\n### Detail\n\nMore.\n\n## Hints\n\nThree steps.\n', { baseUrl: BASE })
+        expect(out.title).toBe('Tips')
+        expect(out.sections.map(s => [s.id, s.title])).toEqual([['stories', 'Stories'], ['hints', 'Hints']])
+        expect(out.sections[0].html).toContain('Keep it short.')
+        expect(out.sections[0].html).toContain('<h3 id="detail">')
+        expect(out.sections[0].html).not.toContain('Three steps.')
+    })
+
+    it('splits the shipped tips', () => {
+        const md = fs.readFileSync(path.resolve(import.meta.dirname, '../../public/packs/TIPS.md'), 'utf8')
+        const out = renderSections(md, { baseUrl: BASE })
+        expect(out.title).toBe('Tips for writing a pack')
+        expect(out.sections.map(s => s.id)).toEqual(['stories', 'prompts', 'clues-and-evidence', 'hints', 'answers-and-checks', 'data', 'testing-your-pack'])
     })
 })

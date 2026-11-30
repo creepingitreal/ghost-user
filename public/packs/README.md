@@ -111,6 +111,8 @@ Tracks can be played in any order. Tasks inside a track unlock one after another
 
 **Good hints** move from *what to think about* → *which SQL feature to use* → *nearly the whole query*.
 
+For advice on writing stories, prompts, clues, hints and data that make a case fun to solve, see [Tips](TIPS.md).
+
 ## How clues work
 
 Every task awards a clue: a word plus a one-line **evidence note**, collected on the evidence board.

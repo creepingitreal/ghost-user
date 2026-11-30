@@ -132,3 +132,17 @@ export function highlightSql(text) {
     }
     return out + escapeHtml(text.slice(last))
 }
+
+/**
+ * Render a markdown file as separate pages, one per `##` section (used for the tips).
+ * @returns {{ title: string, sections: { id: string, title: string, html: string }[] }}
+ */
+export function renderSections(markdown, options) {
+    const [head, ...chunks] = markdown.split(/^(?=## )/m)
+    const title = renderGuide(head, options).title
+    const sections = chunks.map(chunk => {
+        const out = renderGuide(chunk, options)
+        return { id: out.toc[0].id, title: out.toc[0].text, html: out.html }
+    })
+    return { title, sections }
+}

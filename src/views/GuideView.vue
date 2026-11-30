@@ -31,43 +31,106 @@
         </li>
       </ol>
       <div class="guide-links">
-        <a v-for="s in SHORTCUTS" :key="s.label" :href="`#${s.id()}`" class="guide-btn" :class="{ secondary: s.secondary }"
-           @click.prevent="goToSection(s.id())">[ {{ s.label }} ]</a>
+        <router-link
+            v-for="s in SHORTCUTS"
+            :key="s.label"
+            :to="s.to"
+            class="guide-btn"
+            :class="{ secondary: group !== s.group }"
+            @click="onShortcut(s)"
+        >[ {{ s.label }} ]</router-link>
       </div>
     </section>
 
     <p v-if="error" class="guide-error" role="alert">⚠ Couldn't load the guide: {{ error }}</p>
     <p v-else-if="!html" class="guide-loading">Loading the guide…</p>
 
-    <div v-else class="guide-layout">
-      <nav class="guide-toc" aria-label="Contents">
-        <div class="toc-label">CONTENTS</div>
-        <router-link
-            v-for="item in toc"
-            :key="item.id"
-            :to="{ name: 'guide', hash: `#${item.id}` }"
-            class="toc-link"
-            :class="{ sub: item.depth === 3, active: item.id === activeId }"
-            @click="onTocClick(item.id)"
-        >{{ item.text }}</router-link>
+    <div v-else ref="layoutEl" class="guide-layout">
+      <!-- Side menu for the section picked with the buttons above -->
+      <nav class="guide-toc" :aria-label="MENU_LABELS[group]">
+        <div class="toc-label">{{ MENU_LABELS[group] }}</div>
 
-        <div class="toc-label toc-group">PACKS</div>
-        <router-link
-            v-for="set in FILE_SETS"
-            :key="set.id"
-            :to="{ name: 'guide', hash: `#${set.id}` }"
-            class="toc-link"
-            :class="{ active: set.id === activeId }"
-            @click="onTocClick(set.id)"
-        >{{ set.label }}</router-link>
+        <template v-if="group === 'guide'">
+          <router-link
+              v-for="item in toc"
+              :key="item.id"
+              :to="{ name: 'guide', hash: `#${item.id}` }"
+              class="toc-link"
+              :class="{ sub: item.depth === 3, active: item.id === activeId }"
+              @click="onTocClick(item.id)"
+          >{{ item.text }}</router-link>
+        </template>
+
+        <template v-else-if="group === 'tips'">
+          <router-link
+              v-for="tip in tips.sections"
+              :key="tip.id"
+              :to="{ name: 'guide-tips', params: { tip: tip.id } }"
+              class="toc-link"
+              :class="{ active: tip === currentTip }"
+          >{{ tip.title }}</router-link>
+        </template>
+
+        <template v-else>
+          <template v-for="set in FILE_SETS" :key="set.id">
+            <!-- Example packs are listed by name under a parent entry -->
+            <template v-if="set.id === 'example'">
+              <!-- Highlighted while the intro is in view; the pack once its heading reaches the top -->
+              <router-link
+                  :to="{ name: set.route }"
+                  class="toc-link"
+                  :class="{ active: view === set.id && !packInView }"
+                  @click="onExampleClick('')"
+              >{{ set.label }}</router-link>
+              <router-link
+                  :to="{ name: set.route, hash: `#${set.id}` }"
+                  class="toc-link sub"
+                  :class="{ active: view === set.id && packInView }"
+                  @click="onExampleClick(`#${set.id}`)"
+              >{{ files.example?.pack?.meta?.title ?? EXAMPLE_PACK }}</router-link>
+            </template>
+            <router-link
+                v-else
+                :to="{ name: set.route }"
+                class="toc-link"
+                :class="{ active: view === set.id }"
+            >{{ set.label }}</router-link>
+          </template>
+        </template>
       </nav>
 
-      <article ref="bodyEl" class="guide-body" @click="onBodyClick">
-        <!-- Rendered from the README that ships with the site -->
-        <div v-html="html" />
+      <!-- The guide itself: rendered from the README that ships with the site -->
+      <article v-if="view === 'guide'" ref="bodyEl" class="guide-body" @click="onBodyClick" v-html="html" />
 
-        <section v-for="set in FILE_SETS" :key="set.id" class="file-section">
-          <h2 :id="set.id">{{ sectionTitle(set) }}<a class="anchor" :href="`#${set.id}`" aria-label="Link to this section">#</a></h2>
+      <!-- One tip on its own -->
+      <article v-else-if="view === 'tips'" class="guide-body" @click="onBodyClick">
+        <p v-if="tips.error" class="guide-error" role="alert">⚠ Couldn't load the tips: {{ tips.error }}</p>
+        <p v-else-if="!currentTip" class="guide-loading">Loading the tips…</p>
+        <template v-else>
+          <div class="body-kicker">TIPS · {{ tipIndex + 1 }} / {{ tips.sections.length }}</div>
+          <div v-html="currentTip.html" />
+          <nav class="tip-nav" aria-label="More tips">
+            <router-link v-if="prevTip" :to="{ name: 'guide-tips', params: { tip: prevTip.id } }" class="tip-link">
+              ◂ {{ prevTip.title }}
+            </router-link>
+            <router-link v-if="nextTip" :to="{ name: 'guide-tips', params: { tip: nextTip.id } }" class="tip-link next">
+              {{ nextTip.title }} ▸
+            </router-link>
+          </nav>
+        </template>
+      </article>
+
+      <!-- One pack's files on their own -->
+      <article v-else class="guide-body">
+        <section v-for="set in FILE_SETS.filter(s => s.id === view)" :key="set.id" class="file-section">
+          <div class="body-kicker">CREATING A PACK</div>
+          <!-- Example packs: what they're for, above the pack itself -->
+          <template v-if="set.blurb">
+            <h2>{{ set.label }}</h2>
+            <p>{{ set.blurb }}</p>
+            <h3 :id="set.id">{{ sectionTitle(set) }}</h3>
+          </template>
+          <h2 v-else :id="set.id">{{ sectionTitle(set) }}</h2>
           <p>{{ set.intro }}</p>
           <p v-if="files[set.id]?.error" class="guide-error" role="alert">⚠ Couldn't load the files: {{ files[set.id].error }}</p>
           <p v-else-if="!files[set.id]" class="guide-loading">Loading the files…</p>
@@ -117,9 +180,9 @@
 
 <script setup>
 import '../assets/guide-view.css'
-import { ref, reactive, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { renderGuide } from '../guide/renderGuide.js'
+import { renderGuide, renderSections } from '../guide/renderGuide.js'
 import CodePanel from '../components/CodePanel.vue'
 import { downloadText } from '../packs/readFiles.js'
 
@@ -136,18 +199,40 @@ const error    = ref('')
 const activeId = ref('')
 const bodyEl   = ref(null)
 const showTop  = ref(false)
+const packInView = ref(false)   // example page: the pack's heading has reached the top
+const layoutEl = ref(null)
 
-// ── Example and template files (sections at the end of the guide) ─────────────
+// What the body shows: the guide, one tip, or one pack's files
+const VIEWS = { guide: 'guide', 'guide-tips': 'tips', 'guide-example': 'example', 'guide-templates': 'templates' }
+const view = computed(() => VIEWS[route.name] ?? 'guide')
+// The button / side menu a view belongs to
+const group = computed(() => (view.value === 'example' || view.value === 'templates' ? 'packs' : view.value))
+const MENU_LABELS = { guide: 'CONTENTS', tips: 'TIPS', packs: 'PACKS' }
+
+// ── Tips (public/packs/TIPS.md, one page per section) ─────────────────────────
+const tips = reactive({ title: '', sections: [], error: '' })
+const tipIndex = computed(() => Math.max(0, tips.sections.findIndex(t => t.id === route.params.tip)))
+const currentTip = computed(() => tips.sections[tipIndex.value])
+const prevTip = computed(() => tips.sections[tipIndex.value - 1])
+const nextTip = computed(() => tips.sections[tipIndex.value + 1])
+
+// ── Example and template files ────────────────────────────────────────────────
+// Example first: the PACKS button opens the first item in its menu
 const FILE_SETS = [
   {
     id: 'example',
+    route: 'guide-example',
     label: 'Example pack',
     dir: () => `${base}packs/${EXAMPLE_PACK}/`,
-    intro: 'The complete case that ships with the app. Use it to see how a full investigation fits together, or as a ' +
-      'starting point: give it a new "id" and rewrite it.',
+    blurb: 'Complete, playable cases that ship with the app. Read one alongside the guide to see how the pieces fit ' +
+      'together: a story that unfolds task by task, clues that later questions depend on, hints that build up, and a ' +
+      'database with the trail (and a few red herrings) planted on purpose. Open it on the case picker to play it.',
+    intro: 'A data-breach investigation in two tracks (5 basic and 10 advanced tasks) with a finale that unmasks an ' +
+      'insider. Use it as a reference, or as a starting point: give it a new "id" and rewrite it.',
   },
   {
     id: 'templates',
+    route: 'guide-templates',
     label: 'Templates',
     dir: () => `${base}templates/`,
     intro: 'Every field you need, with placeholder text and a small working database. Download both files, change the ' +
@@ -155,18 +240,18 @@ const FILE_SETS = [
   },
 ]
 const sectionTitle = set => set.id === 'example'
-  ? `Example: ${files.example?.pack?.meta?.title ?? 'the built-in case'}`
+  ? files.example?.pack?.meta?.title ?? 'The built-in case'
   : set.label
 
 const files = reactive({})
 const selected = reactive({})
 const shownFile = id => files[id].list.find(f => f.name === selected[id]) ?? files[id].list[0]
 
-// Shortcut buttons under the title: the guide's first section, then the packs
+// Buttons under the title: each picks a section and its side menu; the current one is highlighted
 const SHORTCUTS = [
-  { label: 'GUIDE', id: () => toc.value[0]?.id ?? '' },
-  { label: 'EXAMPLE', id: () => 'example', secondary: true },
-  { label: 'TEMPLATES', id: () => 'templates', secondary: true },
+  { label: 'GUIDE', group: 'guide', to: { name: 'guide' } },
+  { label: 'TIPS', group: 'tips', to: { name: 'guide-tips' } },
+  { label: 'PACKS', group: 'packs', to: { name: FILE_SETS[0].route } },
 ]
 
 async function fetchText(url, label) {
@@ -205,18 +290,31 @@ async function downloadAll(id) {
   downloadText(zip, `${set.pack.id}.zip`, 'application/zip')
 }
 
+// README and tips links to these files open the guide's own views
+const LINK_ROUTES = {
+  'templates/pack.json': '/guide/templates',
+  'templates/database.sql': '/guide/templates',
+  [`packs/${EXAMPLE_PACK}/pack.json`]: '/guide/example',
+  'packs/TIPS.md': '/guide/tips',
+  'packs/README.md': '/guide',
+}
+
+async function loadTips() {
+  try {
+    const out = renderSections(await fetchText(`${base}packs/TIPS.md`, 'TIPS.md'), { baseUrl: base, routes: LINK_ROUTES })
+    tips.title = out.title
+    tips.sections = out.sections
+  } catch (e) {
+    tips.error = e.message
+  }
+}
+
 // ── Guide page ────────────────────────────────────────────────────────────────
 async function loadGuide() {
   try {
     const res = await fetch(`${base}packs/README.md`)
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    // README links to these files open the guide's own pages
-    const routes = {
-      'templates/pack.json': '/guide#templates',
-      'templates/database.sql': '/guide#templates',
-      [`packs/${EXAMPLE_PACK}/pack.json`]: '/guide#example',
-    }
-    const out = renderGuide(await res.text(), { baseUrl: base, routes })
+    const out = renderGuide(await res.text(), { baseUrl: base, routes: LINK_ROUTES })
     title.value = out.title
     html.value  = out.html
     toc.value   = out.toc
@@ -225,18 +323,29 @@ async function loadGuide() {
   }
 }
 
-// Show the section named in the URL (or the top), once the page has rendered
+const viewTitle = () => ({
+  tips: currentTip.value && `${currentTip.value.title} · Tips`,
+  example: 'Example pack',
+  templates: 'Templates',
+})[view.value] ?? (title.value || 'Writing a content pack')
+
+// Show the section named in the URL. Opening a tip or pack from further down the
+// page brings the top of the body into view, rather than jumping to the page top.
 async function showLocation() {
-  document.title = `${title.value || 'Writing a content pack'} · Ghost User`
+  document.title = `${viewTitle()} · Ghost User`
   await nextTick()
   const target = route.hash && document.getElementById(decodeURIComponent(route.hash.slice(1)))
   if (target) target.scrollIntoView()
-  else window.scrollTo(0, 0)
+  else if (view.value === 'guide') window.scrollTo(0, 0)
+  else {
+    const top = (layoutEl.value?.getBoundingClientRect().top ?? 0) + window.scrollY - 16
+    if (window.scrollY > top) window.scrollTo(0, top)
+  }
   updateActive()
 }
 
 onMounted(async () => {
-  await Promise.all([loadGuide(), loadFiles()])
+  await Promise.all([loadGuide(), loadTips(), loadFiles()])
   showLocation()
 })
 watch(() => route.fullPath, showLocation)
@@ -263,6 +372,8 @@ function updateActive() {
     current = onScreen ? clicked.id : headings.at(-1).id
   }
   activeId.value = current
+  const pack = view.value === 'example' && document.getElementById('example')
+  packInView.value = !!pack && pack.getBoundingClientRect().top <= 120
 }
 const onScroll = () => { if (!frame) frame = requestAnimationFrame(updateActive) }
 onMounted(() => {
@@ -279,12 +390,19 @@ onUnmounted(() => {
 
 // Same hash as the URL already has: the router won't navigate, so scroll here
 function onTocClick(id) {
-  if (route.hash === `#${id}`) document.getElementById(id)?.scrollIntoView()
+  if (view.value === 'guide' && route.hash === `#${id}`) document.getElementById(id)?.scrollIntoView()
 }
 
-function goToSection(id) {
-  if (route.hash === `#${id}`) document.getElementById(id)?.scrollIntoView()
-  else router.push({ name: 'guide', hash: `#${id}` })
+// Re-clicking the example entry the URL already points at: the router won't navigate
+function onExampleClick(hash) {
+  if (view.value !== 'example' || route.hash !== hash) return
+  if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+  else window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+// The guide button from inside the guide: back to its start
+function onShortcut(s) {
+  if (s.group === 'guide' && view.value === 'guide' && !route.hash) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function toTop() {

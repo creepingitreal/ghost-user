@@ -17,6 +17,10 @@ const routes = [
     { path: '/', name: 'splash', component: SplashView },
     // Before /:pack, so "guide" is never read as a pack id (the id is reserved)
     { path: '/guide', name: 'guide', component: () => import('../views/GuideView.vue') },
+    // Tips and pack files open alone in the guide's body
+    { path: '/guide/tips/:tip?', name: 'guide-tips', component: () => import('../views/GuideView.vue') },
+    { path: '/guide/example', name: 'guide-example', component: () => import('../views/GuideView.vue') },
+    { path: '/guide/templates', name: 'guide-templates', component: () => import('../views/GuideView.vue') },
     { path: '/:pack', redirect: to => ({ name: 'home', params: { pack: to.params.pack } }) },
     { path: '/:pack/hq', name: 'home', component: HomeView },
     // /final/<track> is that track's completion screen; /final is the finale

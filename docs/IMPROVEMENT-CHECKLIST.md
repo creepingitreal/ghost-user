@@ -91,7 +91,7 @@ When a section is finished, move it under **Completed** at the bottom.
 
 - [ ] `npm run pack:validate <dir>` — schema check plus running all solutions.
 - [ ] Authoring guide with a worked example pack.
-  - [x] Guide: [public/packs/README.md](../public/packs/README.md), rendered in the app at `/guide` (contents sidebar, copyable code, links that work from the site, back-to-top), with Guide / Example / Templates shortcut buttons under the title; Example and Templates sections at the end of the guide (also under PACKS in the sidebar) show pack.json + database.sql with copy / download per file and Download all (zip). Templates are in `public/templates/` and tested to pass every pack check.
+  - [x] Guide at `/guide`: GUIDE / TIPS / PACKS buttons under the title; the side menu shows the chosen section. GUIDE renders [README.md](../public/packs/README.md) (contents, copyable wrapped code, back-to-top); TIPS renders [TIPS.md](../public/packs/TIPS.md) one tip per page (`/guide/tips/<tip>`); PACKS shows Templates (`public/templates/`, tested to pass every pack check) and the Example pack, each with file tabs, copy / download and Download all (zip).
   - [ ] Worked example pack.
 - [ ] Optional in-app pack builder.
 - [ ] README architecture diagram (pack → loader → engine → validator → store) and a "Decisions & trade-offs" section (client-only, WASM engine, client-side answers).

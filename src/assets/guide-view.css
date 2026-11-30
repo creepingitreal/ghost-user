@@ -495,6 +495,38 @@
 
 .light .s-num { color: #0b62a3; }
 
+/* ── Tips and pack views ── */
+.body-kicker {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    color: var(--amber);
+}
+
+.body-kicker + div > h2:first-child,
+.body-kicker + h2 { margin-top: 0; }
+
+.tip-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2.4rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.guide-body .tip-link {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--green);
+    text-decoration: none;
+}
+
+.guide-body .tip-link:hover { text-decoration: underline; }
+
+.tip-link.next { margin-left: auto; text-align: right; }
+
 /* ── Back to top ── */
 /* A zero-height strip at the end of the guide, stuck to the bottom of the window.
    The button sits in the margin just outside the frame when there's room, else
