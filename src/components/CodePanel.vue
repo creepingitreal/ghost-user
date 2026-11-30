@@ -8,6 +8,7 @@
         <button type="button" class="tool-btn" @click="download">download</button>
       </span>
     </div>
+    <!-- eslint-disable-next-line vue/no-v-html -- HTML built by renderGuide.js from bundled files, text escaped -->
     <pre><code v-html="html" /></pre>
   </div>
 </template>

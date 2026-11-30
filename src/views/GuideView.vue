@@ -102,6 +102,7 @@
       </nav>
 
       <!-- The guide itself: rendered from the README that ships with the site -->
+      <!-- eslint-disable-next-line vue/no-v-html -- HTML built by renderGuide.js from bundled files, text escaped -->
       <article v-if="view === 'guide'" ref="bodyEl" class="guide-body" @click="onBodyClick" v-html="html" />
 
       <!-- One tip on its own -->
@@ -110,6 +111,7 @@
         <p v-else-if="!currentTip" class="guide-loading">Loading the tips…</p>
         <template v-else>
           <div class="body-kicker">TIPS · {{ tipIndex + 1 }} / {{ tips.sections.length }}</div>
+          <!-- eslint-disable-next-line vue/no-v-html -- HTML built by renderGuide.js from bundled files, text escaped -->
           <div v-html="currentTip.html" />
           <nav class="tip-nav" aria-label="More tips">
             <router-link v-if="prevTip" :to="{ name: 'guide-tips', params: { tip: prevTip.id } }" class="tip-link">

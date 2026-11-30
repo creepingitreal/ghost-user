@@ -22,6 +22,8 @@ When a section is finished, move it under **Completed** at the bottom.
 
 - [ ] Migrate to TypeScript (or add JSDoc types for Pack / Task / Progress models).
 - [ ] Add ESLint + Prettier with `lint` and `format` scripts in [package.json](../package.json).
+  - [x] ESLint (`npm run lint`, recommended JS + Vue rules; layout rules left to Prettier).
+  - [ ] Prettier (`npm run format`), then turn the Vue layout rules back on or use `eslint-config-prettier`.
 - [ ] Clean up [progressStore.js](../src/stores/progressStore.js):
   - [ ] Single versioned storage key with a migration path.
   - [ ] If hint-usage tracking is wanted beyond the `assisted` flag, add and persist it.

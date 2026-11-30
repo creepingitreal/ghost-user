@@ -122,9 +122,9 @@
                 class="sus-input"
                 :class="{ shake: shaking }"
                 :placeholder="finale.answerPlaceholder || 'enter your answer...'"
-                @keyup.enter="submit"
                 autocomplete="off"
                 spellcheck="false"
+                @keyup.enter="submit"
             />
             <button class="sub-btn" @click="submit">[ SUBMIT ]</button>
           </div>

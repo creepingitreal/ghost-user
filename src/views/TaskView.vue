@@ -10,10 +10,10 @@
         </span>
         <span class="task-counter">Task {{ currentIndex + 1 }} / {{ totalTasks }}</span>
         <span class="timer-display">⏱ {{ timerStore.displayTime }}</span>
-        <button class="btn secondary small" @click="soundStore.toggle()" :title="soundStore.muted ? 'Unmute' : 'Mute'">
+        <button class="btn secondary small" :title="soundStore.muted ? 'Unmute' : 'Mute'" @click="soundStore.toggle()">
           {{ soundStore.muted ? '🔇' : '🔊' }}
         </button>
-        <button class="btn secondary small" @click="resetModalOpen = true" title="Reset track progress">
+        <button class="btn secondary small" title="Reset track progress" @click="resetModalOpen = true">
           🔁
         </button>
         <button class="btn secondary small" @click="theme.toggle()">
@@ -37,8 +37,8 @@
             }"
               :aria-haspopup="progressStore.isSolved(mode, t.id) ? 'menu' : undefined"
               :aria-expanded="nodeMenu === i"
-              @click.stop="onNodeClick(i)"
               :title="`Task ${i+1}${progressStore.isSolved(mode, t.id) ? ' ✓' : ''}`"
+              @click.stop="onNodeClick(i)"
           >
             <span v-if="progressStore.isSolved(mode, t.id)">✓</span>
             <span v-else>{{ i + 1 }}</span>
@@ -162,8 +162,8 @@
         <div class="editor-footer">
           <span class="editor-hint">Ctrl+Enter to run</span>
           <div class="editor-actions">
-            <button class="btn secondary small" @click="clearEditor" :disabled="!sqlInput">✕ Clear</button>
-            <button class="btn" @click="runQuery" :disabled="running || !sqlInput.trim()">
+            <button class="btn secondary small" :disabled="!sqlInput" @click="clearEditor">✕ Clear</button>
+            <button class="btn" :disabled="running || !sqlInput.trim()" @click="runQuery">
               <span v-if="running" class="spinner">⟳</span>
               {{ running ? 'Running…' : '▶ Run Query' }}
             </button>
@@ -205,7 +205,7 @@
             :placeholder="task.answerPlaceholder || 'Type your answer here…'"
             @keyup.enter="submitAnswer"
         />
-        <button class="btn success" @click="submitAnswer" :disabled="!userAnswer.trim()">
+        <button class="btn success" :disabled="!userAnswer.trim()" @click="submitAnswer">
           ✓ Submit
         </button>
       </div>
