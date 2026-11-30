@@ -64,6 +64,17 @@
     font-size: 0.9rem !important;
 }
 
+/* ── Case title, above the progress bar ── */
+.case-heading {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: normal;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text);
+}
+
 /* ── Progress bar — bar BEHIND nodes ── */
 .progress-bar-wrap {
     position: relative;

@@ -21,8 +21,9 @@ const routes = [
     { path: '/guide/tips/:tip?', name: 'guide-tips', component: () => import('../views/GuideView.vue') },
     { path: '/guide/example', name: 'guide-example', component: () => import('../views/GuideView.vue') },
     { path: '/guide/templates', name: 'guide-templates', component: () => import('../views/GuideView.vue') },
-    { path: '/:pack', redirect: to => ({ name: 'home', params: { pack: to.params.pack } }) },
-    { path: '/:pack/hq', name: 'home', component: HomeView },
+    { path: '/:pack', name: 'home', component: HomeView },
+    // HQ used to live at /:pack/hq; keep old links working
+    { path: '/:pack/hq', redirect: to => ({ name: 'home', params: { pack: to.params.pack } }) },
     // /final/<track> is that track's completion screen; /final is the finale
     { path: '/:pack/final/:track?', name: 'final', component: FinalView },
     { path: '/:pack/:track/:task', name: 'task', component: TaskView },

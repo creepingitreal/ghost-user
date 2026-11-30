@@ -8,7 +8,7 @@
       <code class="nf-path">{{ address }}</code>
       <div class="nf-actions">
         <router-link v-if="hqPack" :to="{ name: 'home', params: { pack: hqPack.id } }" class="nf-btn">
-          [ GO TO {{ hqPack.title.toUpperCase() }} HQ ]
+          [ GO TO {{ hqPack.title.toUpperCase() }} ]
         </router-link>
         <router-link :to="{ name: 'splash' }" class="nf-btn secondary">[ CHOOSE A CASE ]</router-link>
       </div>

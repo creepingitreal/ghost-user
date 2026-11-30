@@ -39,7 +39,7 @@
           </button>
         </div>
 
-        <BackToHQ label="← Return to HQ" btn-class="back-link-btn" />
+        <BackToHQ btn-class="back-link-btn" />
       </div>
 
       <!-- ── FINAL DEBRIEF — find the insider ── -->
@@ -138,7 +138,7 @@
           </div>
         </div>
 
-        <router-link :to="{ name: 'home', params: { pack: route.params.pack } }" class="back-link">← Return to HQ</router-link>
+        <router-link :to="{ name: 'home', params: { pack: route.params.pack } }" class="back-link">← Return to {{ packStore.meta.title }}</router-link>
       </div>
 
       <!-- ── VICTORY ── -->
@@ -163,7 +163,7 @@
               <span class="vs-l">ATTEMPTS</span>
             </div>
           </div>
-          <BackToHQ label="← Return to HQ" btn-class="back-link-btn" />
+          <BackToHQ btn-class="back-link-btn" />
         </div>
       </div>
 

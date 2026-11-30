@@ -87,7 +87,7 @@ public/packs/
 3. Each task in the pack defines a story, prompt, 1–3 hints, a reference solution, a clue (word + evidence note) and a `check` describing the expected answer.
 4. The learner runs queries in the editor, reads the results, and submits an answer.
 5. Solving a task saves progress and unlocks the next one; the router guard blocks skipping ahead.
-6. Screens are driven entirely by the active pack: any number of tracks, with URLs like `/ghost-user/nexus-breach/basic/count-user-columns` (pack / track / task slug) and `/ghost-user/nexus-breach/hq`. The Final Debrief unlocks when every track is complete. Old `#/…` links redirect to their new URLs, and unknown addresses show a "Case file not found" screen.
+6. Screens are driven entirely by the active pack: any number of tracks, with URLs like `/ghost-user/nexus-breach/basic/count-user-columns` (pack / track / task slug) and `/ghost-user/nexus-breach` (the case's HQ). The Final Debrief unlocks when every track is complete. Old `#/…` links redirect to their new URLs, and unknown addresses show a "Case file not found" screen.
 
 ## Supported MySQL features
 

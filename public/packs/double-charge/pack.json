@@ -139,7 +139,7 @@
           },
           "hints": [
             "Group the payments so each bill gets one row, then count the payments in each group.",
-            "WHERE filters rows before grouping. To filter groups by their count, use HAVING.",
+            "WHERE filters rows before grouping. To filter groups by their count, use HAVING. Put a comma between columns: COUNT(*) bill_id, with no comma, renames the count to bill_id instead of showing the bill.",
             "SELECT bill_id, COUNT(*) AS times_paid\nFROM payments\nGROUP BY bill_id\nHAVING COUNT(*) > <how many is too many?>;"
           ],
           "solution": "SELECT bill_id, customer_id, COUNT(*) AS times_paid\nFROM payments\nGROUP BY bill_id, customer_id\nHAVING COUNT(*) > 1;",

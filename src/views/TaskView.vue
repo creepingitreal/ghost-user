@@ -3,7 +3,7 @@
 
     <!-- ── Nav ── -->
     <div class="task-nav">
-      <BackToHQ label="← Return to HQ" :mode="String(mode)" btn-class="back-link-btn" />
+      <BackToHQ :unsaved="hasUnsavedWork" btn-class="back-link-btn" />
       <div class="task-nav-right">
         <span class="mode-badge" :class="track.variant">
           {{ track.variant === 'primary' ? '▶' : '⚡' }} {{ track.level }}
@@ -23,6 +23,7 @@
     </div>
 
     <!-- ── Progress bar ── -->
+    <h1 class="case-heading">{{ packStore.meta.title }}</h1>
     <div class="progress-bar-wrap">
       <!-- nodes first in DOM so bar renders behind via z-index -->
       <div class="progress-nodes">
@@ -327,6 +328,8 @@ const acquiredClues = computed(() =>
 // ── Local editor state ────────────────────────────────────────────────────────
 const sqlInput      = ref('')
 const userAnswer    = ref('')
+// Typed work on an unsolved task is lost on leaving; solved tasks are already saved
+const hasUnsavedWork = computed(() => !taskSolved.value && !!(sqlInput.value.trim() || userAnswer.value.trim()))
 const queryResult   = ref(null)
 const queryError    = ref(null)
 const wrongFeedback = ref('')

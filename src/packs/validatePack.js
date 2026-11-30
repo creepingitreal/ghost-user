@@ -8,7 +8,7 @@ import { CLUE_REF } from './clueRefs.js'
 
 export const SUPPORTED_FORMAT_VERSION = 1
 
-// Used in URLs: /<pack>/hq and /<pack>/final
+// Used in URLs: /<pack>/final, and old /<pack>/hq links redirect to HQ (/<pack>)
 const RESERVED_TRACK_IDS = ['hq', 'final']
 // Top-level app pages share the URL space with pack ids (/guide vs /<pack>)
 export const RESERVED_PACK_IDS = ['guide']
