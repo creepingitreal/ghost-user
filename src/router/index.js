@@ -11,7 +11,7 @@ import SplashView from "../views/SplashView.vue";
 import NotFoundView from '../views/NotFoundView.vue'
 import { notFoundRoute, setNotFound } from './notFound.js'
 
-// Clean URLs, e.g. /ghost-user/nexus-breach/basic/count-user-columns. On GitHub Pages,
+// Clean URLs, e.g. /nexus-breach/basic/count-user-columns. On GitHub Pages,
 // deep links are served by 404.html (a copy of index.html made at build time).
 const routes = [
     { path: '/', name: 'splash', component: SplashView },

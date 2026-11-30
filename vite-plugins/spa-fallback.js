@@ -1,5 +1,5 @@
 // GitHub Pages has no server-side routing: an unknown path such as
-// /ghost-user/nexus-breach/hq returns 404.html. Making 404.html a copy of
+// /nexus-breach/hq returns 404.html. Making 404.html a copy of
 // index.html lets the app load and the router show the right screen.
 import fs from 'node:fs'
 import path from 'node:path'
