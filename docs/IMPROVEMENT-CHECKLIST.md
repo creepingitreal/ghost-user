@@ -14,8 +14,9 @@ When a section is finished, move it under **Completed** at the bottom.
   - JSON + JSON Schema ([pack.schema.json](../public/packs/pack.schema.json)): `meta`, `database.sql`, `ui`, `tracks[]`, `tasks[]`, `finale`; validator in [validatePack.js](../src/packs/validatePack.js); guide in [public/packs/README.md](../public/packs/README.md).
   - Done when: a schema file exists and an invalid pack produces readable validation errors.
 
-- [ ] **Migrate "Ghost User" into the first pack**
-  - Make the pack `.sql` the single source of truth; delete duplicated schema in [useDb.js](../src/composables/useDb.js) (CREATE + fake DESCRIBE) and the unused [public/db/ghost-user-db.sql](../public/db/ghost-user-db.sql).
+- [x] **Migrate "Ghost User" into the first pack** → [public/packs/nexus-breach/](../public/packs/nexus-breach/) ("The Nexus Breach")
+  - The pack's `database.sql` is the single source of truth; the old `public/db/ghost-user-db.sql` is gone.
+  - Finale reworked into a real SQL deduction (insider twist); clues carry evidence notes with `[CLUE]` references; 3 progressive hints per task.
 
 - [ ] **Pack loader**
   - Load from `public/packs/*` and via drag-and-drop upload; validate against the schema.

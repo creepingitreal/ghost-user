@@ -1,4 +1,4 @@
--- ghost-user-db.sql
+-- The Nexus Breach — database for the nexus-breach content pack
 
 -- ============================================================
 -- USERS
@@ -29,7 +29,7 @@ INSERT INTO users VALUES
                       (11, 'ghost_proc_44',  'ghost@null.void',       'service',    'SYSTEM',      '2024-06-03 02:09:00', '2024-06-03 02:14:00', 0),
                       (12, 'jack.ford',      'jack@corp.internal',    'engineer',   'Backend',     '2023-04-18 10:00:00', '2024-06-02 10:00:00', 1),
                       (13, 'kate.shaw',      'kate@corp.internal',    'analyst',    'Finance',     '2023-10-22 09:30:00', '2024-05-31 09:30:00', 1),
-                      (14, 'liam.cross',     'liam@corp.internal',    'engineer',   'DevOps',      '2023-05-05 08:00:00', '2024-06-01 08:00:00', 1),
+                      (14, 'liam.cross',     'liam@corp.internal',    'engineer',   'DevOps',      '2023-05-05 08:00:00', '2024-06-03 01:52:00', 1),
                       (15, NULL,             'phantom@external.net',  'unknown',    'EXTERNAL',    '2024-06-03 02:12:00', '2024-06-03 02:14:00', 0);
 
 -- ============================================================
@@ -67,7 +67,8 @@ INSERT INTO transactions VALUES
                              (17, 3,  'transfer',      12000.00,'account_91',       '10.0.0.8',      '2024-05-15 14:00:00', 'success'),
                              (18, 9,  'data_read',     100.00,  'ops_report',       '10.0.0.40',     '2024-05-29 08:10:00', 'success'),
                              (19, 15, 'priv_grant',    0.00,    'root_shell',       '185.220.101.34','2024-06-03 02:13:45', 'success'),
-                             (20, 7,  'data_export',  -55000.00,'external_drop',    '185.220.101.34','2024-06-03 02:14:55', 'success');
+                             (20, 7,  'data_export',  -55000.00,'external_drop',    '185.220.101.34','2024-06-03 02:14:55', 'success'),
+                             (21, 14, 'config_write',  0.00,    'lockout_policy',   '10.0.0.31',     '2024-06-03 01:58:30', 'success');
 
 -- ============================================================
 -- AUDIT LOGS
@@ -98,7 +99,7 @@ INSERT INTO audit_logs VALUES
                            (13, 15, 'LOGIN',            'External phantom account login',    '185.220.101.34', '2024-06-03 02:13:40'),
                            (14, 15, 'PRIV_ESCALATION',  'Phantom account granted root',      '185.220.101.34', '2024-06-03 02:13:45'),
                            (15, 4,  'ALTER_AUDIT_LOG',  'Deleted 44 entries from audit_log', '185.220.101.34', '2024-06-03 02:14:00'),
-                           (16, 11, 'ALTER_AUDIT_LOG',  'Truncated audit_log table',         '185.220.101.34', '2024-06-03 02:14:10'),
+                           (16, 11, 'ALTER_AUDIT_LOG',  'Truncated audit_log entries since 02:09', '185.220.101.34', '2024-06-03 02:14:10'),
                            (17, 4,  'DATA_EXFIL',       'Bulk export to external_drop',      '185.220.101.34', '2024-06-03 02:14:22'),
                            (18, 11, 'DATA_EXFIL',       'Bulk export to void_bucket',        '185.220.101.34', '2024-06-03 02:14:45'),
                            (19, 15, 'DATA_EXFIL',       'Bulk export to external_drop',      '185.220.101.34', '2024-06-03 02:14:50'),
@@ -107,7 +108,12 @@ INSERT INTO audit_logs VALUES
                            (22, 6,  'LOGIN',            'Normal session start',              '10.0.0.18',      '2024-05-28 10:30:00'),
                            (23, 4,  'LOGOUT',           'Session terminated',                '185.220.101.34', '2024-06-03 02:15:10'),
                            (24, 11, 'LOGOUT',           'Service account deactivated',       '185.220.101.34', '2024-06-03 02:15:20'),
-                           (25, 3,  'LOGIN',            'Normal session start',              '10.0.0.8',       '2024-05-30 09:10:00');
+                           (25, 3,  'LOGIN',            'Normal session start',              '10.0.0.8',       '2024-05-30 09:10:00'),
+                           (26, 14, 'LOGIN',            'Normal session start',              '10.0.0.31',      '2024-06-03 01:52:00'),
+                           (27, 14, 'CONFIG_CHANGE',    'lockout_policy disabled (max_attempts=0)', '10.0.0.31', '2024-06-03 01:58:30'),
+                           (28, 14, 'CONFIG_CHANGE',    'mfa_requirement disabled for admin role',  '10.0.0.31', '2024-06-03 01:59:10'),
+                           (29, 14, 'LOGOUT',           'Normal session end',                '10.0.0.31',      '2024-06-03 02:01:30'),
+                           (30, 2,  'CONFIG_CHANGE',    'deploy pipeline settings updated',  '10.0.0.12',      '2024-06-02 11:30:00');
 
 -- ============================================================
 -- SESSIONS (advanced only)
@@ -133,7 +139,8 @@ INSERT INTO sessions VALUES
                          (7,  6,  '10.0.0.18',      'Mozilla/5.0 Safari/17',          '2024-05-28 10:30:00', '2024-05-28 16:00:00', 19800),
                          (8,  3,  '10.0.0.8',       'Mozilla/5.0 Chrome/120',         '2024-05-30 09:10:00', '2024-05-30 17:30:00', 30000),
                          (9,  5,  '10.0.0.20',      'Mozilla/5.0 Chrome/120',         '2024-06-01 16:00:00', '2024-06-01 18:00:00', 7200),
-                         (10, 12, '10.0.0.25',      'Mozilla/5.0 Firefox/119',        '2024-06-02 10:00:00', '2024-06-02 16:00:00', 21600);
+                         (10, 12, '10.0.0.25',      'Mozilla/5.0 Firefox/119',        '2024-06-02 10:00:00', '2024-06-02 16:00:00', 21600),
+                         (11, 14, '10.0.0.31',      'Mozilla/5.0 Firefox/119',        '2024-06-03 01:52:00', '2024-06-03 02:01:30', 570);
 
 -- ============================================================
 -- NETWORK EVENTS (advanced only)

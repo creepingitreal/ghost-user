@@ -1,0 +1,63 @@
+.clue-chip-wrap {
+    position: relative;
+    display: inline-block;
+    white-space: normal;
+}
+
+.clue-chip {
+    font: inherit;
+    font-size: 0.85em;
+    letter-spacing: 0.08em;
+    color: var(--green);
+    background: transparent;
+    border: 1px solid var(--green-d);
+    padding: 0 0.35em;
+    margin: 0 0.1em;
+    cursor: pointer;
+    line-height: 1.4;
+}
+
+.clue-chip:hover,
+.clue-chip:focus-visible,
+.clue-chip.open {
+    background: var(--green-faint);
+    border-color: var(--green);
+}
+
+.clue-chip.locked {
+    color: var(--muted);
+    border-style: dashed;
+    border-color: var(--border);
+}
+
+.clue-pop {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 4px);
+    left: 0;
+    width: max-content;
+    max-width: min(340px, 80vw);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.55rem 0.7rem;
+    background: var(--bg, #050805);
+    border: 1px solid var(--green);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    font-size: 0.75rem;
+    font-weight: normal;
+    line-height: 1.5;
+    text-align: left;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.clue-pop-head {
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: var(--green);
+}
+
+.clue-pop-body {
+    color: var(--text);
+}

@@ -130,6 +130,51 @@ describe('validatePack — rules beyond the schema', () => {
         })).toEqual(['finale › answerPlaceholder: must not reveal the answer ("annie")'])
     })
 
+    it('checks [CLUE] references in story, prompt, hints and evidence', () => {
+        expect(errorsFor(p => {
+            p.tracks[0].tasks[0].clue.evidence = 'A plain note.'
+            p.finale.hints = ['Remember [TWO].']
+        })).toEqual([])
+        expect(errorsFor(p => {
+            p.tracks[0].tasks[0].clue.evidence = 'See [TOW].'
+            p.finale.story = 'As [ORIGIN] showed…'
+        })).toEqual([
+            'tracks[0] (basic) › tasks[0] (count-users) › clue › evidence: references unknown clue [TOW]',
+            'finale › story: references unknown clue [ORIGIN]',
+        ])
+    })
+
+    it('rejects references to a clue found later in the same track, allows other tracks', () => {
+        expect(errorsFor(p => {
+            p.tracks[0].tasks[0].story = 'Remember [TWO].'
+        })).toEqual(['tracks[0] (basic) › tasks[0] (count-users) › story: references [TWO], which is only found by solving this task'])
+
+        expect(errorsFor(p => {
+            const later = structuredClone(p.tracks[0].tasks[0])
+            later.id = 'count-again'
+            later.clue.word = 'AGAIN'
+            p.tracks[0].tasks.push(later)
+            p.tracks[0].tasks[0].hints = ['Think about [AGAIN].']
+        })).toEqual(['tracks[0] (basic) › tasks[0] (count-users) › hints[0]: references [AGAIN], which is only found later in this track'])
+
+        expect(errorsFor(p => {
+            const other = structuredClone(p.tracks[0])
+            other.id = 'advanced'
+            other.tasks[0].id = 'other-task'
+            other.tasks[0].clue.word = 'OTHER'
+            other.tasks[0].story = 'Cross-track reference to [TWO] is fine.'
+            p.tracks.push(other)
+            p.tracks[0].tasks[0].story = 'And back to [OTHER] is fine too.'
+        })).toEqual([])
+    })
+
+    it('ignores brackets in solutions and lowercase brackets in text', () => {
+        expect(errorsFor(p => {
+            p.finale.solution = "SELECT COALESCE(name, '[UNKNOWN]') FROM users;"
+            p.finale.story = 'A [redacted] report.'
+        })).toEqual([])
+    })
+
     it('rejects tolerance on a non-numeric answer', () => {
         expect(errorsFor(p => { p.finale.check.tolerance = 0.1 }))
             .toEqual(['finale › check › tolerance: only applies to numeric answers, but the answer is "ann"'])

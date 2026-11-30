@@ -267,6 +267,14 @@
     color: var(--muted);
 }
 
+.evidence-panel {
+    padding: 10px 14px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--border);
+    max-height: 340px;
+    overflow-y: auto;
+}
+
 /* ── Editor ── */
 .editor-panel {
     display: flex;
@@ -604,6 +612,15 @@
 .assisted-badge {
     font-size: 0.62rem;
     color: var(--amber);
+}
+
+.clue-evidence {
+    margin: 10px 0 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text);
+    border-left: 2px solid var(--green);
+    padding-left: 10px;
 }
 
 .feedback-msg {

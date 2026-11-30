@@ -63,7 +63,19 @@
       </div>
       <transition name="story-slide">
         <div v-if="!storyCollapsed" class="story-body">
-          <pre class="story-text">{{ task.story }}</pre>
+          <pre class="story-text"><ClueText :text="task.story" /></pre>
+        </div>
+      </transition>
+    </div>
+
+    <!-- ── Evidence board ── -->
+    <div class="schema-row">
+      <button class="btn secondary small" @click="showEvidence = !showEvidence">
+        {{ showEvidence ? '▼ Hide' : '▶ Show' }} Evidence Board ({{ earnedCount }}/{{ clues.length }})
+      </button>
+      <transition name="fade">
+        <div v-if="showEvidence" class="evidence-panel">
+          <EvidenceList :clues="clues" />
         </div>
       </transition>
     </div>
@@ -85,7 +97,7 @@
 
     <!-- ── Editor —── -->
     <div v-if="!taskSolved" class="editor-panel">
-      <label class="prompt-label">🔍 {{ task.prompt }}</label>
+      <div class="prompt-label">🔍 <ClueText :text="task.prompt" /></div>
       <!-- ── Hint / Solution (hidden once solved) ── -->
       <div class="assist-row">
         <div class="assist-col">
@@ -94,8 +106,8 @@
             <span v-if="hintIndex > 0" class="hint-cnt">({{ hintIndex }}/{{ task.hints.length }})</span>
           </button>
           <div v-if="hintOpen" class="assist-panel hint-panel">
-            <pre v-if="isCode(currentHint)" class="hint-code">{{ currentHint }}</pre>
-            <p v-else class="hint-prose">{{ currentHint }}</p>
+            <pre v-if="isCode(currentHint)" class="hint-code"><ClueText :text="currentHint" /></pre>
+            <p v-else class="hint-prose"><ClueText :text="currentHint" /></p>
             <div class="assist-actions">
               <button v-if="hintIndex < task.hints.length - 1" class="assist-link" @click="nextHint">Next hint →</button>
               <button v-if="isCode(currentHint)" class="assist-link green" @click="injectQuery(currentHint)">↑ Insert into editor</button>
@@ -172,7 +184,7 @@
             v-model="userAnswer"
             class="answer-input"
             type="text"
-            placeholder="Type your answer here…"
+            :placeholder="task.answerPlaceholder || 'Type your answer here…'"
             @keyup.enter="submitAnswer"
         />
         <button class="btn success" @click="submitAnswer" :disabled="!userAnswer.trim()">
@@ -204,11 +216,10 @@
             </span>
             <span v-if="solvedData?.assisted" class="assisted-badge">⚠ ASSISTED</span>
           </div>
+          <p class="clue-evidence"><ClueText :text="task.evidence" /></p>
         </div>
-        <p class="feedback-msg">{{ successMsg(currentIndex) }}</p>
-        <button class="btn large" @click="nextTask">
-          {{ isLastTask ? (mode === 'basic' ? '▶ Proceed to Advanced Investigation →' : '🏁 Final Debrief →') : '▶ Continue Investigation →' }}
-        </button>
+        <p class="feedback-msg">{{ task.successMessage }}</p>
+        <button class="btn large" @click="nextTask">{{ nextLabel }}</button>
       </div>
     </transition>
 
@@ -236,6 +247,9 @@ import { advancedTasks }     from '../validators/advanced.js'
 import {useThemeStore} from "../stores/themeStore.js";
 import BackToHQ from "../components/BackToHQ.vue";
 import ConfirmModal from '../components/ConfirmModal.vue'
+import ClueText from '../components/ClueText.vue'
+import EvidenceList from '../components/EvidenceList.vue'
+import { useEvidence } from '../composables/useEvidence.js'
 
 const db            = useDb()
 const router        = useRouter()
@@ -290,6 +304,8 @@ const currentHint = computed(() => task.value.hints?.[hintIndex.value] ?? '')
 const solutionOpen = ref(false)
 
 const resetModalOpen = ref(false)
+const showEvidence = ref(false)
+const { clues, earnedCount } = useEvidence()
 const schemaQueries = [
   'DESCRIBE users;', 'DESCRIBE transactions;', 'DESCRIBE audit_logs;',
   'DESCRIBE sessions;', 'DESCRIBE network_events;', 'SHOW TABLES;',
@@ -357,13 +373,26 @@ function submitAnswer() {
   }
 }
 
+// The finale needs both tracks; after the last Advanced task, send unfinished
+// players to the Basic track instead of the debrief.
+const basicComplete = computed(() => basicTasks.every(t => progressStore.isSolved('basic', t.id)))
+
+const nextLabel = computed(() => {
+  if (!isLastTask.value) return '▶ Continue Investigation →'
+  if (mode.value === 'basic') return '▶ Field Analysis Complete →'
+  return basicComplete.value ? '🏁 Final Debrief →' : '▶ Complete the Field Analyst track →'
+})
+
 function nextTask() {
   soundStore.play('navigate')
   if (isLastTask.value) {
     if (mode.value === 'basic') {
       router.push({ name: 'final', params: { mode: 'basic' } })
-    } else {
+    } else if (basicComplete.value) {
       router.push({ name: 'final', params: { mode: 'advanced' } })
+    } else {
+      const resume = basicTasks.find(t => !progressStore.isSolved('basic', t.id)) ?? basicTasks[0]
+      router.push({ name: 'task', params: { mode: 'basic', id: resume.id } })
     }
   } else {
     const next = tasks.value[currentIndex.value + 1]
@@ -397,22 +426,6 @@ function nextHint() {
 function toggleSolution() {
   solutionOpen.value = !solutionOpen.value
   if (solutionOpen.value) wasAssisted.value = true
-}
-
-function successMsg(idx) {
-  const msgs = [
-    'Solid. The picture is beginning to form.',
-    'Good work, Analyst. Another piece falls into place.',
-    "Confirmed. The data doesn't lie — even when someone tries to make it.",
-    "Excellent. The Ghost User's trail grows clearer.",
-    "Outstanding. You're thinking like an investigator now.",
-    'Remarkable. Most analysts miss that.',
-    'The net is tightening.',
-    'Every query brings us closer.',
-    'Almost there. One final step.',
-    'Case closed. The Ghost User has been unmasked.',
-  ]
-  return msgs[idx] ?? 'Confirmed.'
 }
 
 // ── Reset LOCAL state when task changes (store state persists) ────────────────

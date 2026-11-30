@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { parseNumber, normalizeText, revealsAnswer } from './answers.js'
+import { parseNumber, normalizeText, revealsAnswer, checkAnswer } from './answers.js'
 
 describe('parseNumber', () => {
     it.each([
@@ -41,5 +41,27 @@ describe('revealsAnswer', () => {
         expect(revealsAnswer('username', 'user')).toBe(false)
         expect(revealsAnswer('user_id:count', '4:3')).toBe(false)
         expect(revealsAnswer('like 4 : 3', '4:3')).toBe(true)
+    })
+})
+
+describe('checkAnswer', () => {
+    it.each([
+        [' 8 ', { answer: 8 }, true],
+        ['8.0', { answer: 8 }, true],
+        ['436,200', { answer: 436200 }, true],
+        ['-436200.00', { answer: -436200 }, true],
+        ['9', { answer: 8 }, false],
+        ['eight', { answer: 8 }, false],
+        ['data_exfil', { answer: 'DATA_EXFIL' }, true],
+        ['data_exfil', { answer: 'DATA_EXFIL', caseSensitive: true }, false],
+        ['4 : 3', { answer: '4:3' }, true],
+        ['12.35', { answer: 12.3456, tolerance: 0.01 }, true],
+        ['12.4', { answer: 12.3456, tolerance: 0.01 }, false],
+        ['210000', { answer: 210 }, false],
+        ['colour', { answer: 'color', accept: ['colour'] }, true],
+        ['', { answer: 8 }, false],
+        [null, { answer: 'x' }, false],
+    ])('%j vs %j → %s', (input, check, expected) => {
+        expect(checkAnswer(input, check)).toBe(expected)
     })
 })

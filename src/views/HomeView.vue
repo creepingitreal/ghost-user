@@ -138,7 +138,7 @@
                 <span class="toggle-arrow" :class="{ open: descOpen.advanced }">▾</span>
               </button>
               <div class="track-desc" :class="{ open: descOpen.advanced }">
-                Ten deep-dive queries: JOINs, CTEs, GROUP BY, aggregates, privilege escalation, timeline reconstruction. At the end — identify the perpetrator by name.
+                Ten deep-dive queries: JOINs, CTEs, GROUP BY, aggregates, privilege escalation and timeline reconstruction.
               </div>
             </div>
             <div class="track-badge adv-badge" :class="{ complete: advComplete }">
@@ -179,7 +179,7 @@
       </div>
 
       <div class="home-footer">
-        Complete the Advanced track to unlock the Final Debrief — identify the perpetrator.
+        Complete both tracks to unlock the Final Debrief — find who really opened the door.
       </div>
 
       <div v-if="hasAnyProgress" class="new-session-row">

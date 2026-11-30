@@ -1,0 +1,440 @@
+{
+  "$schema": "../pack.schema.json",
+  "formatVersion": 1,
+  "id": "nexus-breach",
+  "version": "1.0.0",
+  "meta": {
+    "title": "The Nexus Breach",
+    "description": "A forensic analyst investigates a six-minute data breach at Nexus Financial — and the people behind it.",
+    "author": "creepingitreal",
+    "estimatedMinutes": 60,
+    "difficulty": "Beginner → Intermediate",
+    "tags": [
+      "security",
+      "forensics",
+      "joins",
+      "aggregates",
+      "cte"
+    ]
+  },
+  "database": {
+    "file": "database.sql"
+  },
+  "ui": {
+    "teaser": "Nexus Financial has been compromised. 436 MB of client data is missing.\nThe attacker's footprints are still warm. You have six hours.",
+    "header": {
+      "eyebrow": "NEXUS FINANCIAL // IR PORTAL"
+    },
+    "status": {
+      "active": "BREACH ACTIVE",
+      "resolved": "CASE RESOLVED"
+    },
+    "stats": [
+      {
+        "label": "INCIDENT",
+        "value": "NX-2024-0603"
+      },
+      {
+        "label": "VECTOR",
+        "value": "DB EXFILTRATION"
+      },
+      {
+        "label": "EXFILTRATED",
+        "value": "436 MB",
+        "resolvedValue": "RECOVERED",
+        "tone": "danger"
+      },
+      {
+        "label": "SUSPECT",
+        "value": "UNIDENTIFIED",
+        "resolvedValue": "IDENTIFIED",
+        "tone": "warning"
+      }
+    ],
+    "briefing": {
+      "title": "// INCIDENT BRIEFING — GHOST USER",
+      "resolvedTitle": "// CASE CLOSED — NX-2024-0603",
+      "body": "At 02:14 UTC, an unidentified intruder — codename Ghost User — breached internal systems and initiated a sequence of tampered logs, corrupted identities, and high-risk data movements. Their path through the network is fragmented and obscured.\n\nYour mission is to reconstruct the Ghost User's movements using SQL-based investigation across users, transactions, audit_logs, sessions and network_events. Each successful analysis reveals a CLUE and adds evidence to the board. Complete both tracks, then use the evidence to unmask who is really behind the breach."
+    }
+  },
+  "tracks": [
+    {
+      "id": "basic",
+      "title": "Field Analyst",
+      "level": "Basic",
+      "description": "Five targeted queries. Map the database, expose ghost accounts, trace the data outflow, and identify the attacker's origin IP. Every task teaches a core MySQL skill.",
+      "skills": [
+        "SHOW TABLES",
+        "DESCRIBE",
+        "IS NULL",
+        "SUM",
+        "GROUP BY",
+        "LIKE"
+      ],
+      "completion": {
+        "title": "FIELD ANALYSIS CONFIRMED",
+        "body": "You've mapped the database, identified the ghost accounts, traced the data outflow, found the entry point, and pinned the origin IP. Solid work — but the case isn't closed. Who made this breach possible is still unknown."
+      },
+      "tasks": [
+        {
+          "id": "map-schema",
+          "story": "03:47. The call drags you out of a dead sleep.\n\n\"We've been hit.\"\n\nYour CISO's voice is flat. Controlled. That's worse than panic.\n\nNexus Financial's production database — fifteen years of client portfolios, trading histories, and personnel records — was accessed by something that has no right to exist in your systems. No alarm fired. No access log flagged it. Whatever got in knew exactly where to look.\n\nYou have a read-only forensic mirror of the database and six hours before the regulators arrive. The lawyers are already on standby.\n\nBefore you can find what was taken, you need to know what's there. You have credentials but no documentation. Map the terrain.",
+          "prompt": "You have database access but no schema. What tables exist in this database, and what does the structure of the users table actually look like? How many columns are in the users table?",
+          "clue": {
+            "word": "GHOST",
+            "evidence": "Five tables: users, transactions, audit_logs, sessions, network_events. Usernames live in users."
+          },
+          "hints": [
+            "MySQL has a command that lists every table in the current database — two words, no table name needed.",
+            "There's a separate command that shows the column structure of a specific table — what each field is called and what type it stores.",
+            "You'll need both. Run the first to see all available tables, then use the second to examine the users table specifically."
+          ],
+          "solution": "SHOW TABLES;\nDESCRIBE users;",
+          "check": {
+            "answer": 8
+          },
+          "answerPlaceholder": "number of columns",
+          "feedback": "Count the rows returned by the structure command — each row represents one column in the table.",
+          "successMessage": "Solid. The picture is beginning to form."
+        },
+        {
+          "id": "shell-accounts",
+          "story": "The schema you mapped in [GHOST] is in front of you. Thousands of rows.\n\nYou pull up the users table and start scanning. Most records look legitimate — names, corporate email addresses, departments, roles. Standard employee data.\n\nThen you notice it. Several rows are hollow. Where username should be, there's nothing. Where email should be, nothing. Where department should be, nothing. Not blank strings — actual NULL values. Missing data where an identity should exist.\n\nThis isn't sloppy data entry. The pattern is too deliberate. These records have just enough presence to function as accounts — they can authenticate — but there's no real person attached to them. No trail to follow.\n\nSomeone planted them. The question is how many.",
+          "prompt": "Some user records appear to be shells — real accounts with no identity data behind them. How many users are missing at least one critical identity field?",
+          "clue": {
+            "word": "HOLLOW",
+            "evidence": "3 accounts have no identity behind them — they were planted."
+          },
+          "hints": [
+            "In SQL, a missing value isn't an empty string — it has a specific representation you can test for with a special condition.",
+            "You're looking for rows where ANY of the identity fields is absent, not rows where ALL of them are — the logical operator you choose here matters.",
+            "COUNT(*) with the right WHERE clause will give you a single number. Think about what \"at least one missing field\" means in SQL terms."
+          ],
+          "solution": "SELECT COUNT(*) AS shell_accounts\n  FROM users\n  WHERE username IS NULL\n  OR email IS NULL\n  OR department IS NULL;",
+          "check": {
+            "answer": 3
+          },
+          "answerPlaceholder": "number of accounts",
+          "feedback": "Re-examine your WHERE clause — you want rows where any one of the identity fields is absent, not all of them.",
+          "successMessage": "Good work, Analyst. Another piece falls into place."
+        },
+        {
+          "id": "data-outflow",
+          "story": "The shell accounts you exposed in [HOLLOW]. Created to be used and forgotten.\n\nYou move to the transactions table. Most entries are routine — service deployments, internal transfers, data reads. The kind of activity you'd expect on any given workday.\n\nThen you spot the anomaly. A cluster of transactions, all of the same type, all carrying negative amounts. In this system's ledger, negative means outbound. Data leaving the building, measured in kilobytes. Not money — records. Client portfolios. Trading histories. Whatever this system holds.\n\nEvery one of them hit on the same night.\n\nThe total figure you calculate here will appear verbatim in the regulatory filing. It needs to be exact.",
+          "prompt": "Something was flowing out of the system — transactions with a specific type and negative amounts. What was the total amount of everything that left?",
+          "clue": {
+            "word": "OUTFLOW",
+            "evidence": "436,200 KB left the building as data_export transactions."
+          },
+          "hints": [
+            "There's an aggregate function in SQL that totals up a numeric column across all matching rows.",
+            "You're only interested in one particular transaction type — look at what values exist in the type column before you filter.",
+            "Combine the aggregate function with a WHERE clause to scope it to the right subset of transactions."
+          ],
+          "solution": "SELECT SUM(amount) AS total_exported\n  FROM transactions\n  WHERE type = 'data_export';",
+          "check": {
+            "answer": -436200
+          },
+          "answerPlaceholder": "total amount",
+          "feedback": "Check that you're filtering to the right transaction type and using an aggregate function to total the amount column.",
+          "successMessage": "Confirmed. The data doesn't lie — even when someone tries to make it."
+        },
+        {
+          "id": "forced-entry",
+          "story": "The outflow you totalled in [OUTFLOW] — hundreds of megabytes of client data, extracted in under four minutes.\n\nBut before any of that could happen, the attacker needed a way in. You check the audit_logs table — and there it is. The forensic fingerprint of a forced entry.\n\nA tight sequence of failed login attempts, all targeting the same account, all arriving within seconds of each other. Not someone mistyping their password. A machine trying combinations at speed.\n\nStandard lockout policy should have triggered after the third attempt. It didn't. Either the policy was bypassed or someone with the right access quietly turned it off.\n\nOne account bore the brunt of it. You need to know which one — and how hard they hit it.",
+          "prompt": "The audit logs recorded the forced entry attempt. Which account was targeted, and how many failed attempts were made against it? Give your answer as user_id:count.",
+          "clue": {
+            "word": "SIEGE",
+            "evidence": "The lockout should have stopped the brute force after 3 attempts. It never fired — it was already off."
+          },
+          "hints": [
+            "The audit_logs table has an action column — there's a specific value for authentication failures. A quick SELECT DISTINCT on that column will show you what values exist.",
+            "Once you've filtered to the right action type, GROUP BY lets you count how many times each user_id appears.",
+            "Sorting by the count and limiting to one row will surface the most-targeted account directly."
+          ],
+          "solution": "SELECT user_id, COUNT(*) AS attempts\n  FROM audit_logs\n  WHERE action = 'FAILED_LOGIN'\n  GROUP BY user_id\n  ORDER BY attempts DESC\n  LIMIT 1;",
+          "check": {
+            "answer": "4:3"
+          },
+          "answerPlaceholder": "user_id:count",
+          "feedback": "Format your answer as user_id:count — for example, 2:5 would mean user_id 2 with 5 attempts.",
+          "successMessage": "Excellent. The Ghost User's trail grows clearer."
+        },
+        {
+          "id": "origin-ip",
+          "story": "The brute force you traced in [SIEGE] got in.\n\nNow you need the origin point — where the attack actually came from. Every transaction in this database carries a record of the IP address that triggered it. Your internal infrastructure operates on a known, predictable IP range. Everything else is external.\n\nMost of the activity in this table traces back to internal addresses — employees going about their day. But mixed in with the legitimate traffic, something stands out. An address that has no business being here.\n\nFind it. That's the attacker's machine. Every other thread of the investigation leads back to it.",
+          "prompt": "Internal systems operate on a predictable IP range. The transactions table records the source IP for every action. Is there anything in there that doesn't belong?",
+          "clue": {
+            "word": "TERMINUS",
+            "evidence": "Attacker IP: 185.220.101.34. Everything internal sits on 10.x."
+          },
+          "hints": [
+            "All internal addresses follow a consistent pattern you can filter against using a string-matching condition.",
+            "The inverse of a LIKE filter — NOT LIKE — will exclude addresses that match the internal pattern, leaving only external ones.",
+            "DISTINCT ensures each unique address appears only once in your results, regardless of how many transactions it appears in."
+          ],
+          "solution": "SELECT DISTINCT ip_address\n  FROM transactions\n  WHERE ip_address NOT LIKE '10.%';",
+          "check": {
+            "answer": "185.220.101.34"
+          },
+          "answerPlaceholder": "IP address",
+          "feedback": "Use the pattern-matching tools available in SQL to exclude the known internal address range and see what's left.",
+          "successMessage": "Outstanding. You're thinking like an investigator now."
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "title": "Senior Investigator",
+      "level": "Advanced",
+      "description": "Ten deep-dive queries: JOINs, CTEs, GROUP BY, aggregates, privilege escalation and timeline reconstruction.",
+      "skills": [
+        "COUNT DISTINCT",
+        "JOIN",
+        "LEFT JOIN",
+        "COALESCE",
+        "ORDER BY",
+        "CTE",
+        "ABS"
+      ],
+      "completion": {
+        "title": "SENIOR INVESTIGATION CONFIRMED",
+        "body": "You've traced every hostile session, the escalations, the erased logs and the full exfiltration. The external accounts are mapped — but they were tools. Someone let them in."
+      },
+      "tasks": [
+        {
+          "id": "hostile-accounts",
+          "story": "The breach was coordinated. Multiple accounts. One night. Six minutes from first probe to last data burst.\n\nThe sessions table logs every authenticated connection to the system — who connected, from where, and when. On June 3rd, something hit from outside the corporate network and opened sessions across several accounts simultaneously.\n\nBefore you can trace what they took, you need to know how many accounts they had control of.",
+          "prompt": "On the night of the breach, how many distinct user accounts had sessions originating from outside the internal network?",
+          "clue": {
+            "word": "PERIMETER",
+            "evidence": "No hostile session existed before the night of the breach. Whoever prepared the ground used an address from the range in [TERMINUS]."
+          },
+          "hints": [
+            "The sessions table has both ip_address and started_at columns.",
+            "You want to count unique users, not unique sessions — one account may have had multiple connections.",
+            "Filter by date using the started_at column and exclude the internal range from [TERMINUS]."
+          ],
+          "solution": "SELECT COUNT(DISTINCT user_id) AS hostile_users\n  FROM sessions\n  WHERE ip_address NOT LIKE '10.%'\n  AND started_at LIKE '2024-06-03%';",
+          "check": {
+            "answer": 4
+          },
+          "answerPlaceholder": "number of accounts",
+          "feedback": "Use COUNT(DISTINCT user_id) after filtering by the breach date and non-internal IP range.",
+          "successMessage": "Solid. The picture is beginning to form."
+        },
+        {
+          "id": "automated-tools",
+          "story": "The compromised accounts you counted in [PERIMETER]. But look at how they connected.\n\nA real employee at their desk uses a browser. Their sessions carry a user_agent string beginning with \"Mozilla\" — every major browser sends it. What you're seeing in these hostile sessions is something else entirely. Not one of them used a browser. Every single connection came from automated tooling — curl, python-requests, scripted API calls.\n\nThis isn't someone stumbling across a vulnerability and poking around out of curiosity. Someone built infrastructure for this attack. Tested it. Deployed it. This was rehearsed.",
+          "prompt": "Every session from the attacker's address in [TERMINUS] left a user_agent record. How many of them came from automated tools rather than a browser?",
+          "clue": {
+            "word": "REMOTE",
+            "evidence": "Every hostile session used scripts. A real person at a desk uses a browser."
+          },
+          "hints": [
+            "The user_agent column reveals what software made each connection.",
+            "Browser sessions follow a consistent naming pattern — you can filter on it to identify them, then invert the filter to find everything else.",
+            "Count the rows from the attacker's address in [TERMINUS] where the user_agent does not match the browser pattern."
+          ],
+          "solution": "SELECT COUNT(*) AS automated_sessions\n  FROM sessions\n  WHERE ip_address = '185.220.101.34'\n  AND user_agent NOT LIKE 'Mozilla%';",
+          "check": {
+            "answer": 4
+          },
+          "answerPlaceholder": "number of sessions",
+          "feedback": "Count every session from the hostile IP where the user_agent does not begin with the standard browser identifier.",
+          "successMessage": "Good work, Analyst. Another piece falls into place."
+        },
+        {
+          "id": "first-contact",
+          "story": "The scripted sessions in [REMOTE] point to a rehearsed, planned operation.\n\nBefore any account was touched, before any data moved, the attacker was already probing. The network_events table captures every packet crossing the perimeter — including the very first contact. Their first knock tells you how they approached.\n\nWhat they connected to first reveals their initial access vector.",
+          "prompt": "Before the attacker authenticated, they made network contact. What was the very first port they reached out to?",
+          "clue": {
+            "word": "ORIGIN",
+            "evidence": "First hostile contact: port 443 at 02:09:00. Nothing external happened before then."
+          },
+          "hints": [
+            "The network_events table records src_ip (source) and dst_ip (destination) — you want packets that came FROM the attacker's address in [TERMINUS].",
+            "Once filtered to the right source address, ordering by timestamp reveals which event came first.",
+            "LIMIT 1 after ORDER BY will return only the earliest record."
+          ],
+          "solution": "SELECT port, event_type, created_at\n  FROM network_events\n  WHERE src_ip = '185.220.101.34'\n  ORDER BY created_at ASC LIMIT 1;",
+          "check": {
+            "answer": 443
+          },
+          "answerPlaceholder": "port number",
+          "feedback": "Filter on the src_ip column for outbound packets from the attacker, then sort by time and take the first row.",
+          "successMessage": "Confirmed. The data doesn't lie — even when someone tries to make it."
+        },
+        {
+          "id": "largest-extraction",
+          "story": "The first contact in [ORIGIN] came through the same channel as legitimate web traffic — invisible to standard monitoring.\n\nAmong all the transactions that moved data out of the building, one stands apart. The single largest extraction. One account, one transaction, one catastrophic loss. Everything else was noise around this central act.\n\nThis is the account the entire operation was built to serve.",
+          "prompt": "One transaction dwarfs all others in terms of data moved out. Which user_id was responsible for it?",
+          "clue": {
+            "word": "CROWN",
+            "evidence": "User 11 made the single largest extraction."
+          },
+          "hints": [
+            "Outbound data is represented as negative amounts in the transactions table.",
+            "Sorting a column in ascending order puts the most extreme negative value at the top.",
+            "You only need the single most extreme row — one row, one user_id."
+          ],
+          "solution": "SELECT user_id, amount, created_at\n  FROM transactions\n  ORDER BY amount ASC LIMIT 1;",
+          "check": {
+            "answer": 11
+          },
+          "answerPlaceholder": "user_id",
+          "feedback": "Sort the transactions table by amount in ascending order — the most negative value is the largest extraction. Read the user_id from that row.",
+          "successMessage": "Excellent. The Ghost User's trail grows clearer."
+        },
+        {
+          "id": "puppet-account",
+          "story": "The account behind the extraction in [CROWN] keeps appearing everywhere in the logs.\n\nPull its full record. Created the same morning as the breach — minutes before the first failed login attempt. Email domain: nonexistent. Department: SYSTEM. Active flag: disabled. This account was created for one purpose, and that purpose was this attack.\n\nIts username is the only fingerprint it left behind.\n\nBut accounts don't create themselves. Someone had to open the door for it.",
+          "prompt": "Pull the complete profile for the account in [CROWN]. What is its username?",
+          "clue": {
+            "word": "FABRICATED",
+            "evidence": "User 11 — ghost_proc_44 — was created at 02:09, a puppet built for the attack."
+          },
+          "hints": [
+            "You already have the account id from [CROWN] — this is a direct lookup in the users table.",
+            "SELECT every column from users, filtered to the row whose id matches that account.",
+            "SELECT * FROM users WHERE id = <the user_id from [CROWN]>;"
+          ],
+          "solution": "SELECT * FROM users WHERE id = 11;",
+          "check": {
+            "answer": "ghost_proc_44"
+          },
+          "answerPlaceholder": "username",
+          "feedback": "Look up the account from [CROWN] directly by its id — the username is in the results.",
+          "successMessage": "Outstanding. You're thinking like an investigator now."
+        },
+        {
+          "id": "privilege-escalation",
+          "story": "The username you uncovered in [FABRICATED] is deliberate — designed to look like an automated system process, the kind of thing that gets ignored in log reviews.\n\nBut a service account doesn't need root privileges. To get those, the attacker had to make explicit escalation moves — overwriting role assignments, granting admin rights to multiple accounts in the span of minutes.\n\nThose events are logged. They weren't erased fast enough.",
+          "prompt": "How many privilege escalation events are recorded in the audit logs?",
+          "clue": {
+            "word": "ELEVATED",
+            "evidence": "Root was granted with no approval step — another control switched off, like the one in [SIEGE]."
+          },
+          "hints": [
+            "The audit_logs table has an action column that categorises each security event.",
+            "You want to count rows matching a specific escalation action type — run SELECT DISTINCT action FROM audit_logs to see what values exist.",
+            "Once you know the exact action string, COUNT(*) with a WHERE clause gives you the total."
+          ],
+          "solution": "SELECT COUNT(*) AS escalations\n  FROM audit_logs\n  WHERE action = 'PRIV_ESCALATION';",
+          "check": {
+            "answer": 3
+          },
+          "answerPlaceholder": "number of events",
+          "feedback": "Filter the audit_logs table by the privilege escalation action type and count the matching rows.",
+          "successMessage": "Remarkable. Most analysts miss that."
+        },
+        {
+          "id": "erased-logs",
+          "story": "The escalations in [ELEVATED] took under ninety seconds. Then came the erasure.\n\nWith root access, the attacker turned their attention to the audit trail itself — the very evidence you're using right now. They ran ALTER_AUDIT_LOG operations, deleting rows, truncating tables, trying to make the breach invisible.\n\nBut they missed something. One surviving log entry still describes exactly how much they erased.",
+          "prompt": "One surviving log entry describes the scale of the deletion. How many audit entries did they erase?",
+          "clue": {
+            "word": "EXPUNGED",
+            "evidence": "The erasures only reach back to the first contact in [ORIGIN]. Anything logged before that survived."
+          },
+          "hints": [
+            "The detail column in audit_logs contains a plain-text description of what each action did.",
+            "Filter for the action type that relates to modifying or altering audit records.",
+            "Read the detail text on the returned rows — the number is written in the description."
+          ],
+          "solution": "SELECT user_id, detail, created_at\n  FROM audit_logs\n  WHERE action = 'ALTER_AUDIT_LOG'\n  ORDER BY created_at;",
+          "check": {
+            "answer": 44
+          },
+          "answerPlaceholder": "number of entries",
+          "feedback": "Read the detail field on the ALTER_AUDIT_LOG rows — the number you need is written in the text.",
+          "successMessage": "The net is tightening."
+        },
+        {
+          "id": "attack-timeline",
+          "story": "The erasure in [EXPUNGED] didn't get everything.\n\nYou need the full sequence — every action from the attacker's address in [TERMINUS], in order, from first contact to final disconnect. The complication: some of the accounts involved have NULL usernames (the shell accounts from [HOLLOW]). A standard JOIN would silently drop those rows, leaving gaps in the timeline you can't afford.\n\nYou need every event visible. When you look at the complete picture, just before the logouts, the last thing the attacker did before going dark tells you the true purpose of the operation.",
+          "prompt": "Reconstruct the complete hostile activity timeline. What was the final action taken before the attacker's sessions ended?",
+          "clue": {
+            "word": "SEQUENCE",
+            "evidence": "The admin logged in with no MFA. Like [SIEGE], that defence was already down before [ORIGIN]."
+          },
+          "hints": [
+            "A regular JOIN silently drops rows where no match exists in the joined table — there is a variant that keeps all rows from the left table regardless.",
+            "SQL has a function that substitutes a fallback value when a column is NULL — useful for showing a placeholder instead of a blank username.",
+            "Filter to the attacker's address in [TERMINUS], order chronologically, and look at the row just above the LOGOUT entries at the bottom."
+          ],
+          "solution": "SELECT al.created_at,\n  al.action,\n  COALESCE(u.username, '[UNKNOWN]') AS username,\n  al.detail\n  FROM audit_logs al\n  LEFT JOIN users u ON al.user_id = u.id\n  WHERE al.ip_address = '185.220.101.34'\n  ORDER BY al.created_at ASC;",
+          "check": {
+            "answer": "DATA_EXFIL"
+          },
+          "answerPlaceholder": "action name",
+          "feedback": "Build the full chronological timeline and look at the last action before the LOGOUT entries at the bottom of the list.",
+          "successMessage": "Every query brings us closer."
+        },
+        {
+          "id": "exfil-volume",
+          "story": "The timeline in [SEQUENCE] showed what the attacker was doing right up until they logged out.\n\nThe network layer captured what the application layer tried to hide. Four DATA_OUT bursts, each one a wave of records leaving through the same channel as the first contact in [ORIGIN], timed to the second with the outflow in [OUTFLOW].\n\nThis is the number that goes in the breach notification. This is the figure the regulators will quote. It needs to be exact.",
+          "prompt": "The network layer recorded every byte that left the building. What is the total volume of data that was exfiltrated, in bytes?",
+          "clue": {
+            "word": "VOLUME",
+            "evidence": "436,200,000 bytes left over port 443."
+          },
+          "hints": [
+            "The network_events table has a bytes_sent column and an event_type column.",
+            "You want only the events representing outbound data — check what event_type values exist first.",
+            "SUM() across all matching rows gives you the total byte count."
+          ],
+          "solution": "SELECT SUM(bytes_sent) AS total_bytes_exfiltrated\n  FROM network_events\n  WHERE event_type = 'DATA_OUT';",
+          "check": {
+            "answer": 436200000
+          },
+          "answerPlaceholder": "bytes",
+          "feedback": "Sum the bytes_sent column, but only for the event type that represents outbound data transfers.",
+          "successMessage": "Almost there. One final step."
+        },
+        {
+          "id": "ranked-accounts",
+          "story": "You have all the pieces. Now build the final picture.\n\nA Common Table Expression lets you name an intermediate result and reference it like a table in the same query. This is the cleanest way to solve multi-step problems: first isolate which accounts had hostile sessions, then join to users and transactions, then aggregate.\n\nRun the full query. Look at the ranked output. The largest single-account exfil total — expressed in megabytes — is your final evidence figure. That number goes in the report — but the file isn't closed yet.",
+          "prompt": "Using a CTE that links hostile sessions → users → transactions, rank accounts by total data extracted. What is the largest individual account total, in megabytes? (Transaction amounts are recorded in kilobytes — divide by 1,000.)",
+          "clue": {
+            "word": "MASTERMIND",
+            "evidence": "None of the hostile accounts connected from the internal range in [TERMINUS]. Someone inside opened the door."
+          },
+          "hints": [
+            "WITH hostile AS (SELECT DISTINCT user_id FROM sessions WHERE ip_address NOT LIKE '<internal range from [TERMINUS]>')",
+            "Join the CTE result to users (for usernames) and to transactions (for amounts). Group by user id, not username — some hostile accounts have NULL usernames and would be merged into one row. COALESCE gives them a readable label.",
+            "Filter to data_export transactions and SUM(ABS(amount)) for the total extracted per account (in KB). The top row has the answer — divide by 1,000 for MB."
+          ],
+          "solution": "WITH hostile AS (SELECT DISTINCT user_id\n  FROM sessions\n  WHERE ip_address NOT LIKE '10.%')\n  SELECT u.id,\n  COALESCE(u.username, '[UNKNOWN]') AS username,\n  SUM(ABS(t.amount))                AS total_exfil_kb\n  FROM hostile h\n  JOIN users u ON h.user_id = u.id\n  JOIN transactions t ON t.user_id = u.id\n  WHERE t.type = 'data_export'\n  GROUP BY u.id, u.username\n  ORDER BY total_exfil_kb DESC;",
+          "check": {
+            "answer": 210
+          },
+          "answerPlaceholder": "megabytes",
+          "feedback": "Run the full CTE query, take the largest value in the total column (kilobytes) and divide it by 1,000 to get megabytes.",
+          "successMessage": "The external accounts are mapped. One question remains."
+        }
+      ]
+    }
+  ],
+  "finale": {
+    "requires": "all",
+    "id": "find-the-insider",
+    "story": "The ghost accounts were puppets.\n\nAccounts don't create themselves. Lockout policies don't switch themselves off. MFA doesn't disappear on its own. Your evidence says the defences were already down when the first probe arrived — and that the attackers never had a foothold inside the network.\n\nSomeone inside Nexus opened the door. The audit trail from before the attack survived. Find them.",
+    "prompt": "Who inside Nexus switched off the defences before the attack began? Give their username.",
+    "hints": [
+      "Defences are configuration. Which action in audit_logs records configuration changes? Think about [SIEGE].",
+      "Narrow it down: changes made from the internal range in [TERMINUS], on the night of the breach, before the first contact in [ORIGIN]. Usernames live in the users table — see [GHOST].",
+      "SELECT u.username, al.action, al.detail, al.created_at\nFROM audit_logs al\n  JOIN users u ON al.user_id = u.id\nWHERE al.action = '<the configuration action>'\n  AND al.ip_address LIKE '<internal range from [TERMINUS]>'\n  AND al.created_at >= '<the date of the breach>'\n  AND al.created_at < '<date and time of the first contact in [ORIGIN]>';"
+    ],
+    "solution": "SELECT u.username, al.action, al.detail, al.ip_address, al.created_at\nFROM audit_logs al\n  JOIN users u ON al.user_id = u.id\nWHERE al.action = 'CONFIG_CHANGE'\n  AND al.ip_address LIKE '10.%'\n  AND al.created_at >= '2024-06-03'\n  AND al.created_at < '2024-06-03 02:09:00'\nORDER BY al.created_at;",
+    "check": {
+      "answer": "liam.cross"
+    },
+    "answerPlaceholder": "username",
+    "feedback": "That person isn't the one who opened the door. Look for configuration changes made from inside the network, on the night of the breach, before the first contact.",
+    "victory": {
+      "eyebrow": "CASE CLOSED // NX-2024-0603",
+      "title": "INSIDER IDENTIFIED",
+      "message": "The lockout policy and MFA were disabled from inside the network eleven minutes before the first probe. The ghost accounts were tools.\nWarrant issued."
+    }
+  }
+}

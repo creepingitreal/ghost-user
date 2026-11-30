@@ -1,0 +1,92 @@
+// Every pack shipped in public/packs/ must validate, load, and have working
+// reference solutions — including the finale.
+import { describe, it, expect, beforeAll } from 'vitest'
+import fs from 'node:fs'
+import path from 'node:path'
+import initSqlJs from 'sql.js'
+import { createEngine } from '../engine/sqlEngine.js'
+import { validatePack } from './validatePack.js'
+import { checkAnswer } from './answers.js'
+
+const PACKS_DIR = path.resolve(import.meta.dirname, '../../public/packs')
+const packDirs = fs.readdirSync(PACKS_DIR, { withFileTypes: true })
+    .filter(d => d.isDirectory() && fs.existsSync(path.join(PACKS_DIR, d.name, 'pack.json')))
+    .map(d => d.name)
+
+let SQL
+beforeAll(async () => { SQL = await initSqlJs() })
+
+it('finds at least one pack', () => {
+    expect(packDirs.length).toBeGreaterThan(0)
+})
+
+describe.each(packDirs)('pack %s', dir => {
+    const pack = JSON.parse(fs.readFileSync(path.join(PACKS_DIR, dir, 'pack.json'), 'utf8'))
+    const seedSql = pack.database.file
+        ? fs.readFileSync(path.join(PACKS_DIR, dir, pack.database.file), 'utf8')
+        : pack.database.sql
+    const tasks = [...pack.tracks.flatMap(t => t.tasks), pack.finale]
+    let engine
+
+    beforeAll(() => { engine = createEngine({ SQL, seedSql }) })
+
+    it('is valid', () => {
+        expect(validatePack(pack).errors).toEqual([])
+    })
+
+    it('lives in a folder named after its id', () => {
+        expect(pack.id).toBe(dir)
+    })
+
+    it.each(tasks.map(t => [t.id, t]))('solution for %s runs and returns rows', (_, task) => {
+        const res = engine.exec(task.solution)
+        expect(res, 'solution returned no rows').toHaveLength(1)
+        expect(res[0].values.length).toBeGreaterThan(0)
+    })
+
+    it.each(tasks.map(t => [t.id, t]))('expected answer for %s passes its own check', (_, task) => {
+        expect(checkAnswer(task.check.answer, task.check)).toBe(true)
+    })
+})
+
+describe('nexus-breach', () => {
+    const pack = JSON.parse(fs.readFileSync(path.join(PACKS_DIR, 'nexus-breach/pack.json'), 'utf8'))
+    const seedSql = fs.readFileSync(path.join(PACKS_DIR, 'nexus-breach/database.sql'), 'utf8')
+    let engine
+    beforeAll(() => { engine = createEngine({ SQL, seedSql }) })
+
+    it('keeps every answer from before the move into a pack', () => {
+        const answers = Object.fromEntries(
+            [...pack.tracks.flatMap(t => t.tasks), pack.finale].map(t => [t.id, t.check.answer]))
+        expect(answers).toEqual({
+            'map-schema': 8, 'shell-accounts': 3, 'data-outflow': -436200, 'forced-entry': '4:3',
+            'origin-ip': '185.220.101.34', 'hostile-accounts': 4, 'automated-tools': 4, 'first-contact': 443,
+            'largest-extraction': 11, 'puppet-account': 'ghost_proc_44', 'privilege-escalation': 3,
+            'erased-logs': 44, 'attack-timeline': 'DATA_EXFIL', 'exfil-volume': 436200000,
+            'ranked-accounts': 210, 'find-the-insider': 'liam.cross',
+        })
+    })
+
+    it('Basic 1: DESCRIBE users reports 8 columns', () => {
+        expect(engine.exec('DESCRIBE users')[0].values).toHaveLength(8)
+    })
+
+    it('finale solution finds only the insider; the red herring needs the time filter to drop out', () => {
+        const users = engine.exec(pack.finale.solution)[0].values.map(r => r[0])
+        expect(new Set(users)).toEqual(new Set(['liam.cross']))
+        const unfiltered = engine.exec(`SELECT DISTINCT u.username FROM audit_logs al JOIN users u ON al.user_id = u.id
+                                        WHERE al.action = 'CONFIG_CHANGE' AND al.ip_address LIKE '10.%'`)[0].values.flat()
+        expect(unfiltered.sort()).toEqual(['bob.hayes', 'liam.cross'])
+    })
+
+    it('Advanced 10 accepts megabytes only, not the raw kilobyte total', () => {
+        const task = pack.tracks[1].tasks.find(t => t.id === 'ranked-accounts')
+        expect(checkAnswer('210', task.check)).toBe(true)
+        expect(checkAnswer('210000', task.check)).toBe(false)
+    })
+
+    it('Advanced 5 no longer tells players to remember the username', () => {
+        const task = pack.tracks[1].tasks.find(t => t.id === 'puppet-account')
+        expect(task.story).not.toMatch(/Final Debrief|note this username/i)
+    })
+})

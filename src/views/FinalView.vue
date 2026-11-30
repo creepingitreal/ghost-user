@@ -3,91 +3,124 @@
     <div class="scanline" />
     <canvas ref="matrixCanvas" class="matrix" :class="{ active: stage === 'victory' }" />
 
-    <!-- ── BASIC COMPLETE — intermediate screen ── -->
-    <transition name="fade-out">
-      <div v-if="stage === 'basic-complete'" class="debrief">
+    <!-- One transition for all stages so screens fade out before the next fades in -->
+    <transition name="stage" mode="out-in">
+
+      <!-- ── BASIC COMPLETE — intermediate screen ── -->
+      <div v-if="stage === 'basic-complete'" key="basic-complete" class="debrief">
         <div class="db-header">
           <div class="eyebrow">OPERATION GHOST USER // BASIC TRACK COMPLETE</div>
-          <h1 class="db-title green">FIELD ANALYSIS CONFIRMED</h1>
-          <p class="db-sub">
-            You've mapped the database, identified the ghost accounts, traced the data
-            outflow, found the entry point, and pinned the origin IP. Solid work —
-            but the case isn't closed. The identity of the person behind this operation
-            is still unknown. That requires the Advanced Investigation.
-          </p>
+          <h1 class="db-title green">{{ basicTrack.completion.title }}</h1>
+          <p class="db-sub">{{ basicTrack.completion.body }}</p>
         </div>
 
         <div class="evidence-block">
           <div class="evidence-label">EVIDENCE COLLECTED — BASIC TRACK</div>
-          <div class="clue-grid">
-            <div v-for="(c, i) in basicClueObjs" :key="i" class="clue-cell" :class="c.earned ? 'earned' : 'locked'">
-              <div class="ci">B{{ String(i+1).padStart(2,'0') }}</div>
-              <div class="cw">{{ c.earned ? c.word : '░░░░░░░' }}</div>
-            </div>
-          </div>
+          <EvidenceList :clues="basicClues" />
         </div>
 
         <div class="cipher">
           <span class="cipher-label">WHAT COMES NEXT</span>
-          The Advanced Investigation goes deeper — sessions, network packets, privilege
-          escalation, and the complete attack timeline. At the end, you will identify
-          the suspect by name. The username is in the database. You'll find it.
+          <template v-if="advancedComplete">
+            Both tracks are complete. The Final Debrief is open — use the evidence to find who made this breach possible.
+          </template>
+          <template v-else>
+            Next up: the {{ advancedTrack.title }} track. {{ advancedTrack.description }}
+            Complete it to unlock the Final Debrief.
+          </template>
         </div>
 
         <div class="input-section">
-          <button class="sub-btn" @click="goAdvanced">
-            [ BEGIN ADVANCED INVESTIGATION → ]
+          <button v-if="advancedComplete" class="sub-btn" @click="stage = 'debrief'">
+            [ OPEN FINAL DEBRIEF → ]
+          </button>
+          <button v-else class="sub-btn" @click="goAdvanced">
+            [ BEGIN {{ advancedTrack.title.toUpperCase() }} TRACK → ]
           </button>
         </div>
 
         <BackToHQ label="← Return to HQ" btn-class="back-link-btn" />
       </div>
-    </transition>
 
-    <!-- ── ADVANCED DEBRIEF — identify the suspect ── -->
-    <transition name="fade-out">
-      <div v-if="stage === 'debrief'" class="debrief">
+      <!-- ── FINAL DEBRIEF — find the insider ── -->
+      <div v-else-if="stage === 'debrief'" key="debrief" class="debrief">
         <div class="db-header">
           <div class="eyebrow">OPERATION GHOST USER // FINAL DEBRIEF</div>
-          <h1 class="db-title">IDENTIFY THE SUSPECT</h1>
+          <h1 class="db-title">IDENTIFY THE INSIDER</h1>
           <p class="db-sub">
-            {{ earnedCount }} of {{ allClues.length }} evidence markers collected.
+            {{ earnedCount }} of {{ clues.length }} evidence markers collected.
             You've traced the breach from first probe to final logout. One question remains.
           </p>
         </div>
 
-        <!-- Evidence trail -->
         <div class="evidence-block">
           <div class="evidence-label">FULL EVIDENCE TRAIL</div>
-          <div class="clue-grid">
-            <div v-for="(c, i) in allClues" :key="i" class="clue-cell" :class="c.earned ? 'earned' : 'locked'">
-              <div class="ci">{{ String(i+1).padStart(2,'0') }}</div>
-              <div class="cw">{{ c.earned ? c.word : '░░░░░░░' }}</div>
-              <div class="cs">{{ c.source }}</div>
+          <EvidenceList :clues="clues" />
+        </div>
+
+        <div class="cipher">
+          <span class="cipher-label">CASE SUMMARY</span>
+          <p class="finale-story"><ClueText :text="finale.story" /></p>
+          <strong><ClueText :text="finale.prompt" /></strong>
+        </div>
+
+        <!-- Hints / solution -->
+        <div class="fin-assist">
+          <div class="fin-assist-col">
+            <button class="fin-assist-toggle" @click="toggleHint">
+              {{ hintOpen ? '▼ Hide Hint' : '▸ Show Hint' }}
+              <span v-if="hintIndex > 0">({{ hintIndex + 1 }}/{{ finale.hints.length }})</span>
+            </button>
+            <div v-if="hintOpen" class="fin-assist-panel">
+              <pre v-if="isCode(currentHint)" class="fin-code"><ClueText :text="currentHint" /></pre>
+              <p v-else class="fin-prose"><ClueText :text="currentHint" /></p>
+              <button v-if="hintIndex < finale.hints.length - 1" class="fin-link" @click="nextHint">Next hint →</button>
+            </div>
+          </div>
+          <div class="fin-assist-col">
+            <button class="fin-assist-toggle sol" @click="toggleSolution">
+              {{ solutionOpen ? '▼ Hide Solution' : '▸ Show Solution' }}
+            </button>
+            <div v-if="solutionOpen" class="fin-assist-panel">
+              <pre class="fin-code">{{ finale.solution }}</pre>
+              <button class="fin-link" @click="sqlInput = finale.solution">↑ Insert into editor</button>
+              <p class="fin-warn">⚠ Solution used — the case will be marked assisted</p>
             </div>
           </div>
         </div>
 
-        <!-- Case summary -->
-        <div class="cipher">
-          <span class="cipher-label">CASE SUMMARY</span>
-          A coordinated intrusion on June 3rd. Four compromised accounts. Automated tooling.
-          Privilege escalation to root in under two minutes. 436 MB exfiltrated over HTTPS.
-          Forty-four audit entries erased to cover the trail.<br><br>
-          During the investigation you pulled a direct database record that revealed the
-          username of the primary account — the one purpose-built for this operation.
-          <strong>That username is the answer.</strong>
+        <!-- SQL editor -->
+        <div class="fin-editor">
+          <textarea
+              v-model="sqlInput"
+              class="fin-sql"
+              rows="6"
+              placeholder="-- Write your SQL query here...&#10;-- Ctrl+Enter to run"
+              spellcheck="false"
+              @keydown.ctrl.enter.prevent="runQuery"
+              @keydown.meta.enter.prevent="runQuery"
+          />
+          <div class="fin-editor-footer">
+            <span class="fin-editor-hint">Ctrl+Enter to run</span>
+            <button class="sub-btn" :disabled="running || !sqlInput.trim()" @click="runQuery">
+              {{ running ? '[ RUNNING… ]' : '[ RUN QUERY ]' }}
+            </button>
+          </div>
+        </div>
+        <div v-if="queryError" class="fin-error">⚠ {{ queryError }}</div>
+        <div v-if="queryResult !== null" class="fin-results">
+          <ResultsTable :results="queryResult" />
         </div>
 
         <!-- Answer input -->
         <div class="input-section">
-          <div class="input-label">SUSPECT USERNAME</div>
+          <div class="input-label">YOUR ANSWER</div>
           <div class="input-row">
             <input
                 v-model="answer"
                 class="sus-input"
                 :class="{ shake: shaking }"
-                placeholder="enter username..."
+                :placeholder="finale.answerPlaceholder || 'enter your answer...'"
                 @keyup.enter="submit"
                 autocomplete="off"
                 spellcheck="false"
@@ -95,26 +128,21 @@
             <button class="sub-btn" @click="submit">[ SUBMIT ]</button>
           </div>
           <div v-if="wrongMsg" class="wrong-msg">✗ {{ wrongMsg }}</div>
-          <div v-if="earnedCount < allClues.length" class="missing-note">
-            ⚠ {{ allClues.length - earnedCount }} evidence marker(s) still locked — complete all tasks for the full picture.
-          </div>
         </div>
 
         <router-link :to="{ name: 'home' }" class="back-link">← Return to HQ</router-link>
       </div>
-    </transition>
 
-    <!-- ── VICTORY ── -->
-    <transition name="fade-in">
-      <div v-if="stage === 'victory'" class="victory">
+      <!-- ── VICTORY ── -->
+      <div v-else key="victory" class="victory">
         <div class="vic-box">
-          <div class="vic-eye">CASE CLOSED // NX-2024-0603</div>
-          <div class="vic-label">PRIMARY SUSPECT IDENTIFIED</div>
+          <div class="vic-eye">{{ finale.victory.eyebrow }}</div>
+          <div class="vic-label">{{ finale.victory.title }}</div>
           <div class="vic-name">{{ answer }}</div>
+          <div v-if="assisted" class="vic-assisted">⚠ ASSISTED</div>
           <div class="vic-divider" />
           <div class="vic-msg">
-            WARRANT ISSUED. EVIDENCE COMPILED.<br>
-            436 MB OF EXFILTRATED DATA TRACED TO SINGLE ACTOR.<br>
+            <p class="vic-text">{{ finale.victory.message }}</p>
             <span class="vic-sub">Good work, Analyst.</span>
           </div>
           <div class="vic-stats">
@@ -127,52 +155,88 @@
               <span class="vs-l">ATTEMPTS</span>
             </div>
           </div>
-          <BackToHQ label="←&nbspReturn to HQ" btn-class="back-link-btn" />
+          <BackToHQ label="← Return to HQ" btn-class="back-link-btn" />
         </div>
       </div>
+
     </transition>
   </div>
 </template>
 
 <script setup>
 import '../assets/final-view.css'
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useProgressStore } from '../stores/progressStore.js'
 import { useSoundStore }    from '../stores/soundStore.js'
-import { basicTasks }       from '../validators/basic.js'
 import { advancedTasks }    from '../validators/advanced.js'
+import { activePack, DEFAULT_FEEDBACK } from '../packs/activePack.js'
+import { checkAnswer }      from '../packs/answers.js'
 import BackToHQ from "../components/BackToHQ.vue";
+import EvidenceList from "../components/EvidenceList.vue";
+import ClueText from '../components/ClueText.vue'
+import ResultsTable from '../components/ResultsTable.vue'
+import { useEvidence } from '../composables/useEvidence.js'
+import { useDb } from '../composables/useDb.js'
 
 const route         = useRoute()
 const router        = useRouter()
 const progressStore = useProgressStore()
 const soundStore    = useSoundStore()
 
-const CORRECT = 'ghost_proc_44'
+const finale        = activePack.finale
+const basicTrack    = activePack.tracks.find(t => t.id === 'basic')
+const advancedTrack = activePack.tracks.find(t => t.id === 'advanced')
+const advancedComplete = computed(() => advancedTasks.every(t => progressStore.isSolved('advanced', t.id)))
 
 const incomingMode = computed(() => route.params?.mode || 'advanced')
 const stage = ref(incomingMode.value === 'basic' ? 'basic-complete' : 'debrief')
 
-// ── Build evidence marker objects ─────────────────────────────────────────────
-function buildClues(mode, tasks) {
-  return tasks.map((t, i) => ({
-    word:   t.clue,
-    earned: progressStore.isSolved(mode, t.id),
-    source: `${mode === 'basic' ? 'BAS' : 'ADV'} ${String(i + 1).padStart(2, '0')}`,
-  }))
+// ── Evidence ──────────────────────────────────────────────────────────────────
+const { clues, cluesFor, earnedCount } = useEvidence()
+const basicClues = cluesFor('basic')
+
+// ── SQL editor ────────────────────────────────────────────────────────────────
+const db          = useDb()
+const sqlInput    = ref('')
+const queryResult = ref(null)
+const queryError  = ref(null)
+const running     = ref(false)
+
+async function runQuery() {
+  if (!sqlInput.value.trim() || running.value) return
+  soundStore.play('runQuery')
+  running.value     = true
+  queryResult.value = null
+  queryError.value  = null
+  try {
+    queryResult.value = await db.exec(sqlInput.value)
+  } catch (e) {
+    queryError.value = e.message
+  } finally {
+    running.value = false
+  }
 }
 
-const basicClueObjs    = ref([])
-const advancedClueObjs = ref([])
+// ── Hints / solution ──────────────────────────────────────────────────────────
+const hintOpen     = ref(false)
+const hintIndex    = ref(0)
+const solutionOpen = ref(false)
+const assisted     = ref(false)
+const currentHint  = computed(() => finale.hints[hintIndex.value] ?? '')
+const isCode = h => h.includes('\n') || /^(SELECT|WITH|DESCRIBE|SHOW)\b/i.test(h.trim())
 
-onMounted(() => {
-  basicClueObjs.value    = buildClues('basic',    basicTasks)
-  advancedClueObjs.value = buildClues('advanced', advancedTasks)
-})
-
-const allClues    = computed(() => [...basicClueObjs.value, ...advancedClueObjs.value])
-const earnedCount = computed(() => allClues.value.filter(c => c.earned).length)
+function toggleHint() {
+  hintOpen.value = !hintOpen.value
+  if (hintOpen.value) { assisted.value = true; soundStore.play('hint') }
+}
+function nextHint() {
+  if (hintIndex.value < finale.hints.length - 1) { hintIndex.value++; soundStore.play('hint') }
+}
+function toggleSolution() {
+  solutionOpen.value = !solutionOpen.value
+  if (solutionOpen.value) assisted.value = true
+}
 
 // ── Answer ────────────────────────────────────────────────────────────────────
 const answer   = ref('')
@@ -182,14 +246,14 @@ const attempts = ref(0)
 
 function submit() {
   attempts.value++
-  if (answer.value.trim().toLowerCase() === CORRECT) {
+  if (checkAnswer(answer.value, finale.check)) {
     wrongMsg.value = ''
     stage.value    = 'victory'
     soundStore.play('victory')
     progressStore.markCaseSolved()
     startMatrix()
   } else {
-    wrongMsg.value = `That username doesn't match our records. The account you're looking for was identified in Advanced Task 5.`
+    wrongMsg.value = finale.feedback ?? DEFAULT_FEEDBACK
     shaking.value  = true
     soundStore.play('wrong')
     setTimeout(() => { shaking.value = false }, 600)
@@ -212,7 +276,7 @@ function startMatrix() {
   const ctx   = c.getContext('2d')
   const cols  = Math.floor(c.width / 16)
   const drops = Array.from({ length: cols }, () => Math.random() * -80)
-  const chars = '01アイウGHOST_PROC_44░▒▓◆SQL'
+  const chars = '01アイウGHOSTUSER░▒▓◆SQL'
 
   function draw() {
     ctx.fillStyle = 'rgba(0,5,0,0.05)'

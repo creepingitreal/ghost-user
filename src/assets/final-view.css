@@ -149,6 +149,21 @@
     color: var(--text);
 }
 
+.finale-story {
+    white-space: pre-line;
+    margin: 0 0 0.7rem;
+}
+
+.finale-note {
+    margin: 0.7rem 0 0;
+    font-size: 0.68rem;
+}
+
+.vic-text {
+    white-space: pre-line;
+    margin: 0 0 0.4rem;
+}
+
 .cipher-label {
     display: block;
     font-size: 0.55rem;
@@ -361,21 +376,140 @@
     border-color: var(--green);
 }
 
-/* transitions */
-.fade-out-leave-active {
-    transition: opacity 0.6s ease;
+/* transitions — screens fade out, then the next fades in */
+.stage-enter-active,
+.stage-leave-active {
+    transition: opacity 0.5s ease;
 }
 
-.fade-out-leave-to {
+.stage-enter-from,
+.stage-leave-to {
     opacity: 0;
 }
 
-.fade-in-enter-active {
-    transition: opacity 0.8s ease 0.4s;
+/* ── finale: hints, solution, SQL editor ── */
+.fin-assist {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
 }
 
-.fade-in-enter-from {
-    opacity: 0;
+.fin-assist-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.fin-assist-toggle {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--amber);
+    cursor: pointer;
+}
+
+.fin-assist-toggle.sol {
+    color: #ff8080;
+}
+
+.fin-assist-panel {
+    border: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.3);
+    padding: 0.6rem 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+}
+
+.fin-prose {
+    margin: 0;
+    line-height: 1.55;
+    color: var(--text);
+}
+
+.fin-code {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--green);
+}
+
+.fin-link {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--green);
+    cursor: pointer;
+}
+
+.fin-warn {
+    margin: 0;
+    font-size: 0.65rem;
+    color: var(--amber);
+}
+
+.fin-editor {
+    border: 1px solid var(--border);
+}
+
+.fin-sql {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.45);
+    color: var(--green);
+    border: none;
+    padding: 0.7rem 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+}
+
+.fin-editor-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0.6rem;
+    border-top: 1px solid var(--border);
+}
+
+.fin-editor-hint {
+    font-size: 0.62rem;
+    color: var(--muted);
+}
+
+.fin-error {
+    font-size: 0.75rem;
+    color: var(--red);
+    white-space: pre-wrap;
+}
+
+.fin-results {
+    overflow-x: auto;
+}
+
+.vic-assisted {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--amber);
+}
+
+@media (max-width: 600px) {
+    .fin-assist {
+        grid-template-columns: 1fr;
+    }
 }
 
 .back-link-btn {

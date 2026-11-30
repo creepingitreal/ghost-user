@@ -25,11 +25,14 @@ const router = createRouter({
 
 router.beforeEach((to) => {
     if (to.name === 'final') {
-        // FinalView defaults to the advanced debrief when no mode is given
-        const mode = to.params.mode || 'advanced'
         const progress = useProgressStore(pinia)
-        const complete = tasksByMode[mode].every(t => progress.isSolved(mode, t.id))
-        return complete ? true : { name: 'home' }
+        const trackDone = mode => tasksByMode[mode].every(t => progress.isSolved(mode, t.id))
+        // /final/basic is the Basic track-complete screen; the debrief (no mode or
+        // /final/advanced) is the finale and needs every track complete.
+        const allowed = to.params.mode === 'basic'
+            ? trackDone('basic')
+            : Object.keys(tasksByMode).every(trackDone)
+        return allowed ? true : { name: 'home' }
     }
 
     if (to.name !== 'task') return true

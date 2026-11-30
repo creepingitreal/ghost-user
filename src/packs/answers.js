@@ -27,6 +27,25 @@ export function normalizeText(value, { caseSensitive = false } = {}) {
 const escapeRegExp = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
+ * Does the learner's typed answer match a task's `check`?
+ * Numeric answers compare by value (within `tolerance`); text answers compare
+ * after normalisation. `accept` lists genuine alternatives.
+ */
+export function checkAnswer(input, check) {
+    if (input === null || input === undefined || String(input).trim() === '') return false
+    const expected = [check.answer, ...(check.accept ?? [])]
+    return expected.some(exp => {
+        const n = parseNumber(exp)
+        if (n !== null) {
+            const got = parseNumber(input)
+            return got !== null && Math.abs(got - n) <= (check.tolerance ?? 0) + 1e-9
+        }
+        const opts = { caseSensitive: !!check.caseSensitive }
+        return normalizeText(input, opts) === normalizeText(exp, opts)
+    })
+}
+
+/**
  * Does `text` give away `answer`? Numbers match any numeric token of equal value
  * ("e.g. 3.0" reveals 3; "18" doesn't reveal 8); text matches as a whole word/phrase.
  */

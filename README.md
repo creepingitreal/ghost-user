@@ -15,10 +15,11 @@ Most SQL tutorials are dry, one-off exercises. Ghost User wraps progressively ha
 - **Two tracks**
   - **Basic (5 tasks)** — `SHOW TABLES`, `DESCRIBE`, `IS NULL`, `SUM`, `GROUP BY`, `LIKE`
   - **Advanced (10 tasks)** — `COUNT(DISTINCT)`, `LEFT JOIN`, `COALESCE`, aggregates, CTEs
-- **Final debrief** — identify the suspect using evidence gathered across the tracks
+- **Final debrief** — once both tracks are done, combine the evidence board into one last query to find who really opened the door
 - **In-browser SQL engine** — no backend; write MySQL-style queries that run locally on SQLite (WebAssembly) against a read-only database
 - **Progressive hints and solutions** — tasks solved with help are marked *assisted*
-- **Gamification** — clue collection, progress tracking, timer, synthesised sound effects
+- **Gamification** — clues and an evidence board, progress tracking, timer, synthesised sound effects
+- **Content packs** — the case (story, tasks, database) is plain JSON + SQL in `public/packs/`, validated against a JSON Schema
 - **Persistent progress** via `localStorage`, light/dark theme, mobile layout
 
 ## Tech stack
@@ -41,7 +42,7 @@ Requires Node.js 20.19+.
 npm install
 npm run dev      # start dev server
 npm run build    # production build → docs/
-npm test         # run unit tests (engine, MySQL layer, task solutions)
+npm test         # run unit tests (engine, MySQL layer, pack validation, every pack's solutions)
 npm run preview  # serve the production build
 ```
 
@@ -52,24 +53,28 @@ src/
 ├── engine/
 │   ├── sqlEngine.js         # SQLite database wrapper: seeding, read-only mode, execution
 │   └── mysqlCompat.js       # MySQL compatibility layer (commands, functions, errors)
-├── composables/useDb.js     # Lazy-loads sql.js + WASM + seed in the browser
+├── composables/useDb.js     # Lazy-loads sql.js + WASM + the pack's database in the browser
 ├── packs/
 │   ├── validatePack.js      # Validates content packs (JSON Schema + extra rules)
-│   └── answers.js           # Answer normalisation rules
-├── validators/
-│   ├── basic.js             # Basic track tasks
-│   └── advanced.js          # Advanced track tasks
+│   ├── answers.js           # Answer normalisation and checking rules
+│   └── activePack.js        # The pack currently played (until the pack loader lands)
+├── validators/              # Adapters exposing the pack's tracks to the current views
 ├── stores/                  # Pinia: progress, timer, sound, theme
 ├── views/                   # Splash, HQ (home), Task, Final
-├── components/              # Results table, modals, navigation
+├── components/              # Results table, evidence list, modals, navigation
 └── router/index.js          # Routes + task unlock guard
+
+public/packs/
+├── README.md                # Pack authoring guide
+├── pack.schema.json         # JSON Schema for packs
+└── nexus-breach/            # The Nexus Breach: pack.json + database.sql
 ```
 
 ## How it works
 
-1. `useDb()` lazy-loads SQLite (sql.js) and runs `public/db/ghost-user-db.sql` to create five tables: `users`, `transactions`, `audit_logs`, `sessions`, `network_events`. The database is then locked read-only.
+1. `useDb()` lazy-loads SQLite (sql.js) and runs the pack's `database.sql` (`public/packs/nexus-breach/`) to create five tables: `users`, `transactions`, `audit_logs`, `sessions`, `network_events`. The database is then locked read-only.
 2. Each query passes through the MySQL compatibility layer before SQLite runs it (see below).
-3. Each task defines a story, prompt, hints, reference solution, clue word and a `validate(result, answer)` function.
+3. Each task in the pack defines a story, prompt, 1–3 hints, a reference solution, a clue (word + evidence note) and a `check` describing the expected answer.
 4. The learner runs queries in the editor, reads the results, and submits an answer.
 5. Solving a task saves progress and unlocks the next one; the router guard blocks skipping ahead.
 
@@ -85,26 +90,12 @@ Queries run on SQLite, with a compatibility layer so learners can write MySQL:
 
 Not supported: `USE`, `SHOW DATABASES`, stored procedures, user variables and `information_schema`. Integer division follows SQLite (`5/2 = 2`), so store decimal data as `REAL`.
 
-## Adding your own tasks
+## Adding or changing a case
 
-Tasks currently live in `src/validators/basic.js` and `src/validators/advanced.js`. Each entry looks like:
+Cases are **content packs**: a `pack.json` (story, tracks, tasks, finale) plus a `database.sql`, in `public/packs/<id>/`. No code changes are needed to rewrite the story, add tasks or change the data.
 
-```js
-{
-  id: 6,
-  story: 'Narrative shown above the editor…',
-  prompt: 'The question the learner must answer',
-  expectedAnswer: '42',
-  clue: 'CLUEWORD',
-  hints: ['Gentle nudge', 'Stronger nudge', 'Near-solution'],
-  solution: 'SELECT COUNT(*) FROM users;',
-  validate(res, answer) {
-    if (answer?.trim() === '42') return true
-    return 'Feedback shown on a wrong answer'
-  },
-}
-```
+- **Authoring guide:** [public/packs/README.md](public/packs/README.md)
+- **Schema:** [public/packs/pack.schema.json](public/packs/pack.schema.json) — point `$schema` at it for autocomplete in VS Code
+- `npm test` validates every pack and runs every reference solution against its database.
 
-To change the dataset, edit `public/db/ghost-user-db.sql` (SQLite-compatible SQL). `npm test` re-runs every task's reference solution against it.
-
-> **In progress:** a data-driven *content pack* format (JSON + SQL) so new cases can be added, or their story rewritten, without touching code. See the [pack authoring guide](public/packs/README.md) and [pack.schema.json](public/packs/pack.schema.json).
+> **In progress:** loading several packs and dropping in your own from the browser.

@@ -4,6 +4,7 @@
 import Ajv from 'ajv'
 import schema from '../../public/packs/pack.schema.json'
 import { parseNumber, revealsAnswer } from './answers.js'
+import { CLUE_REF } from './clueRefs.js'
 
 export const SUPPORTED_FORMAT_VERSION = 1
 
@@ -73,6 +74,8 @@ function semanticErrors(pack) {
         errors.push(...checkRules(pack, pack.finale, ['finale']))
     }
 
+    errors.push(...clueReferenceErrors(pack, tracks))
+
     return errors
 }
 
@@ -93,6 +96,44 @@ function checkRules(pack, task, path) {
         errors.push(`${label(pack, [...path, 'check', 'tolerance'])}: only applies to numeric answers, but the answer is "${check.answer}"`)
     }
 
+    return errors
+}
+
+// [CLUE] references in story, prompt, hints and evidence must name a real clue
+// word, and may not point at a clue later in the same track (it could never be
+// found yet). Clues from other tracks are fine: tracks can be played in any order.
+function clueReferenceErrors(pack, tracks) {
+    const errors = []
+    const owner = new Map()   // clue word → { track index, task index }
+    const items = []
+    tracks.forEach((track, ti) => {
+        (Array.isArray(track?.tasks) ? track.tasks : []).forEach((task, ki) => {
+            if (typeof task?.clue?.word === 'string') owner.set(task.clue.word, { ti, ki })
+            items.push([task, ['tracks', ti, 'tasks', ki], { ti, ki }])
+        })
+    })
+    if (pack.finale && typeof pack.finale === 'object') items.push([pack.finale, ['finale'], null])
+
+    for (const [task, path, pos] of items) {
+        const fields = [
+            ['story', task?.story],
+            ['prompt', task?.prompt],
+            ['clue › evidence', task?.clue?.evidence],
+            ...(Array.isArray(task?.hints) ? task.hints.map((h, i) => [`hints[${i}]`, h]) : []),
+        ]
+        for (const [field, text] of fields) {
+            if (typeof text !== 'string') continue
+            for (const [, word] of text.matchAll(CLUE_REF)) {
+                const ref = owner.get(word)
+                const where = `${label(pack, path)} › ${field}`
+                if (!ref) {
+                    errors.push(`${where}: references unknown clue [${word}]`)
+                } else if (pos && ref.ti === pos.ti && ref.ki >= pos.ki) {
+                    errors.push(`${where}: references [${word}], which is only found ${ref.ki === pos.ki ? 'by solving this task' : 'later in this track'}`)
+                }
+            }
+        }
+    }
     return errors
 }
 

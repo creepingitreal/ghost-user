@@ -11,6 +11,7 @@ A **content pack** is a self-contained SQL investigation: a database, one or mor
 - [pack.json reference](#packjson-reference)
 - [Writing tasks](#writing-tasks)
 - [How answers are checked](#how-answers-are-checked)
+- [Linking evidence with [CLUE] references](#linking-evidence-with-clue-references)
 - [The finale](#the-finale)
 - [database.sql](#databasesql)
 - [Changing the story of an existing pack](#changing-the-story-of-an-existing-pack)
@@ -30,7 +31,7 @@ public/packs/
 
 ## Quick start
 
-1. Copy [`src/packs/fixtures/minimal-pack.json`](../../src/packs/fixtures/minimal-pack.json) to `public/packs/my-case/pack.json`. It's the smallest valid pack.
+1. Copy [`src/packs/fixtures/minimal-pack.json`](../../src/packs/fixtures/minimal-pack.json) to `public/packs/my-case/pack.json`. It's the smallest valid pack. For a full example, see [`nexus-breach/pack.json`](nexus-breach/pack.json).
 2. Set a new `id` (e.g. `"my-case"`). **The id is used in URLs and saved progress — never change it after people start playing.**
 3. Point `$schema` at the schema so VS Code autocompletes fields and underlines mistakes as you type:
    ```json
@@ -100,7 +101,7 @@ Tracks can be played in any order. Tasks inside a track unlock one after another
 | `story` | ✅ | Narrative shown above the editor. |
 | `prompt` | ✅ | The question the learner must answer. |
 | `clue.word` | ✅ | Word awarded when the task is solved. |
-| `clue.evidence` | ✅ | One-line fact added to the **evidence board**, which learners can see throughout the game and use in the finale. |
+| `clue.evidence` | ✅ | One-line fact added to the **evidence board**, which learners can see throughout the game and use in the finale. Can reference other clues — see [Linking evidence](#linking-evidence-with-clue-references). |
 | `hints` | ✅ | 1–3 hints, from a gentle nudge to near-solution. Hints that look like SQL get an "Insert into editor" button automatically. |
 | `solution` | ✅ | A reference query. Shown on request (the task is then marked *assisted*) and run by the automated tests. |
 | `check` | ✅ | How the answer is checked — see below. |
@@ -109,6 +110,22 @@ Tracks can be played in any order. Tasks inside a track unlock one after another
 | `successMessage` | | Shown on a correct answer. Defaults to a generic message. |
 
 **Good hints** move from *what to think about* → *which SQL feature to use* → *nearly the whole query*.
+
+## Linking evidence with [CLUE] references
+
+Make learners connect the evidence instead of reading it off one card. Write another clue's word in square brackets and it becomes a reference:
+
+```json
+{ "word": "ORIGIN",   "evidence": "First hostile contact: port 443 at 02:09:00. Nothing external happened before then." },
+{ "word": "EXPUNGED", "evidence": "The erasures only reach back to the first contact in [ORIGIN]. Anything logged before that survived." }
+```
+
+- A few **anchor** clues state concrete facts (a time, an IP range, a table). **Lead** clues point back at them, so the learner has to cross-reference the board to build the final query.
+- On the evidence board a reference appears as a chip; clicking it highlights the clue it points to. If that clue hasn't been found yet, the chip shows as locked.
+- References work in `story`, `prompt`, `hints` and `clue.evidence`. Use the exact clue word in capitals; a reference to a clue that doesn't exist is a validation error.
+- **Reference clues, don't repeat answers.** Write "the account in [CROWN]" rather than "user 11", and "the internal range from [TERMINUS]" rather than `10.%`. Learners then use the evidence board instead of reading the previous answer off the screen. Clicking a chip in a story, prompt or hint shows that clue's evidence note, so make sure each referenced note states the fact the next step needs.
+- A task may reference clues from earlier tasks in its own track, or from any other track. Referencing a clue found later in the same track is an error, because the learner can't have it yet. Clues from another track show as locked (with where to find them) until that track is played.
+- Not every clue has to feed the finale — a mix of leads and plain story facts works well.
 
 ## How answers are checked
 
@@ -182,6 +199,7 @@ tracks[0] (basic) › tasks[2] (shell-accounts): missing required field "solutio
 tracks[0] (basic) › tasks[2] (shell-accounts): unknown field "hint" — did you mean "hints"?
 tracks[0] (basic) › tasks[2] (shell-accounts) › hints: must have 1–3 items (has 4)
 finale › answerPlaceholder: must not reveal the answer ("ann")
+tracks[1] (advanced) › tasks[6] (erased-logs) › clue › evidence: references unknown clue [ORIGN]
 database: use exactly one of "file" or "sql"
 ```
 
