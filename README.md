@@ -76,12 +76,13 @@ vite-plugins/
 public/packs/
 ├── README.md                # Pack authoring guide
 ├── pack.schema.json         # JSON Schema for packs
-└── nexus-breach/            # The Nexus Breach: pack.json + database.sql
+├── nexus-breach/            # The Nexus Breach: pack.json + database.sql
+└── double-charge/           # The Double Charge: pack.json + database.sql
 ```
 
 ## How it works
 
-1. `useDb()` lazy-loads SQLite (sql.js) and runs the pack's `database.sql` (`public/packs/nexus-breach/`) to create five tables: `users`, `transactions`, `audit_logs`, `sessions`, `network_events`. The database is then locked read-only.
+1. `useDb()` lazy-loads SQLite (sql.js) and runs the active pack's `database.sql` (e.g. `public/packs/nexus-breach/`) to create its tables (for The Nexus Breach: `users`, `transactions`, `audit_logs`, `sessions`, `network_events`). The database is then locked read-only.
 2. Each query passes through the MySQL compatibility layer before SQLite runs it (see below).
 3. Each task in the pack defines a story, prompt, 1–3 hints, a reference solution, a clue (word + evidence note) and a `check` describing the expected answer.
 4. The learner runs queries in the editor, reads the results, and submits an answer.

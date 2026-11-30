@@ -1,0 +1,231 @@
+{
+  "$schema": "../pack.schema.json",
+  "formatVersion": 1,
+  "id": "double-charge",
+  "version": "1.0.0",
+  "meta": {
+    "title": "The Double Charge",
+    "description": "Complaints at Kettle & Co Energy have tripled overnight. As the support team's database developer, find out what's charging customers twice — before the CEO finds out from Twitter.",
+    "author": "creepingitreal",
+    "estimatedMinutes": 40,
+    "difficulty": "Beginner → Intermediate",
+    "tags": ["customer service", "billing", "group by", "having", "joins", "subqueries"]
+  },
+  "database": { "file": "database.sql" },
+  "ui": {
+    "teaser": "The support queue is on fire. Customers say they've been charged twice.\nSome say three times. Nobody knows why, and the kettle's run out of tea.",
+    "header": { "eyebrow": "KETTLE & CO ENERGY // SUPPORT DATA DESK" },
+    "status": { "active": "QUEUE OVERLOADED", "resolved": "CAUSE FOUND" },
+    "stats": [
+      { "label": "TICKET", "value": "KC-2025-0314" },
+      { "label": "COMPLAINTS", "value": "TRIPLED", "resolvedValue": "EXPLAINED", "tone": "warning" },
+      { "label": "CUSTOMERS", "value": "CROSS", "resolvedValue": "REFUNDED", "tone": "danger" },
+      { "label": "CAUSE", "value": "UNKNOWN", "resolvedValue": "FOUND", "tone": "warning" }
+    ],
+    "briefing": {
+      "title": "// SUPPORT BRIEFING — FRIDAY 14 MARCH, 09:00",
+      "resolvedTitle": "// INCIDENT CLOSED — KC-2025-0314",
+      "body": "You're the database developer on Kettle & Co Energy's customer support team. You normally build dashboards nobody reads. Today, everyone wants one.\n\nSince Wednesday, the support queue has exploded. Customers are furious about their March bills, marketing swears it isn't their fault, and the app team has gone very quiet. Your head of support, Bev, needs to know what actually happened before she faces the CEO at noon.\n\nYou have a read-only copy of the support database: customers, tickets, payments, app_releases and emails. Work through the tickets, then the payments, then name the cause."
+    }
+  },
+  "tracks": [
+    {
+      "id": "tickets",
+      "title": "The Queue",
+      "level": "Basic",
+      "description": "Four queries on the support tickets. Find when the complaints started, what they're about, and who's complaining.",
+      "skills": ["WHERE", "COUNT", "GROUP BY", "LIKE", "JOIN"],
+      "completion": {
+        "title": "QUEUE TRIAGED",
+        "body": "You know when it started, what it's about, and who it's hitting: Android app users charged twice for their March bills. Bev has stopped pacing. Now find out what the payments themselves say."
+      },
+      "tasks": [
+        {
+          "id": "count-spike-tickets",
+          "story": "Bev drops a mug of tea on your desk. It says WORLD'S OKAYEST MANAGER.\n\n\"The queue's gone mad since Wednesday. The CEO wants numbers at noon, and 'loads' isn't a number.\"\n\nEvery contact with support lives in the tickets table, one row per ticket, with the time it was opened in opened_at. Wednesday was 12 March 2025. Start by sizing the problem.",
+          "prompt": "How many tickets have been opened since the start of Wednesday 12 March 2025?",
+          "clue": {
+            "word": "FLOOD",
+            "evidence": "Complaints took off on 2025-03-12: 26 tickets since then, against 14 in the nine days before."
+          },
+          "hints": [
+            "You only want tickets opened on or after a certain moment. Dates are stored as text like '2025-03-12 08:51:00', so they sort and compare correctly.",
+            "COUNT(*) counts rows; WHERE opened_at >= '<a date>' keeps the recent ones.",
+            "SELECT COUNT(*) AS tickets\nFROM tickets\nWHERE opened_at >= '<start of Wednesday>';"
+          ],
+          "solution": "SELECT COUNT(*) AS tickets\nFROM tickets\nWHERE opened_at >= '2025-03-12';",
+          "check": { "answer": 26 },
+          "answerPlaceholder": "number of tickets",
+          "feedback": "Count every ticket opened on or after 12 March 2025, whatever its category.",
+          "successMessage": "Twenty-six. Bev writes it on a sticky note and underlines it twice."
+        },
+        {
+          "id": "top-spike-category",
+          "story": "\"Twenty-six?\" Bev frowns. \"We usually get one or two a day. What are they all about?\"\n\nEach ticket has a category: billing, tariff, meter, account or outage. Marketing sent a price-change email on Wednesday, and they're already bracing for the blame. Before anyone points fingers, see what the tickets say.",
+          "prompt": "Using [FLOOD], which category has the most tickets since complaints took off?",
+          "clue": {
+            "word": "BILLING",
+            "evidence": "Most new tickets are in the 'billing' category, well ahead of 'tariff'."
+          },
+          "hints": [
+            "You want one count per category, not one count overall.",
+            "GROUP BY category gives one row per category; ORDER BY the count, largest first.",
+            "SELECT category, COUNT(*) AS tickets\nFROM tickets\nWHERE opened_at >= '<the date>'\nGROUP BY category\nORDER BY tickets DESC;"
+          ],
+          "solution": "SELECT category, COUNT(*) AS tickets\nFROM tickets\nWHERE opened_at >= '2025-03-12'\nGROUP BY category\nORDER BY tickets DESC;",
+          "check": { "answer": "billing" },
+          "answerPlaceholder": "category",
+          "feedback": "Group the recent tickets by category and look at the biggest group. Don't forget the date filter.",
+          "successMessage": "Billing, by a mile. Marketing can breathe out. A bit."
+        },
+        {
+          "id": "count-charged-twice",
+          "story": "You skim the billing subjects. A pattern jumps out, mostly in capital letters.\n\n\"Charged twice.\" \"Double payment.\" \"You took my money twice.\" One customer is now on their second ticket and their third exclamation mark.\n\nBev wants a number for the slide. Careful: the queue is noisy. Not every ticket that says 'double' is about a payment, and some billing grumbles are older than this week.",
+          "prompt": "Using [FLOOD] and [BILLING], how many billing tickets since complaints took off mention 'twice' or 'double' in the subject?",
+          "clue": {
+            "word": "TWICE",
+            "evidence": "11 billing tickets since 2025-03-12 say the customer was charged twice (or more)."
+          },
+          "hints": [
+            "Three conditions must all be true: the category, the date, and the subject wording.",
+            "LIKE '%word%' finds a word anywhere in the text. You need either of two words, so wrap them in brackets with OR.",
+            "SELECT COUNT(*) AS tickets\nFROM tickets\nWHERE category = '<the category>'\n  AND opened_at >= '<the date>'\n  AND (subject LIKE '%<word>%' OR subject LIKE '%<other word>%');"
+          ],
+          "solution": "SELECT COUNT(*) AS tickets\nFROM tickets\nWHERE category = 'billing'\n  AND opened_at >= '2025-03-12'\n  AND (subject LIKE '%twice%' OR subject LIKE '%double%');",
+          "check": { "answer": 11 },
+          "answerPlaceholder": "number of tickets",
+          "feedback": "Keep all three filters: billing tickets only, opened since the 12th, and 'twice' or 'double' in the subject. Put brackets around the two LIKEs.",
+          "successMessage": "Eleven angry customers, and you dodged the 'Prices doubled?!' trap."
+        },
+        {
+          "id": "find-complainer-platform",
+          "story": "\"Is it everyone?\" Bev asks. \"Or just some of them?\"\n\nTickets only hold a customer_id. Everything else about the customer lives in the customers table, including app_platform: which version of the Kettle & Co app they use, android or ios, or NULL if they don't use it at all.\n\nLink the 'charged twice' tickets to the people who opened them.",
+          "prompt": "Using [TWICE], join those tickets to customers. Which app platform do all of those customers use?",
+          "clue": {
+            "word": "ANDROID",
+            "evidence": "Every 'charged twice' complaint comes from a customer on the Android app."
+          },
+          "hints": [
+            "Use the same filters as before, and bring in a second table to see each customer's details.",
+            "JOIN customers ON customers.id = tickets.customer_id, then select the app_platform column.",
+            "SELECT c.app_platform, COUNT(*) AS tickets\nFROM tickets t\n  JOIN customers c ON c.id = t.customer_id\nWHERE <the same three filters>\nGROUP BY c.app_platform;"
+          ],
+          "solution": "SELECT c.app_platform, COUNT(*) AS tickets\nFROM tickets t\n  JOIN customers c ON c.id = t.customer_id\nWHERE t.category = 'billing'\n  AND t.opened_at >= '2025-03-12'\n  AND (t.subject LIKE '%twice%' OR t.subject LIKE '%double%')\nGROUP BY c.app_platform;",
+          "check": { "answer": "android" },
+          "answerPlaceholder": "platform",
+          "feedback": "Join tickets to customers on the customer id, keep the same three filters, and look at app_platform.",
+          "successMessage": "One platform. That's not a coincidence, that's a lead."
+        }
+      ]
+    },
+    {
+      "id": "payments",
+      "title": "The Money",
+      "level": "Intermediate",
+      "description": "Four queries on the payments. Count the double charges, time them, and work out what they cost.",
+      "skills": ["GROUP BY", "HAVING", "subqueries", "MIN", "AVG", "ROUND"],
+      "completion": {
+        "title": "PAYMENTS RECONCILED",
+        "body": "You know how many bills were paid more than once, when it started, who was hit hardest and what it cost on average. The finance team is drafting refunds. One question left: what caused it?"
+      },
+      "tasks": [
+        {
+          "id": "count-double-paid-bills",
+          "story": "Complaints are one thing. Money is another. Finance wants facts, not feelings.\n\nThe payments table has one row per payment taken: which bill_id it paid, the customer_id, the amount in pounds, the channel (app, web or direct_debit) and when it was taken, in taken_at. A bill should be paid once. Some, it seems, weren't.\n\nNot every customer who was overcharged will have noticed yet. The payments know.",
+          "prompt": "How many bills were paid more than once?",
+          "clue": {
+            "word": "DUPLICATE",
+            "evidence": "13 bills were paid more than once: the same bill_id appears two or more times in payments."
+          },
+          "hints": [
+            "Group the payments so each bill gets one row, then count the payments in each group.",
+            "WHERE filters rows before grouping. To filter groups by their count, use HAVING.",
+            "SELECT bill_id, COUNT(*) AS times_paid\nFROM payments\nGROUP BY bill_id\nHAVING COUNT(*) > <how many is too many?>;"
+          ],
+          "solution": "SELECT bill_id, customer_id, COUNT(*) AS times_paid\nFROM payments\nGROUP BY bill_id, customer_id\nHAVING COUNT(*) > 1;",
+          "check": { "answer": 13 },
+          "answerPlaceholder": "number of bills",
+          "feedback": "Count bills, not payments: group by bill_id and keep the groups with more than one payment. The number of rows is the answer.",
+          "successMessage": "Thirteen bills. Two more customers are about to have a surprise."
+        },
+        {
+          "id": "find-first-double-payment",
+          "story": "Marketing's head, Clive, appears at your desk holding a printout of the emails table like a shield.\n\n\"Our price-change email went out at 09:30 on Wednesday. If the double charges started before that, it wasn't us. Prove it, please. My team has stopped eating lunch.\"\n\nFind the earliest payment on any bill that was paid more than once.",
+          "prompt": "What time on 12 March was the first payment on a bill that was paid more than once? Give the time as HH:MM (24-hour).",
+          "clue": {
+            "word": "FIRST",
+            "evidence": "The double charges started at 2025-03-12 08:17, over an hour before the price email. Marketing is cleared."
+          },
+          "hints": [
+            "You already know how to find the bills paid more than once. Now you need the earliest payment among them.",
+            "Put your previous query inside WHERE bill_id IN ( … ), keeping only its bill_id column, then take MIN(taken_at).",
+            "SELECT MIN(taken_at) AS first_payment\nFROM payments\nWHERE bill_id IN (\n  SELECT bill_id FROM payments\n  GROUP BY bill_id\n  HAVING COUNT(*) > 1\n);"
+          ],
+          "solution": "SELECT MIN(taken_at) AS first_payment\nFROM payments\nWHERE bill_id IN (\n  SELECT bill_id\n  FROM payments\n  GROUP BY bill_id\n  HAVING COUNT(*) > 1\n);",
+          "check": { "answer": "08:17" },
+          "answerPlaceholder": "HH:MM",
+          "feedback": "Look only at payments on bills that were paid more than once, and take the earliest taken_at. Give the hours and minutes, like 14:05.",
+          "successMessage": "08:17. Clive goes to tell his team they can have lunch."
+        },
+        {
+          "id": "find-worst-overcharge",
+          "story": "Bev reads you a ticket from customer 23: \"Paid twice. No, THREE times. Help.\" A follow-up the next morning: \"Still charged three times. Still cross.\"\n\nThe CEO will want to call whoever was hit hardest, personally, before they call a journalist. For each affected bill, the overcharge is everything paid beyond the first payment: the total paid minus one bill's amount.",
+          "prompt": "Which customer was overcharged the most, and by how much? Answer as customer_id:pounds, with pence, e.g. 7:12.50.",
+          "clue": {
+            "word": "WORST",
+            "evidence": "Customer 23 paid one bill three times and was overcharged £259.34."
+          },
+          "hints": [
+            "Start from your 'paid more than once' query: one row per bill, keeping the customer_id.",
+            "Each row's overcharge is SUM(amount) minus one payment's amount, and every payment on a bill is the same, so MIN(amount) works. Sort by it, largest first.",
+            "SELECT customer_id, COUNT(*) AS times_paid,\n  ROUND(SUM(amount) - MIN(amount), 2) AS overcharge\nFROM payments\nGROUP BY bill_id, customer_id\nHAVING COUNT(*) > 1\nORDER BY overcharge DESC;"
+          ],
+          "solution": "SELECT customer_id, COUNT(*) AS times_paid,\n  ROUND(SUM(amount) - MIN(amount), 2) AS overcharge\nFROM payments\nGROUP BY bill_id, customer_id\nHAVING COUNT(*) > 1\nORDER BY overcharge DESC;",
+          "check": { "answer": "23:259.34", "resultContains": [23, 259.34] },
+          "answerPlaceholder": "customer_id:pounds",
+          "feedback": "Take the top row of the overcharges, largest first, and combine the customer id and the overcharge with a colon, e.g. 7:12.50.",
+          "successMessage": "Customer 23. The CEO is already dialling, with a script and a voucher."
+        },
+        {
+          "id": "average-overcharge",
+          "story": "Finance is drafting an apology email and wants one number for it: how much, on average, did each affected bill cost its customer?\n\nYou already have one overcharge per bill. Averaging them needs a query around your query. A subquery in FROM works like a temporary table, as long as you give it a name.",
+          "prompt": "On average, how much was each affected bill overcharged, in pounds? Round to 2 decimal places.",
+          "clue": {
+            "word": "AVERAGE",
+            "evidence": "Each affected bill was overcharged £138.37 on average."
+          },
+          "hints": [
+            "Your last query gave one overcharge per bill. Now you need the average of that column.",
+            "Wrap the last query in FROM ( … ) AS per_bill, then SELECT AVG(overcharge) from it. ROUND(…, 2) tidies the pence.",
+            "SELECT ROUND(AVG(overcharge), 2) AS average_overcharge\nFROM (\n  SELECT SUM(amount) - MIN(amount) AS overcharge\n  FROM payments\n  GROUP BY bill_id\n  HAVING COUNT(*) > 1\n) AS per_bill;"
+          ],
+          "solution": "SELECT ROUND(AVG(overcharge), 2) AS average_overcharge\nFROM (\n  SELECT SUM(amount) - MIN(amount) AS overcharge\n  FROM payments\n  GROUP BY bill_id\n  HAVING COUNT(*) > 1\n) AS per_bill;",
+          "check": { "answer": 138.37, "tolerance": 0.01 },
+          "answerPlaceholder": "pounds",
+          "feedback": "Average the overcharge per affected bill (total paid minus one payment), not every payment in the table.",
+          "successMessage": "Finance has its number. The apology email is on its fourth draft."
+        }
+      ]
+    }
+  ],
+  "finale": {
+    "requires": "all",
+    "id": "name-the-release",
+    "story": "11:40. Twenty minutes until Bev sees the CEO.\n\nYou know who was hit: Android app users. You know when it started. Marketing's email came too late to be the cause. That leaves the app itself.\n\nThe app_releases table lists every version the app team shipped, per platform, with released_at and some very cheerful release notes. Find the version that was live on Android when the double charges began.",
+    "prompt": "Use [ANDROID] and [FIRST]. Which app release was live on that platform when the first double payment was taken? Give the version number.",
+    "hints": [
+      "The release that was live at a moment is the latest one released before it, on the right platform.",
+      "Filter app_releases by platform and released_at, then sort newest first so the top row is the live one.",
+      "SELECT version, released_at, notes\nFROM app_releases\nWHERE platform = '<the platform>'\n  AND released_at <= '<the time of the first double payment>'\nORDER BY released_at DESC;"
+    ],
+    "solution": "SELECT version, released_at, notes\nFROM app_releases\nWHERE platform = 'android'\n  AND released_at <= '2025-03-12 08:17'\nORDER BY released_at DESC;",
+    "check": { "answer": "7.4.0" },
+    "answerPlaceholder": "version number",
+    "feedback": "Check the platform and the time. You want the newest Android release that went out before the first double payment, not one released after it.",
+    "victory": {
+      "eyebrow": "INCIDENT CLOSED // KC-2025-0314",
+      "title": "CAUSE FOUND",
+      "message": "Android 7.4.0 shipped 'one-tap bill payment' at 07:45 on Wednesday. When the payment screen was slow, a tap counted twice, and a cross tap counted three times. The 7.4.1 'bug fixes and performance improvements' quietly fixed it on Thursday afternoon.\nRefunds are on their way. Marketing is buying the tea."
+    }
+  }
+}

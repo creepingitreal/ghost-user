@@ -34,7 +34,7 @@ public/packs/
 
 ## Quick start
 
-1. Download the two templates: [`pack.json`](../templates/pack.json) and [`database.sql`](../templates/database.sql) (or **Download all** on the guide's Templates page for both in one zip). Together they're a small working case that passes every check. For a complete case, see the example [`nexus-breach/pack.json`](nexus-breach/pack.json).
+1. Download the two templates: [`pack.json`](../templates/pack.json) and [`database.sql`](../templates/database.sql) (or **Download all** on the guide's Templates page for both in one zip). Together they're a small working case that passes every check. For complete cases, see the examples [`nexus-breach/pack.json`](nexus-breach/pack.json) and [`double-charge/pack.json`](double-charge/pack.json).
 2. Set a new `id` (e.g. `"my-case"`). **The id is used in URLs and saved progress — never change it after people start playing.**
 3. Replace the tables in `database.sql` with your own data.
 4. Write your story, tracks and tasks in `pack.json`. The template's `"$schema"` line makes editors such as VS Code autocomplete fields and underline mistakes as you type.

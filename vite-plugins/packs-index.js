@@ -4,6 +4,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+// Built-in packs shown first on the case picker, in this order; any others follow by title
+const ORDER = ['nexus-breach', 'double-charge']
+const rank = id => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length)
+
 function readIndex(packsDir) {
     if (!fs.existsSync(packsDir)) return []
     return fs.readdirSync(packsDir, { withFileTypes: true })
@@ -21,7 +25,7 @@ function readIndex(packsDir) {
                 taskCount: (pack.tracks ?? []).reduce((n, t) => n + (t.tasks?.length ?? 0), 0),
             }
         })
-        .sort((a, b) => a.title.localeCompare(b.title))
+        .sort((a, b) => rank(a.id) - rank(b.id) || a.title.localeCompare(b.title))
 }
 
 export default function packsIndex() {

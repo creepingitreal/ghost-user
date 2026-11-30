@@ -8,36 +8,6 @@ When a section is finished, move it under **Completed** at the bottom.
 
 ---
 
-## P1 — Core architecture (main portfolio value)
-
-- [x] **Define a content pack format**
-  - JSON + JSON Schema ([pack.schema.json](../public/packs/pack.schema.json)): `meta`, `database.sql`, `ui`, `tracks[]`, `tasks[]`, `finale`; validator in [validatePack.js](../src/packs/validatePack.js); guide in [public/packs/README.md](../public/packs/README.md).
-  - Done when: a schema file exists and an invalid pack produces readable validation errors.
-
-- [x] **Migrate "Ghost User" into the first pack** → [public/packs/nexus-breach/](../public/packs/nexus-breach/) ("The Nexus Breach")
-  - The pack's `database.sql` is the single source of truth; the old `public/db/ghost-user-db.sql` is gone.
-  - Finale reworked into a real SQL deduction (insider twist); clues carry evidence notes with `[CLUE]` references; 3 progressive hints per task.
-
-- [x] **Pack loader**
-  - Built-in packs listed from `public/packs/*` (index generated at build); case picker; drag-and-drop of pack.json + database.sql, a folder, or a single-file bundle; validated, database loaded and every solution run before play; download as single file; progress saved per pack (legacy progress migrated).
-
-- [x] **Generic routing & counts**
-  - Clean URLs `/:pack/hq`, `/:pack/:track/:task` (task slugs), `/:pack/final[/:track]`; legacy `#/…` links redirect; `404.html` fallback for GitHub Pages.
-  - Hardcoded counts and the finale answer removed — everything derives from the pack; progress keyed by pack and task slug.
-
-- [x] **Declarative validators**
-  - Inline `validate()` functions replaced by a declarative `check` (`answer`, `accept`, `caseSensitive`, `tolerance`); the schema rejects code-like fields. Result-based rules (`resultContains`, `resultMatches`, `mustUse`) come with the next item.
-  - Done when: tasks contain no executable code.
-
-- [x] **Validate the learner's query result, not just the typed answer**
-  - A correct answer is also checked against the learner's last query result (a cell, a word or number inside text, or the row count). If it isn't shown, they're nudged to run a query or continue. `check.resultContains` lists values for answers worked out from the result, or `false` to skip the check. Every pack's solutions must satisfy their own check when the pack loads.
-  - Strict result diffing (`resultMatches`) and `mustUse` were dropped: they reject valid alternative queries.
-  - Done when: entering the correct answer without running a matching query doesn't pass silently.
-
-- [ ] **Ship a second pack** (e.g. e-commerce orders) to prove pluggability.
-
----
-
 ## P2 — Engine & correctness
 
 - [x] **SQLite WASM (sql.js) + MySQL compatibility layer** (keep MySQL dialect) — [sqlEngine.js](../src/engine/sqlEngine.js), [mysqlCompat.js](../src/engine/mysqlCompat.js), with Vitest tests.
@@ -90,9 +60,9 @@ When a section is finished, move it under **Completed** at the bottom.
 ## P6 — Authoring & presentation
 
 - [ ] `npm run pack:validate <dir>` — schema check plus running all solutions.
-- [ ] Authoring guide with a worked example pack.
-  - [x] Guide at `/guide`: GUIDE / TIPS / PACKS buttons under the title; the side menu shows the chosen section. GUIDE renders [README.md](../public/packs/README.md) (contents, copyable wrapped code, back-to-top); TIPS renders [TIPS.md](../public/packs/TIPS.md) one tip per page (`/guide/tips/<tip>`); PACKS shows Templates (`public/templates/`, tested to pass every pack check) and the Example pack, each with file tabs, copy / download and Download all (zip).
-  - [ ] Worked example pack.
+- [x] Authoring guide with a worked example pack.
+  - [x] Guide at `/guide`: GUIDE / TIPS / PACKS buttons under the title; the side menu shows the chosen section. GUIDE renders [README.md](../public/packs/README.md) (contents, copyable wrapped code, back-to-top); TIPS renders [TIPS.md](../public/packs/TIPS.md) one tip per page (`/guide/tips/<tip>`); PACKS shows Templates (`public/templates/`, tested to pass every pack check) and the Example packs, each with file tabs, copy / download and Download all (zip).
+  - [x] Worked example pack: The Nexus Breach and The Double Charge, shown under *Example packs*.
 - [ ] Optional in-app pack builder.
 - [ ] README architecture diagram (pack → loader → engine → validator → store) and a "Decisions & trade-offs" section (client-only, WASM engine, client-side answers).
 - [ ] Use small, focused commits with descriptive messages and PRs from now on.
@@ -100,6 +70,35 @@ When a section is finished, move it under **Completed** at the bottom.
 ---
 
 # Completed
+
+## ✅ P1 — Core architecture (complete)
+
+- [x] **Define a content pack format**
+  - JSON + JSON Schema ([pack.schema.json](../public/packs/pack.schema.json)): `meta`, `database.sql`, `ui`, `tracks[]`, `tasks[]`, `finale`; validator in [validatePack.js](../src/packs/validatePack.js); guide in [public/packs/README.md](../public/packs/README.md).
+  - Done when: a schema file exists and an invalid pack produces readable validation errors.
+
+- [x] **Migrate "Ghost User" into the first pack** → [public/packs/nexus-breach/](../public/packs/nexus-breach/) ("The Nexus Breach")
+  - The pack's `database.sql` is the single source of truth; the old `public/db/ghost-user-db.sql` is gone.
+  - Finale reworked into a real SQL deduction (insider twist); clues carry evidence notes with `[CLUE]` references; 3 progressive hints per task.
+
+- [x] **Pack loader**
+  - Built-in packs listed from `public/packs/*` (index generated at build); case picker; drag-and-drop of pack.json + database.sql, a folder, or a single-file bundle; validated, database loaded and every solution run before play; download as single file; progress saved per pack (legacy progress migrated).
+
+- [x] **Generic routing & counts**
+  - Clean URLs `/:pack/hq`, `/:pack/:track/:task` (task slugs), `/:pack/final[/:track]`; legacy `#/…` links redirect; `404.html` fallback for GitHub Pages.
+  - Hardcoded counts and the finale answer removed — everything derives from the pack; progress keyed by pack and task slug.
+
+- [x] **Declarative validators**
+  - Inline `validate()` functions replaced by a declarative `check` (`answer`, `accept`, `caseSensitive`, `tolerance`); the schema rejects code-like fields. Result-based rules (`resultContains`, `resultMatches`, `mustUse`) come with the next item.
+  - Done when: tasks contain no executable code.
+
+- [x] **Validate the learner's query result, not just the typed answer**
+  - A correct answer is also checked against the learner's last query result (a cell, a word or number inside text, or the row count). If it isn't shown, they're nudged to run a query or continue. `check.resultContains` lists values for answers worked out from the result, or `false` to skip the check. Every pack's solutions must satisfy their own check when the pack loads.
+  - Strict result diffing (`resultMatches`) and `mustUse` were dropped: they reject valid alternative queries.
+  - Done when: entering the correct answer without running a matching query doesn't pass silently.
+
+- [x] **Ship a second pack** (e.g. e-commerce orders) to prove pluggability.
+  - `double-charge` (The Double Charge): a customer-support story at an energy supplier, 2 tracks × 4 tasks plus a finale. Uses clue references, `resultContains` and `tolerance`. The guide's PACKS menu lists every example pack under *Example packs*.
 
 ## ✅ P0 — Broken behaviour & first impressions (complete)
 
