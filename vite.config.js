@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import { configDefaults } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import packsIndex from './vite-plugins/packs-index.js'
 import spaFallback from './vite-plugins/spa-fallback.js'
@@ -6,6 +7,8 @@ import spaFallback from './vite-plugins/spa-fallback.js'
 export default defineConfig({
   plugins: [vue(), packsIndex(), spaFallback()],
   base: '/ghost-user/',
+  // e2e/ holds the Playwright tests (npm run test:e2e)
+  test: { exclude: [...configDefaults.exclude, 'e2e/**'] },
   build: {
     // Builds go to dist/ (Vite's default, git-ignored); CI deploys it to GitHub Pages.
     // Raise the warning threshold slightly — anything over this still warns.

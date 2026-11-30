@@ -32,7 +32,7 @@ Most SQL tutorials are dry, one-off exercises. Ghost User wraps progressively ha
 | Routing  | Vue Router, clean URLs (`404.html` fallback on GitHub Pages) |
 | SQL      | [sql.js](https://github.com/sql-js/sql.js) (SQLite → WebAssembly) + a MySQL compatibility layer, lazy-loaded |
 | Build    | Vite                                                |
-| Tests    | Vitest                                              |
+| Tests    | Vitest (unit), Playwright (end-to-end)              |
 | Linting  | ESLint (`eslint-plugin-vue`)                        |
 | Hosting  | GitHub Pages, deployed by GitHub Actions on push to `master` |
 
@@ -46,6 +46,8 @@ npm run dev      # start dev server
 npm run build    # production build → dist/
 npm test         # run unit tests (engine, MySQL layer, pack validation, every pack's solutions)
 npm run lint     # check code with ESLint
+npm run test:e2e # play every case in Chromium against the production build
+                 # (first time: npx playwright install chromium)
 npm run preview  # serve the production build
 ```
 

@@ -8,16 +8,6 @@ When a section is finished, move it under **Completed** at the bottom.
 
 ---
 
-## P3 — Testing & CI
-
-- [x] Add Vitest; unit-test the statement splitter, validators, progress store, and router guards.
-- [x] Add a **pack test**: run every solution against its seed and assert the expected answer.
-- [ ] Add one Playwright E2E test completing a full track.
-- [x] Add a GitHub Actions workflow: lint → test → build → deploy to Pages.
-- [x] Stop committing build output to `docs/` manually — deploy the build artifact from CI.
-
----
-
 ## P4 — Code quality
 
 - [ ] Migrate to TypeScript (or add JSDoc types for Pack / Task / Progress models).
@@ -61,6 +51,16 @@ When a section is finished, move it under **Completed** at the bottom.
 ---
 
 # Completed
+
+## ✅ P3 — Testing & CI (complete)
+
+- [x] Add Vitest; unit-test the statement splitter, validators, progress store, and router guards.
+- [x] Add a **pack test**: run every solution against its seed and assert the expected answer.
+- [x] Add one Playwright E2E test completing a full track (plays every track and the finale of every shipped case).
+- [x] Add a GitHub Actions workflow: lint → test → build → deploy to Pages.
+- [x] Stop committing build output to `docs/` manually — deploy the build artifact from CI.
+
+---
 
 ## ✅ P2 — Engine & correctness (complete)
 
