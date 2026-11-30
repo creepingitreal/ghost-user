@@ -38,12 +38,12 @@ When a section is finished, move it under **Completed** at the bottom.
 
 ## P2 — Engine & correctness
 
-- [ ] Replace AlaSQL with **sql.js (SQLite WASM)** or **DuckDB-WASM**; update the "MySQL dialect" claim in [HomeView.vue](../src/views/HomeView.vue).
-- [ ] Derive `SHOW TABLES` / `DESCRIBE` output from the engine, not hardcoded strings.
-- [ ] Enforce read-only: block DDL/DML or restore from a snapshot per run (currently `DROP TABLE users` breaks all later tasks until reload).
+- [x] **SQLite WASM (sql.js) + MySQL compatibility layer** (keep MySQL dialect) — [sqlEngine.js](../src/engine/sqlEngine.js), [mysqlCompat.js](../src/engine/mysqlCompat.js), with Vitest tests.
+- [x] Derive `SHOW TABLES` / `DESCRIBE` output from the engine, not hardcoded strings.
+- [x] Enforce read-only: writes rejected by the compat layer and by SQLite `PRAGMA query_only`.
 - [ ] Display all result sets for multi-statement queries (currently only the last is shown).
 - [ ] Keep column headers on empty results — [ResultsTable.vue](../src/components/ResultsTable.vue); distinguish "0 rows" from errors.
-- [ ] Make `splitStatements` in [useDb.js](../src/composables/useDb.js) ignore `;` inside `--` and `/* */` comments.
+- [x] Make `splitStatements` ignore `;` inside `--`, `#` and `/* */` comments (now in [mysqlCompat.js](../src/engine/mysqlCompat.js)).
 
 ---
 

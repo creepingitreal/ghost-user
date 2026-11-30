@@ -16,7 +16,7 @@ Most SQL tutorials are dry, one-off exercises. Ghost User wraps progressively ha
   - **Basic (5 tasks)** — `SHOW TABLES`, `DESCRIBE`, `IS NULL`, `SUM`, `GROUP BY`, `LIKE`
   - **Advanced (10 tasks)** — `COUNT(DISTINCT)`, `LEFT JOIN`, `COALESCE`, aggregates, CTEs
 - **Final debrief** — identify the suspect using evidence gathered across the tracks
-- **In-browser SQL engine** — no backend; queries run locally against a seeded database
+- **In-browser SQL engine** — no backend; write MySQL-style queries that run locally on SQLite (WebAssembly) against a read-only database
 - **Progressive hints and solutions** — tasks solved with help are marked *assisted*
 - **Gamification** — clue collection, progress tracking, timer, synthesised sound effects
 - **Persistent progress** via `localStorage`, light/dark theme, mobile layout
@@ -28,8 +28,9 @@ Most SQL tutorials are dry, one-off exercises. Ghost User wraps progressively ha
 | UI       | Vue 3 (`<script setup>` SFCs)                       |
 | State    | Pinia                                               |
 | Routing  | Vue Router (hash history for GitHub Pages)          |
-| SQL      | [AlaSQL](https://github.com/AlaSQL/alasql), lazy-loaded in its own chunk |
+| SQL      | [sql.js](https://github.com/sql-js/sql.js) (SQLite → WebAssembly) + a MySQL compatibility layer, lazy-loaded |
 | Build    | Vite                                                |
+| Tests    | Vitest                                              |
 | Hosting  | GitHub Pages (built to `docs/`)                     |
 
 ## Getting started
@@ -40,6 +41,7 @@ Requires Node.js 20.19+.
 npm install
 npm run dev      # start dev server
 npm run build    # production build → docs/
+npm test         # run unit tests (engine, MySQL layer, task solutions)
 npm run preview  # serve the production build
 ```
 
@@ -47,7 +49,10 @@ npm run preview  # serve the production build
 
 ```
 src/
-├── composables/useDb.js     # AlaSQL setup, seed data, MySQL command shims
+├── engine/
+│   ├── sqlEngine.js         # SQLite database wrapper: seeding, read-only mode, execution
+│   └── mysqlCompat.js       # MySQL compatibility layer (commands, functions, errors)
+├── composables/useDb.js     # Lazy-loads sql.js + WASM + seed in the browser
 ├── validators/
 │   ├── basic.js             # Basic track tasks
 │   └── advanced.js          # Advanced track tasks
@@ -59,10 +64,23 @@ src/
 
 ## How it works
 
-1. `useDb()` dynamically imports AlaSQL and seeds five tables: `users`, `transactions`, `audit_logs`, `sessions`, `network_events`.
-2. Each task defines a story, prompt, hints, reference solution, clue word and a `validate(result, answer)` function.
-3. The learner runs queries in the editor, reads the results, and submits an answer.
-4. Solving a task saves progress and unlocks the next one; the router guard blocks skipping ahead.
+1. `useDb()` lazy-loads SQLite (sql.js) and runs `public/db/ghost-user-db.sql` to create five tables: `users`, `transactions`, `audit_logs`, `sessions`, `network_events`. The database is then locked read-only.
+2. Each query passes through the MySQL compatibility layer before SQLite runs it (see below).
+3. Each task defines a story, prompt, hints, reference solution, clue word and a `validate(result, answer)` function.
+4. The learner runs queries in the editor, reads the results, and submits an answer.
+5. Solving a task saves progress and unlocks the next one; the router guard blocks skipping ahead.
+
+## Supported MySQL features
+
+Queries run on SQLite, with a compatibility layer so learners can write MySQL:
+
+- `SHOW TABLES`, `DESCRIBE` / `DESC <table>`, `SHOW COLUMNS FROM <table>`, `SHOW CREATE TABLE <table>` — read from the live database
+- MySQL functions: `NOW()`, `CURDATE()`, `CONCAT()`, `DATE_FORMAT()`, `DATEDIFF()`, `YEAR()`, `MONTH()`, `DAY()`, `HOUR()`, `MINUTE()`, `SECOND()`, `IF()` (plus `IFNULL`, `COALESCE`, backtick identifiers and `LIMIT offset, count`, which SQLite supports natively)
+- Case-insensitive text comparison, matching MySQL's default collation
+- MySQL-style error messages (e.g. `Unknown column 'x' in 'field list'`)
+- Read-only: `INSERT`, `UPDATE`, `DELETE`, `DROP` etc. are rejected
+
+Not supported: `USE`, `SHOW DATABASES`, stored procedures, user variables and `information_schema`. Integer division follows SQLite (`5/2 = 2`), so store decimal data as `REAL`.
 
 ## Adding your own tasks
 
@@ -84,6 +102,6 @@ Tasks currently live in `src/validators/basic.js` and `src/validators/advanced.j
 }
 ```
 
-To change the dataset, edit the `seed()` function in `src/composables/useDb.js`.
+To change the dataset, edit `public/db/ghost-user-db.sql` (SQLite-compatible SQL). `npm test` re-runs every task's reference solution against it.
 
 > **Planned:** a data-driven *content pack* format (schema + seed SQL + tasks as JSON/YAML) so new scenarios can be dropped in without touching code.
