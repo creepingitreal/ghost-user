@@ -564,3 +564,15 @@
 .ascii::-webkit-scrollbar {
     display: none;
 }
+.change-case {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: rgba(0, 255, 65, 0.55);
+    text-decoration: none;
+}
+
+.change-case:hover {
+    color: var(--green);
+}

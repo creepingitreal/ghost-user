@@ -2,7 +2,10 @@
 
 A **content pack** is a self-contained SQL investigation: a database, one or more tracks of tasks, and a finale. Packs are plain JSON + SQL, so you can write a new case, or rewrite the story of an existing one, without touching the app's code.
 
-> **Status:** this guide describes the pack format. The in-app loader (built-in packs and drag-and-drop) is being built next; until then packs are checked by the validator and tests.
+**Two ways to play a pack:**
+
+- **Built-in:** add a folder to `public/packs/`. It appears on the case picker automatically, because the pack list is generated at build time.
+- **Drop it in:** on the case picker, drop `pack.json` + `database.sql`, the pack folder, or a single-file bundle. The app validates it, loads its database and runs every reference solution before you play. You can drop several packs; they last for the browser session, each with its own card.
 
 ## Contents
 
@@ -197,7 +200,9 @@ To share a pack as one file, inline the SQL instead of referencing a file:
 "database": { "sql": "CREATE TABLE users (id INTEGER, name TEXT);\nINSERT INTO users VALUES (1, 'ann');" }
 ```
 
-Bundles are limited to 5 MB. The app will also accept `pack.json` + `database.sql` dropped together, and offer a "Download as single file" button, so you rarely need to build a bundle by hand.
+Bundles are limited to 5 MB. You rarely need to build one by hand: the app also accepts `pack.json` + `database.sql` dropped together, and every card on the case picker has a **Download as single file** button. Downloading a built-in pack is a quick way to start your own.
+
+A dropped pack with the same `id` as a built-in pack replaces it for the session and shares its saved progress. This is handy for testing story edits. Give the pack a new `id` to keep progress separate.
 
 ## Validation errors
 

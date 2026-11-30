@@ -3,26 +3,23 @@
 // database are loaded lazily on first use, keeping them out of the initial bundle.
 // The engine is rebuilt whenever the active pack changes.
 
-import { usePackStore } from '../stores/packStore.js'
+import { usePackStore, fetchPackSql } from '../stores/packStore.js'
 
 let _engine = { pack: null, promise: null }
 
-async function loadDatabaseSql(pack) {
-    if (pack.database.sql) return pack.database.sql
-    const res = await fetch(`${import.meta.env.BASE_URL}packs/${pack.id}/${pack.database.file}`)
-    if (!res.ok) throw new Error(`Failed to load the pack database (${res.status})`)
-    return res.text()
-}
-
-async function loadEngine(pack) {
-    const [{ default: initSqlJs }, { default: wasmUrl }, { createEngine }, seedSql] = await Promise.all([
+/** Build a fresh engine from a database script (also used to check dropped packs). */
+export async function buildEngine(seedSql, dbName = 'sandbox') {
+    const [{ default: initSqlJs }, { default: wasmUrl }, { createEngine }] = await Promise.all([
         import('sql.js'),
         import('sql.js/dist/sql-wasm-browser.wasm?url'),
         import('../engine/sqlEngine.js'),
-        loadDatabaseSql(pack),
     ])
     const SQL = await initSqlJs({ locateFile: () => wasmUrl })
-    return createEngine({ SQL, seedSql, dbName: pack.id.replace(/-/g, '_') })
+    return createEngine({ SQL, seedSql, dbName })
+}
+
+async function loadEngine(pack) {
+    return buildEngine(await fetchPackSql(pack), pack.id.replace(/-/g, '_'))
 }
 
 // Retries on the next call if loading failed (e.g. a flaky network request)

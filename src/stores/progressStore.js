@@ -1,27 +1,50 @@
 import { defineStore } from 'pinia'
 
-const STORAGE_KEY = 'sql_escape_progress_v1'
+// Progress is saved per pack: { tracks: { [trackId]: { [taskId]: solvedData } }, caseSolved }
+const keyFor = packId => `ghost-user:progress:${packId}`
 
-// Saved as { [trackId]: { [taskId]: solvedData } } — unchanged from earlier versions
-function load() {
+// Before packs existed, progress lived in two global keys; it belongs to nexus-breach
+const LEGACY_PACK = 'nexus-breach'
+const LEGACY_PROGRESS = 'sql_escape_progress_v1'
+const LEGACY_CASE = 'ghost-case-solved'
+
+function migrateLegacy() {
+    const tracks = JSON.parse(localStorage.getItem(LEGACY_PROGRESS) || 'null')
+    if (!tracks) return null
+    const data = { tracks, caseSolved: localStorage.getItem(LEGACY_CASE) === 'true' }
+    localStorage.setItem(keyFor(LEGACY_PACK), JSON.stringify(data))
+    localStorage.removeItem(LEGACY_PROGRESS)
+    localStorage.removeItem(LEGACY_CASE)
+    return data
+}
+
+export function loadProgress(packId) {
     try {
-        const tracks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}
-        return { tracks, caseSolved: localStorage.getItem('ghost-case-solved') === 'true' }
+        const saved = JSON.parse(localStorage.getItem(keyFor(packId)) || 'null')
+            ?? (packId === LEGACY_PACK ? migrateLegacy() : null)
+        return { tracks: saved?.tracks ?? {}, caseSolved: !!saved?.caseSolved }
     } catch {
         return { tracks: {}, caseSolved: false }
     }
 }
 
 function save(state) {
+    if (!state.packId) return
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tracks))
+        localStorage.setItem(keyFor(state.packId), JSON.stringify({ tracks: state.tracks, caseSolved: state.caseSolved }))
     } catch {}
 }
 
 export const useProgressStore = defineStore('progress', {
-    state: () => load(),
+    state: () => ({ packId: null, tracks: {}, caseSolved: false }),
 
     actions: {
+        // ── Switch to a pack's saved progress
+        usePack(packId) {
+            this.packId = packId
+            Object.assign(this, loadProgress(packId))
+        },
+
         // ── Mark a task solved — accepts optional meta { clue, assisted, solvedAt }
         markSolved(mode, id, meta = {}) {
             this.tracks[mode] ??= {}
@@ -59,7 +82,7 @@ export const useProgressStore = defineStore('progress', {
             if (!this.tracks[mode]) return
             this.tracks[mode] = Object.fromEntries(
                 Object.entries(this.tracks[mode]).filter(([taskId]) => Number(taskId) < id))
-            this.clearCaseSolved()
+            this.caseSolved = false
             save(this.$state)
         },
 
@@ -68,29 +91,22 @@ export const useProgressStore = defineStore('progress', {
         reset(mode) {
             if (mode) this.tracks[mode] = {}
             else this.tracks = {}
-            this.clearCaseSolved()
+            this.caseSolved = false
             save(this.$state)
         },
+
         clearCaseSolved() {
             this.caseSolved = false
-            try { localStorage.removeItem('ghost-case-solved') } catch {}
+            save(this.$state)
         },
+
         markCaseSolved() {
             this.caseSolved = true
-            try {
-                localStorage.setItem('ghost-case-solved', 'true')
-            } catch {}
+            save(this.$state)
         },
 
         isCaseSolved() {
-            // Check in-memory state first, then fall back to localStorage
-            // (handles page reload between final view and home view)
-            if (this.caseSolved) return true
-            try {
-                return localStorage.getItem('ghost-case-solved') === 'true'
-            } catch {
-                return false
-            }
+            return this.caseSolved
         },
     },
 })

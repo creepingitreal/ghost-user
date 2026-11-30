@@ -20,6 +20,7 @@ Most SQL tutorials are dry, one-off exercises. Ghost User wraps progressively ha
 - **Progressive hints and solutions** — tasks solved with help are marked *assisted*
 - **Gamification** — clues and an evidence board, progress tracking, timer, synthesised sound effects
 - **Content packs** — the case (story, tasks, database) is plain JSON + SQL in `public/packs/`, validated against a JSON Schema
+- **Case picker + drag-and-drop** — choose a built-in case, or drop your own pack; it's validated and every solution is run before you play
 - **Persistent progress** via `localStorage`, light/dark theme, mobile layout
 
 ## Tech stack
@@ -60,11 +61,16 @@ src/
 │   ├── validatePack.js      # Validates content packs (JSON Schema + extra rules)
 │   ├── answers.js           # Answer normalisation and checking rules
 │   ├── clueRefs.js          # [CLUE] reference parsing, "needed later" clues
-│   └── packModel.js         # Turns pack.json into track/task view models
+│   ├── packModel.js         # Turns pack.json into track/task view models
+│   ├── loadPack.js          # Assembles and checks dropped packs (schema + solutions)
+│   └── readFiles.js         # Reads dropped files/folders, downloads bundles
 ├── stores/                  # Pinia: pack, progress, timer, sound, theme
 ├── views/                   # Splash, HQ (home), Task, Final
 ├── components/              # Results table, evidence list, modals, navigation
 └── router/index.js          # Routes + task unlock guard
+
+vite-plugins/
+└── packs-index.js           # Generates packs/index.json from public/packs/*/pack.json
 
 public/packs/
 ├── README.md                # Pack authoring guide
@@ -101,4 +107,4 @@ Cases are **content packs**: a `pack.json` (story, tracks, tasks, finale) plus a
 - **Schema:** [public/packs/pack.schema.json](public/packs/pack.schema.json) — point `$schema` at it for autocomplete in VS Code
 - `npm test` validates every pack and runs every reference solution against its database.
 
-> **In progress:** loading several packs and dropping in your own from the browser.
+To try a pack without adding it to the repo, drop it onto the case picker. Progress is saved per pack.

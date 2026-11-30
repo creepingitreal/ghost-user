@@ -1,0 +1,94 @@
+.drop-zone {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px dashed rgba(0, 255, 65, 0.35);
+    padding: 1rem 1.2rem;
+    text-align: left;
+    white-space: normal;
+    background: rgba(0, 0, 0, 0.35);
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.drop-zone.over {
+    border-color: #00ff41;
+    background: rgba(0, 255, 65, 0.06);
+}
+
+.drop-zone.busy {
+    opacity: 0.8;
+}
+
+.dz-title {
+    font-size: 0.6rem;
+    letter-spacing: 0.18em;
+    color: rgba(0, 255, 65, 0.55);
+    margin-bottom: 0.5rem;
+}
+
+.dz-text {
+    margin: 0 0 0.7rem;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: rgba(184, 212, 184, 0.75);
+}
+
+.dz-text code {
+    color: #00ff41;
+}
+
+.dz-browse {
+    display: inline-block;
+    border: 1px solid rgba(0, 255, 65, 0.45);
+    color: #00ff41;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+}
+
+.dz-browse:hover {
+    background: rgba(0, 255, 65, 0.07);
+}
+
+.dz-browse input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.dz-note {
+    margin: 0.6rem 0 0;
+    font-size: 0.62rem;
+    color: rgba(184, 212, 184, 0.45);
+}
+
+.dz-note a {
+    color: rgba(0, 255, 65, 0.7);
+}
+
+.dz-status {
+    margin: 0.7rem 0 0;
+    font-size: 0.7rem;
+    color: #ffcc00;
+}
+
+.dz-errors {
+    margin-top: 0.8rem;
+    border-left: 2px solid #ff3333;
+    padding-left: 0.7rem;
+    font-size: 0.7rem;
+    line-height: 1.55;
+    color: #ff8080;
+}
+
+.dz-errors-title {
+    margin-bottom: 0.3rem;
+}
+
+.dz-errors ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    max-height: 220px;
+    overflow-y: auto;
+}

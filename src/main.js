@@ -1,13 +1,10 @@
 import App from './App.vue'
 import { createApp } from 'vue'
 import { useThemeStore } from './stores/themeStore'
-import { usePackStore, fetchBuiltinPack } from './stores/packStore.js'
+import { usePackStore } from './stores/packStore.js'
 import { pinia } from "./plugins/pinia.js";
 import router from './router'
 import './assets/style.css'
-
-// The pack loader (case picker) replaces this default in the next step
-const DEFAULT_PACK = 'nexus-breach'
 
 async function start() {
     const app = createApp(App)
@@ -17,7 +14,8 @@ async function start() {
     theme.apply()
 
     try {
-        usePackStore().setPack(await fetchBuiltinPack(DEFAULT_PACK))
+        // A pack dropped in this session, else the last built-in pack played
+        await usePackStore().restore()
     } catch (err) {
         console.error('[main] failed to load pack:', err)
         document.getElementById('app').innerHTML =

@@ -9,6 +9,7 @@
         <div class="header-left">
           <span class="ascii">{{ascii}}</span>
           <div class="logo-eyebrow">{{ ui.header.eyebrow }}</div>
+          <router-link :to="{ name: 'splash' }" class="change-case">◂ Change case</router-link>
         </div>
         <div class="header-right">
           <span class="status-dot" :class="{ resolved: caseSolved }" />

@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import packsIndex from './vite-plugins/packs-index.js'
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), packsIndex()],
   base: '/ghost-user/',
   build: {
     // Raise the warning threshold slightly — anything over this still warns.

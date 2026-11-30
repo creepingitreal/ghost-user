@@ -18,8 +18,8 @@ When a section is finished, move it under **Completed** at the bottom.
   - The pack's `database.sql` is the single source of truth; the old `public/db/ghost-user-db.sql` is gone.
   - Finale reworked into a real SQL deduction (insider twist); clues carry evidence notes with `[CLUE]` references; 3 progressive hints per task.
 
-- [ ] **Pack loader**
-  - Load from `public/packs/*` and via drag-and-drop upload; validate against the schema.
+- [x] **Pack loader**
+  - Built-in packs listed from `public/packs/*` (index generated at build); case picker; drag-and-drop of pack.json + database.sql, a folder, or a single-file bundle; validated, database loaded and every solution run before play; download as single file; progress saved per pack (legacy progress migrated).
 
 - [ ] **Generic routing & counts**
   - Routes become `/:pack/:track/:id`.
