@@ -13,7 +13,7 @@ When a section is finished, move it under **Completed** at the bottom.
 - [ ] Migrate to TypeScript (or add JSDoc types for Pack / Task / Progress models). Full migration of `src/` (tests included), `strict: true`; `e2e/`, `vite-plugins/` and configs stay JS.
   - [x] Tooling: `typescript`, `vue-tsc`, `@vue/eslint-config-typescript`; `npm run typecheck` in CI.
   - [x] Shared model types ([types.ts](../src/packs/types.ts)) + `packs/`.
-  - [ ] `engine/`.
+  - [x] `engine/`.
   - [ ] `stores/`.
   - [ ] Router, guide, composables, `main`.
   - [ ] Components and views (`<script setup lang="ts">`); then drop `allowJs` and JS script support in ESLint.
@@ -70,12 +70,12 @@ When a section is finished, move it under **Completed** at the bottom.
 
 ## ✅ P2 — Engine & correctness (complete)
 
-- [x] **SQLite WASM (sql.js) + MySQL compatibility layer** (keep MySQL dialect) — [sqlEngine.js](../src/engine/sqlEngine.js), [mysqlCompat.js](../src/engine/mysqlCompat.js), with Vitest tests.
+- [x] **SQLite WASM (sql.js) + MySQL compatibility layer** (keep MySQL dialect) — [sqlEngine.ts](../src/engine/sqlEngine.ts), [mysqlCompat.ts](../src/engine/mysqlCompat.ts), with Vitest tests.
 - [x] Derive `SHOW TABLES` / `DESCRIBE` output from the engine, not hardcoded strings.
 - [x] Enforce read-only: writes rejected by the compat layer and by SQLite `PRAGMA query_only`.
 - [x] Display all result sets for multi-statement queries: the engine returns one result set per statement, and each gets its own captioned table.
 - [x] Keep column headers on empty results — [ResultsTable.vue](../src/components/ResultsTable.vue); distinguish "0 rows" from errors. An empty result keeps its headers and says "Empty set"; errors stay in the error panel.
-- [x] Make `splitStatements` ignore `;` inside `--`, `#` and `/* */` comments (now in [mysqlCompat.js](../src/engine/mysqlCompat.js)).
+- [x] Make `splitStatements` ignore `;` inside `--`, `#` and `/* */` comments (now in [mysqlCompat.ts](../src/engine/mysqlCompat.ts)).
 
 ## ✅ P1 — Core architecture (complete)
 

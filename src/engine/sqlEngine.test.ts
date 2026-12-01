@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import initSqlJs from 'sql.js'
-import { createEngine } from './sqlEngine.js'
-import { READ_ONLY_MESSAGE } from './mysqlCompat.js'
+import initSqlJs, { type SqlJsStatic } from 'sql.js'
+import { createEngine } from './sqlEngine'
+import { READ_ONLY_MESSAGE } from './mysqlCompat'
+import type { Engine, ResultSet } from './types'
 
 const SEED = `
     -- tiny fixture; comments with ; and ' must not break loading
@@ -11,14 +12,14 @@ const SEED = `
     INSERT INTO logins VALUES (1, 1, 1), (2, 1, 0), (3, 2, 1);
 `
 
-let SQL
-let engine
+let SQL: SqlJsStatic
+let engine: Engine
 beforeAll(async () => {
   SQL = await initSqlJs()
   engine = createEngine({ SQL, seedSql: SEED, dbName: 'demo' })
 })
 
-const rows = (r) => r[0]?.values ?? []
+const rows = (r: ResultSet[]) => r[0]?.values ?? []
 
 describe('MySQL commands', () => {
   it('SHOW TABLES lists real tables with a MySQL-style header', () => {
@@ -86,7 +87,7 @@ describe('MySQL semantics', () => {
   it('NOW() and CURDATE() return MySQL-formatted values', () => {
     const [[now, today]] = rows(engine.exec('SELECT NOW(), CURDATE()'))
     expect(now).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/)
-    expect(today).toBe(now.slice(0, 10))
+    expect(today).toBe(String(now).slice(0, 10))
   })
 })
 

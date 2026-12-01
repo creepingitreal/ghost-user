@@ -12,7 +12,7 @@ export async function buildEngine(seedSql, dbName = 'sandbox') {
   const [{ default: initSqlJs }, { default: wasmUrl }, { createEngine }] = await Promise.all([
     import('sql.js'),
     import('sql.js/dist/sql-wasm-browser.wasm?url'),
-    import('../engine/sqlEngine.js'),
+    import('../engine/sqlEngine'),
   ])
   const SQL = await initSqlJs({ locateFile: () => wasmUrl })
   return createEngine({ SQL, seedSql, dbName })

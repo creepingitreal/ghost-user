@@ -7,7 +7,7 @@ import {
   parseDateTime,
   toMysqlError,
   READ_ONLY_MESSAGE,
-} from './mysqlCompat.js'
+} from './mysqlCompat'
 
 describe('splitStatements', () => {
   it('splits on semicolons and drops empty statements', () => {
@@ -37,9 +37,8 @@ describe('splitStatements', () => {
 describe('translateStatement', () => {
   it('maps SHOW TABLES to sqlite_master', () => {
     const t = translateStatement('show tables', { dbName: 'demo' })
-    expect(t.type).toBe('sql')
-    expect(t.sql).toMatch(/sqlite_master/)
-    expect(t.sql).toMatch(/Tables_in_demo/)
+    expect(t).toMatchObject({ type: 'sql', sql: expect.stringMatching(/sqlite_master/) })
+    expect(t).toMatchObject({ sql: expect.stringMatching(/Tables_in_demo/) })
   })
 
   it.each([
@@ -72,9 +71,7 @@ describe('translateStatement', () => {
     ['ATTACH ":memory:" AS m', /isn’t part of MySQL/],
     ['SHOW PROCESSLIST', /SHOW TABLES/],
   ])('rejects unsupported command %s with a friendly message', (sql, msg) => {
-    const t = translateStatement(sql)
-    expect(t.type).toBe('error')
-    expect(t.message).toMatch(msg)
+    expect(translateStatement(sql)).toMatchObject({ type: 'error', message: expect.stringMatching(msg) })
   })
 
   it.each([

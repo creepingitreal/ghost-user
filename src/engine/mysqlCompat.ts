@@ -7,7 +7,9 @@
 //   - caseInsensitiveSchema()  give TEXT columns MySQL's default case-insensitive collation
 //   - toMysqlError()           reword common SQLite errors in MySQL style
 //
-// Pure functions only — no sql.js import — so it can be unit-tested in isolation.
+// Pure functions only — sql.js is imported for its types alone — so it can be unit-tested in isolation.
+
+import type { Database, SqlValue } from 'sql.js'
 
 export const READ_ONLY_MESSAGE =
   'This is a read-only forensic mirror — only queries that read data (SELECT, SHOW, DESCRIBE) are allowed.'
@@ -15,8 +17,8 @@ export const READ_ONLY_MESSAGE =
 // ── Statement splitter ────────────────────────────────────────────────────────
 // Honours '…', "…" and `…` quoting, and strips `--`, `#` and /* */ comments
 // so a `;` or quote inside a comment can't break the split.
-export function splitStatements(sql) {
-  const out = []
+export function splitStatements(sql: string): string[] {
+  const out: string[] = []
   let cur = ''
   let i = 0
   const n = sql.length
@@ -81,7 +83,7 @@ export function splitStatements(sql) {
 // ── Command translation ───────────────────────────────────────────────────────
 const IDENT = '`?([A-Za-z_][A-Za-z0-9_]*)`?'
 
-const UNSUPPORTED = [
+const UNSUPPORTED: [RegExp, string][] = [
   [
     /^SHOW\s+(DATABASES|SCHEMAS)\b/i,
     'SHOW DATABASES isn’t available in this sandbox — there is only one database. Try SHOW TABLES.',
@@ -105,14 +107,14 @@ const UNSUPPORTED = [
 
 const WRITE = /^(INSERT|UPDATE|DELETE|REPLACE|DROP|ALTER|CREATE|TRUNCATE|RENAME)\b/i
 
-/**
- * Translate one MySQL statement into something the SQLite engine can run.
- * @returns {{type:'sql', sql:string}
- *         | {type:'describe', table:string}
- *         | {type:'showCreate', table:string}
- *         | {type:'error', message:string}}
- */
-export function translateStatement(stmt, { dbName = 'sandbox' } = {}) {
+export type Translation =
+  | { type: 'sql'; sql: string }
+  | { type: 'describe'; table: string }
+  | { type: 'showCreate'; table: string }
+  | { type: 'error'; message: string }
+
+/** Translate one MySQL statement into something the SQLite engine can run. */
+export function translateStatement(stmt: string, { dbName = 'sandbox' } = {}): Translation {
   const s = stmt.trim()
 
   if (/^SHOW\s+TABLES$/i.test(s)) {
@@ -158,7 +160,7 @@ export const DESCRIBE_SQL = `
 // that don't already declare a collation.
 const TEXT_TYPE = /\b(TEXT|CLOB|(?:VAR)?CHAR\s*\(\s*\d+\s*\))(?![^,]*\bCOLLATE\b)/gi
 
-export function caseInsensitiveSchema(sql) {
+export function caseInsensitiveSchema(sql: string): string {
   return (
     splitStatements(sql)
       .map((stmt) => (/^CREATE\s+TABLE\b/i.test(stmt) ? withNocase(stmt) : stmt))
@@ -166,16 +168,16 @@ export function caseInsensitiveSchema(sql) {
   )
 }
 
-function withNocase(createStmt) {
+function withNocase(createStmt: string): string {
   // Only rewrite outside string literals (e.g. leave DEFAULT 'TEXT' alone)
   return createStmt.replace(
     /('(?:[^']|'')*')|([^']+)/g,
-    (_, str, code) => str ?? code.replace(TEXT_TYPE, '$1 COLLATE NOCASE'),
+    (_, str: string | undefined, code: string) => str ?? code.replace(TEXT_TYPE, '$1 COLLATE NOCASE'),
   )
 }
 
 // ── MySQL functions ───────────────────────────────────────────────────────────
-const pad = (v, len = 2) => String(v).padStart(len, '0')
+const pad = (v: number, len = 2) => String(v).padStart(len, '0')
 
 const MONTHS = [
   'January',
@@ -193,23 +195,32 @@ const MONTHS = [
 ]
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
+export interface DateParts {
+  y: number
+  mo: number
+  d: number
+  h: number
+  mi: number
+  s: number
+}
+
 // Parse 'YYYY-MM-DD[ HH:MM[:SS]]'. Returns null for bad input, like MySQL.
-export function parseDateTime(v) {
+export function parseDateTime(v: unknown): DateParts | null {
   if (v === null || v === undefined) return null
   const m = String(v)
     .trim()
     .match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/)
   if (!m) return null
-  const [y, mo, d, h = 0, mi = 0, s = 0] = m.slice(1).map((x) => (x === undefined ? undefined : Number(x)))
+  const [y, mo, d, h = 0, mi = 0, s = 0] = m.slice(1).map((x) => (x === undefined ? undefined : Number(x))) as number[]
   if (mo < 1 || mo > 12 || d < 1 || d > 31) return null
   return { y, mo, d, h, mi, s }
 }
 
-const dayNumber = ({ y, mo, d }) => Math.floor(Date.UTC(y, mo - 1, d) / 86_400_000)
+const dayNumber = ({ y, mo, d }: Pick<DateParts, 'y' | 'mo' | 'd'>) => Math.floor(Date.UTC(y, mo - 1, d) / 86_400_000)
 
-const formatDateTime = (dt) => `${dt.y}-${pad(dt.mo)}-${pad(dt.d)} ${pad(dt.h)}:${pad(dt.mi)}:${pad(dt.s)}`
+const formatDateTime = (dt: DateParts) => `${dt.y}-${pad(dt.mo)}-${pad(dt.d)} ${pad(dt.h)}:${pad(dt.mi)}:${pad(dt.s)}`
 
-function nowParts() {
+function nowParts(): DateParts {
   const n = new Date()
   return {
     y: n.getFullYear(),
@@ -221,14 +232,14 @@ function nowParts() {
   }
 }
 
-export function dateFormat(value, format) {
+export function dateFormat(value: unknown, format: unknown): string | null {
   const dt = parseDateTime(value)
   if (!dt || format === null || format === undefined) return null
   const weekday = new Date(Date.UTC(dt.y, dt.mo - 1, dt.d)).getUTCDay()
   const h12 = dt.h % 12 || 12
   const ampm = dt.h < 12 ? 'AM' : 'PM'
   const yday = dayNumber(dt) - dayNumber({ y: dt.y, mo: 1, d: 1 }) + 1
-  const map = {
+  const map: Record<string, string | number> = {
     Y: dt.y,
     y: pad(dt.y % 100),
     m: pad(dt.mo),
@@ -254,19 +265,19 @@ export function dateFormat(value, format) {
     r: `${pad(h12)}:${pad(dt.mi)}:${pad(dt.s)} ${ampm}`,
     '%': '%',
   }
-  return String(format).replace(/%(.)/g, (_, spec) => (spec in map ? String(map[spec]) : spec))
+  return String(format).replace(/%(.)/g, (_, spec: string) => (spec in map ? String(map[spec]) : spec))
 }
 
-const part = (key) => (v) => parseDateTime(v)?.[key] ?? null
+const part = (key: keyof DateParts) => (v: unknown) => parseDateTime(v)?.[key] ?? null
 
 // MySQL truthiness: non-NULL and numerically non-zero ('abc' → 0, '1abc' → 1)
-const truthy = (v) => v !== null && v !== undefined && (parseFloat(String(v)) || 0) !== 0
+const truthy = (v: unknown) => v !== null && v !== undefined && (parseFloat(String(v)) || 0) !== 0
 
 const MAX_CONCAT_ARGS = 32
 
 /** Register MySQL-named functions on a sql.js Database. */
-export function registerMysqlFunctions(db) {
-  const fns = {
+export function registerMysqlFunctions(db: Database): void {
+  const fns: Record<string, (...args: SqlValue[]) => SqlValue> = {
     NOW: () => formatDateTime(nowParts()),
     CURDATE: () => formatDateTime(nowParts()).slice(0, 10),
     DATE_FORMAT: dateFormat,
@@ -289,15 +300,15 @@ export function registerMysqlFunctions(db) {
   // sql.js registers a function with fn.length arguments, so variadic CONCAT
   // is registered once per arity. MySQL CONCAT returns NULL if any arg is NULL.
   for (let arity = 1; arity <= MAX_CONCAT_ARGS; arity++) {
-    const concat = (...args) => (args.some((a) => a === null || a === undefined) ? null : args.join(''))
+    const concat = (...args: SqlValue[]) => (args.some((a) => a === null || a === undefined) ? null : args.join(''))
     Object.defineProperty(concat, 'length', { value: arity })
     db.create_function('CONCAT', concat)
   }
 }
 
 // ── Error wording ─────────────────────────────────────────────────────────────
-export function toMysqlError(message, { dbName = 'sandbox' } = {}) {
-  const rules = [
+export function toMysqlError(message: string, { dbName = 'sandbox' } = {}): string {
+  const rules: [RegExp, (...m: string[]) => string][] = [
     [/no such column: (.+)/i, (_, c) => `Unknown column '${c}' in 'field list'`],
     [/no such table: (?:main\.)?(.+)/i, (_, t) => `Table '${dbName}.${t}' doesn't exist`],
     [/no such function: (.+)/i, (_, f) => `FUNCTION ${f} does not exist (not supported in this sandbox)`],

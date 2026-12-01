@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import initSqlJs from 'sql.js'
-import { createEngine } from '../engine/sqlEngine.js'
+import { createEngine } from '../engine/sqlEngine'
 import { assemblePack, checkPack, toBundle, MAX_PACK_BYTES } from './loadPack'
 import type { Engine } from '../engine/types'
 import { minimal, minimalPack, type BrokenPack } from './fixtures'

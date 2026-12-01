@@ -9,33 +9,38 @@ import {
   caseInsensitiveSchema,
   toMysqlError,
   DESCRIBE_SQL,
-} from './mysqlCompat.js'
+} from './mysqlCompat'
+import type { BindParams, SqlJsStatic, SqlValue } from 'sql.js'
+import type { Engine, ResultSet } from './types'
 
 export class SqlError extends Error {}
 
-/**
- * @param {object} opts
- * @param {object} opts.SQL      initialised sql.js module (result of initSqlJs())
- * @param {string} opts.seedSql  schema + data script, written in SQLite-compatible SQL
- * @param {string} [opts.dbName] name shown in MySQL-style output (e.g. Tables_in_<dbName>)
- */
-export function createEngine({ SQL, seedSql, dbName = 'sandbox' }) {
+export interface EngineOptions {
+  /** Initialised sql.js module (result of initSqlJs()). */
+  SQL: SqlJsStatic
+  /** Schema + data script, written in SQLite-compatible SQL. */
+  seedSql: string
+  /** Name shown in MySQL-style output (e.g. Tables_in_<dbName>). */
+  dbName?: string
+}
+
+export function createEngine({ SQL, seedSql, dbName = 'sandbox' }: EngineOptions): Engine {
   const db = new SQL.Database()
   db.exec(caseInsensitiveSchema(seedSql))
   registerMysqlFunctions(db)
   // Defence in depth: writes are already rejected in translateStatement
   db.exec('PRAGMA query_only = ON')
 
-  function findTable(name) {
+  function findTable(name: string): string | null {
     const r = db.exec(
       `SELECT name FROM sqlite_master
              WHERE type IN ('table', 'view') AND name = ? COLLATE NOCASE`,
       [name],
     )
-    return r[0]?.values[0]?.[0] ?? null
+    return (r[0]?.values[0]?.[0] as string | undefined) ?? null
   }
 
-  function requireTable(name) {
+  function requireTable(name: string): string {
     const real = findTable(name)
     if (!real) throw new SqlError(`Table '${dbName}.${name}' doesn't exist`)
     return real
@@ -43,11 +48,11 @@ export function createEngine({ SQL, seedSql, dbName = 'sandbox' }) {
 
   // Run one statement, keeping its column names even when no rows come back
   // (db.exec drops empty results entirely)
-  function query(sql, params) {
+  function query(sql: string, params?: BindParams): ResultSet {
     const stmt = db.prepare(sql, params)
     try {
       const columns = stmt.getColumnNames()
-      const values = []
+      const values: SqlValue[][] = []
       while (stmt.step()) values.push(stmt.get())
       return { columns, values }
     } finally {
@@ -55,7 +60,7 @@ export function createEngine({ SQL, seedSql, dbName = 'sandbox' }) {
     }
   }
 
-  function runOne(stmt) {
+  function runOne(stmt: string): ResultSet {
     const t = translateStatement(stmt, { dbName })
     switch (t.type) {
       case 'error':
@@ -78,14 +83,14 @@ export function createEngine({ SQL, seedSql, dbName = 'sandbox' }) {
      * A query that matches nothing still has its columns, with values: [].
      */
     exec(rawSql) {
-      const results = []
+      const results: ResultSet[] = []
       for (const stmt of splitStatements(rawSql)) {
         try {
           const r = runOne(stmt)
           if (r.columns.length) results.push({ ...r, sql: stmt })
         } catch (e) {
           if (e instanceof SqlError) throw e
-          throw new SqlError(`${toMysqlError(e.message, { dbName })}\n→ near: ${stmt.slice(0, 120)}`)
+          throw new SqlError(`${toMysqlError((e as Error).message, { dbName })}\n→ near: ${stmt.slice(0, 120)}`)
         }
       }
       return results

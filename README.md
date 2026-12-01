@@ -58,8 +58,9 @@ npm run preview   # serve the production build
 ```
 src/
 ├── engine/
-│   ├── sqlEngine.js         # SQLite database wrapper: seeding, read-only mode, execution
-│   └── mysqlCompat.js       # MySQL compatibility layer (commands, functions, errors)
+│   ├── types.ts             # ResultSet and Engine types
+│   ├── sqlEngine.ts         # SQLite database wrapper: seeding, read-only mode, execution
+│   └── mysqlCompat.ts       # MySQL compatibility layer (commands, functions, errors)
 ├── composables/
 │   ├── useDb.js             # Lazy-loads sql.js + WASM + the active pack's database
 │   └── useEvidence.js       # Evidence board: clues found so far
