@@ -1,7 +1,7 @@
 import App from './App.vue'
 import { createApp } from 'vue'
 import { useThemeStore } from './stores/themeStore'
-import { usePackStore } from './stores/packStore.js'
+import { usePackStore } from './stores/packStore'
 import { pinia } from './plugins/pinia.js'
 import router from './router'
 import './assets/style.css'

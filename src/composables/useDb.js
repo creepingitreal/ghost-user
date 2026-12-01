@@ -3,7 +3,7 @@
 // database are loaded lazily on first use, keeping them out of the initial bundle.
 // The engine is rebuilt whenever the active pack changes.
 
-import { usePackStore, fetchPackSql } from '../stores/packStore.js'
+import { usePackStore, fetchPackSql } from '../stores/packStore'
 
 let _engine = { pack: null, promise: null }
 

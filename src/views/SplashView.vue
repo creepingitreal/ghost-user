@@ -65,8 +65,8 @@
 import '../assets/splash-view.css'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { usePackStore } from '../stores/packStore.js'
-import { useProgressStore, loadProgress } from '../stores/progressStore.js'
+import { usePackStore } from '../stores/packStore'
+import { useProgressStore, loadProgress } from '../stores/progressStore'
 import PackDropZone from '../components/PackDropZone.vue'
 
 const router = useRouter()

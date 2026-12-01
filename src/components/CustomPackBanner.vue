@@ -14,7 +14,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { usePackStore } from '../stores/packStore.js'
+import { usePackStore } from '../stores/packStore'
 
 const route = useRoute()
 const packStore = usePackStore()

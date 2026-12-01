@@ -43,7 +43,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { usePackStore } from '../stores/packStore.js'
+import { usePackStore } from '../stores/packStore'
 
 const props = defineProps({
   // The page has work that leaving would lose (e.g. a typed query): ask first

@@ -2,9 +2,11 @@ import { defineStore } from 'pinia'
 
 const STORAGE_KEY = 'theme_pref_v1'
 
+export type ThemeMode = 'light' | 'dark'
+
 export const useThemeStore = defineStore('theme', {
   state: () => ({
-    mode: localStorage.getItem(STORAGE_KEY) || 'dark',
+    mode: (localStorage.getItem(STORAGE_KEY) === 'light' ? 'light' : 'dark') as ThemeMode,
   }),
 
   actions: {

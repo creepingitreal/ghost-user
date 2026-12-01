@@ -1,15 +1,15 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { pinia } from '../plugins/pinia'
 import { useProgressStore } from '../stores/progressStore'
-import { usePackStore } from '../stores/packStore.js'
-import { legacyHashRedirect, LEGACY_PACK } from './legacy.js'
+import { usePackStore } from '../stores/packStore'
+import { legacyHashRedirect, LEGACY_PACK } from './legacy'
 import { isTaskUnlocked, resumeTask } from '../packs/packModel'
 import HomeView from '../views/HomeView.vue'
 import TaskView from '../views/TaskView.vue'
 import FinalView from '../views/FinalView.vue'
 import SplashView from '../views/SplashView.vue'
 import NotFoundView from '../views/NotFoundView.vue'
-import { notFoundRoute, setNotFound } from './notFound.js'
+import { notFoundRoute, setNotFound } from './notFound'
 
 // Clean URLs, e.g. /ghost-user/nexus-breach/basic/count-user-columns. On GitHub Pages,
 // deep links are served by 404.html (a copy of index.html made at build time).

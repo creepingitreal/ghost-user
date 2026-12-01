@@ -14,18 +14,18 @@ When a section is finished, move it under **Completed** at the bottom.
   - [x] Tooling: `typescript`, `vue-tsc`, `@vue/eslint-config-typescript`; `npm run typecheck` in CI.
   - [x] Shared model types ([types.ts](../src/packs/types.ts)) + `packs/`.
   - [x] `engine/`.
-  - [ ] `stores/`.
+  - [x] `stores/`.
   - [ ] Router, guide, composables, `main`.
   - [ ] Components and views (`<script setup lang="ts">`); then drop `allowJs` and JS script support in ESLint.
 - [x] Add ESLint + Prettier with `lint` and `format` scripts in [package.json](../package.json).
   - [x] ESLint (`npm run lint`, recommended JS + Vue rules; layout rules left to Prettier).
   - [x] Prettier (`npm run format`, `npm run format:check`; 2-space, 120 wide, no semicolons, single quotes) with `eslint-config-prettier` so ESLint leaves layout alone.
-- [ ] Clean up [progressStore.js](../src/stores/progressStore.js):
+- [ ] Clean up [progressStore.ts](../src/stores/progressStore.ts):
   - [ ] Single versioned storage key with a migration path.
   - [ ] If hint-usage tracking is wanted beyond the `assisted` flag, add and persist it.
   - [ ] Persist per-task solve times (needed for any future leaderboard).
   - [ ] One reset path (RefreshModal currently clears keys by prefix separately).
-- [ ] Fix [timerStore.js](../src/stores/timerStore.js): pause on leaving a task, scope per track, persist time on solve.
+- [ ] Fix [timerStore.ts](../src/stores/timerStore.ts): pause on leaving a task, scope per track, persist time on solve.
 - [ ] Replace sound name strings with a typed enum.
 - [ ] Bump `version` from `0.0.0` and start a `CHANGELOG.md`.
 
@@ -118,7 +118,7 @@ When a section is finished, move it under **Completed** at the bottom.
 
 - [x] **Fix sound name mismatches**
   - [TaskView.vue](../src/views/TaskView.vue) calls `play('run')` → should be `runQuery`.
-  - [FinalView.vue](../src/views/FinalView.vue) calls `play('victory')` → add a `victory` sound in [soundStore.js](../src/stores/soundStore.js).
+  - [FinalView.vue](../src/views/FinalView.vue) calls `play('victory')` → add a `victory` sound in [soundStore.ts](../src/stores/soundStore.ts).
   - Delete unused [useSound.js](../src/composables/useSound.js).
   - Done when: every `soundStore.play(name)` call maps to an entry in `sounds`.
 

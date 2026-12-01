@@ -1,20 +1,19 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
-import { useProgressStore, loadProgress, slugKeys } from './progressStore.js'
+import { useProgressStore, loadProgress, slugKeys, type TrackProgress } from './progressStore'
+import { MemoryStorage } from '../test-utils/memoryStorage'
 
-// Minimal localStorage for the Node test environment
 beforeEach(() => {
-  const data = new Map()
-  globalThis.localStorage = {
-    getItem: (k) => (data.has(k) ? data.get(k) : null),
-    setItem: (k, v) => data.set(k, String(v)),
-    removeItem: (k) => data.delete(k),
-  }
+  globalThis.localStorage = new MemoryStorage()
   setActivePinia(createPinia())
 })
 
+// Older saves may hold only part of today's solved data
+const saved = (tracks: Record<string, Record<string, { solved: boolean }>>) => tracks as TrackProgress
+const stored = (key: string) => JSON.parse(localStorage.getItem(key) ?? 'null')
+
 describe('progressStore.resetTasks', () => {
-  let store
+  let store: ReturnType<typeof useProgressStore>
   const slugs = ['a', 'b', 'c', 'd', 'e']
   beforeEach(() => {
     store = useProgressStore()
@@ -40,13 +39,15 @@ describe('slug keys', () => {
   const pack = { tracks: [{ id: 'basic', tasks: [{ id: 'first' }, { id: 'second' }] }] }
 
   it('converts position keys saved by earlier versions to task slugs', () => {
-    expect(slugKeys({ basic: { 1: { solved: true }, 2: { solved: true }, 9: { solved: true } } }, pack)).toEqual({
-      basic: { first: { solved: true }, second: { solved: true } },
-    })
+    expect(slugKeys(saved({ basic: { 1: { solved: true }, 2: { solved: true }, 9: { solved: true } } }), pack)).toEqual(
+      {
+        basic: { first: { solved: true }, second: { solved: true } },
+      },
+    )
   })
 
   it('leaves slug keys alone', () => {
-    const tracks = { basic: { first: { solved: true } } }
+    const tracks = saved({ basic: { first: { solved: true } } })
     expect(slugKeys(tracks, pack)).toBe(tracks)
   })
 
@@ -58,7 +59,7 @@ describe('slug keys', () => {
     const store = useProgressStore()
     store.usePack('p', pack)
     expect(store.isSolved('basic', 'second')).toBe(true)
-    expect(JSON.parse(localStorage.getItem('ghost-user:progress:p')).tracks).toEqual({
+    expect(stored('ghost-user:progress:p').tracks).toEqual({
       basic: { second: { solved: true } },
     })
   })
@@ -87,7 +88,7 @@ describe('per-pack progress', () => {
     expect(loadProgress('nexus-breach')).toEqual({ tracks: { basic: { 1: { solved: true } } }, caseSolved: true })
     expect(localStorage.getItem('sql_escape_progress_v1')).toBeNull()
     expect(localStorage.getItem('ghost-case-solved')).toBeNull()
-    expect(JSON.parse(localStorage.getItem('ghost-user:progress:nexus-breach')).caseSolved).toBe(true)
+    expect(stored('ghost-user:progress:nexus-breach').caseSolved).toBe(true)
   })
 
   it('does not give legacy progress to other packs', () => {

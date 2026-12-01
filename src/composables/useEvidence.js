@@ -1,8 +1,8 @@
 // The evidence board: every clue in the active pack, with whether the player
 // has found it yet. Shared by task pages, track-complete screens and the debrief.
 import { computed } from 'vue'
-import { useProgressStore } from '../stores/progressStore.js'
-import { usePackStore } from '../stores/packStore.js'
+import { useProgressStore } from '../stores/progressStore'
+import { usePackStore } from '../stores/packStore'
 
 export function useEvidence() {
   const progress = useProgressStore()

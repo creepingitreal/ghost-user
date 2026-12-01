@@ -1,19 +1,25 @@
-// src/stores/soundStore.js
 // Uses Web Audio API directly — no external files needed.
 // All sounds are synthesised: reliable, fast, and audible.
 
 import { defineStore } from 'pinia'
 
-let _ctx = null
+// Older Safari only has the prefixed constructor
+declare global {
+  interface Window {
+    webkitAudioContext?: typeof AudioContext
+  }
+}
 
-function getCtx() {
-  if (!_ctx) _ctx = new (window.AudioContext || window.webkitAudioContext)()
+let _ctx: AudioContext | null = null
+
+function getCtx(): AudioContext {
+  if (!_ctx) _ctx = new (window.AudioContext || window.webkitAudioContext!)()
   // Resume if suspended (browser autoplay policy)
   if (_ctx.state === 'suspended') _ctx.resume()
   return _ctx
 }
 
-function play(fn) {
+function play(fn: (ctx: AudioContext) => void) {
   try {
     fn(getCtx())
   } catch (e) {
@@ -23,7 +29,7 @@ function play(fn) {
 
 // ── Sound primitives ──────────────────────────────────────────────────────────
 
-function beep(ctx, freq, duration, gain = 0.35, type = 'square') {
+function beep(ctx: AudioContext, freq: number, duration: number, gain = 0.35, type: OscillatorType = 'square') {
   const osc = ctx.createOscillator()
   const vol = ctx.createGain()
   osc.connect(vol)
@@ -36,7 +42,14 @@ function beep(ctx, freq, duration, gain = 0.35, type = 'square') {
   osc.stop(ctx.currentTime + duration)
 }
 
-function tone(ctx, freq, start, duration, gain = 0.3, type = 'sine') {
+function tone(
+  ctx: AudioContext,
+  freq: number,
+  start: number,
+  duration: number,
+  gain = 0.3,
+  type: OscillatorType = 'sine',
+) {
   const osc = ctx.createOscillator()
   const vol = ctx.createGain()
   osc.connect(vol)
@@ -112,18 +125,20 @@ export const sounds = {
   },
 }
 
+export type SoundName = keyof typeof sounds
+
 export const useSoundStore = defineStore('sound', {
   state: () => ({
-    muted: JSON.parse(localStorage.getItem('ghost_sound_muted') || 'false'),
+    muted: JSON.parse(localStorage.getItem('ghost_sound_muted') || 'false') as boolean,
   }),
   actions: {
     toggle() {
       this.muted = !this.muted
       localStorage.setItem('ghost_sound_muted', String(this.muted))
     },
-    play(name) {
+    play(name: SoundName) {
       if (this.muted) return
-      if (sounds[name]) sounds[name]()
+      sounds[name]()
     },
   },
 })

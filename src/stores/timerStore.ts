@@ -1,16 +1,15 @@
-// src/stores/timerStore.js
 import { defineStore } from 'pinia'
 
 export const useTimerStore = defineStore('timer', {
   state: () => ({
     startTime: Date.now(),
     elapsedMs: 0,
-    intervalId: null,
+    intervalId: undefined as ReturnType<typeof setInterval> | undefined,
     running: false,
   }),
 
   getters: {
-    displayTime(state) {
+    displayTime(state): string {
       const s = Math.floor(state.elapsedMs / 1000)
       const m = Math.floor(s / 60)
       const sec = String(s % 60).padStart(2, '0')
@@ -39,7 +38,7 @@ export const useTimerStore = defineStore('timer', {
       this.elapsedMs = 0
       this.startTime = Date.now()
       this.running = false
-      this.intervalId = null
+      this.intervalId = undefined
     },
 
     resetAndStart() {

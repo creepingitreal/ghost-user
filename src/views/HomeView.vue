@@ -148,9 +148,9 @@
 <script setup>
 import '../assets/home-view.css'
 import { ref, computed } from 'vue'
-import { useProgressStore } from '../stores/progressStore.js'
-import { useTimerStore } from '../stores/timerStore.js'
-import { usePackStore } from '../stores/packStore.js'
+import { useProgressStore } from '../stores/progressStore'
+import { useTimerStore } from '../stores/timerStore'
+import { usePackStore } from '../stores/packStore'
 import { resumeTask } from '../packs/packModel'
 import ConfirmModal from '../components/ConfirmModal.vue'
 
