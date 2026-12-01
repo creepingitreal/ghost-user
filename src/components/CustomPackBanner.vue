@@ -2,7 +2,9 @@
   <div v-if="show" class="custom-banner" role="status">
     <span class="cb-tag">CUSTOM CASE</span>
     <span class="cb-text">
-      “{{ packStore.meta.title }}” is loaded for this browser session{{ packStore.replacesBuiltin ? ', replacing the built-in version' : '' }}.
+      “{{ packStore.meta.title }}” is loaded for this browser session{{
+        packStore.replacesBuiltin ? ', replacing the built-in version' : ''
+      }}.
       <strong v-if="!packStore.customSaved">It's too large to keep — reloading the page will remove it.</strong>
     </span>
     <router-link :to="{ name: 'splash' }" class="cb-link">Change case</router-link>

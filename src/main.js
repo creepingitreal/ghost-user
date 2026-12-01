@@ -2,29 +2,29 @@ import App from './App.vue'
 import { createApp } from 'vue'
 import { useThemeStore } from './stores/themeStore'
 import { usePackStore } from './stores/packStore.js'
-import { pinia } from "./plugins/pinia.js";
+import { pinia } from './plugins/pinia.js'
 import router from './router'
 import './assets/style.css'
 
 async function start() {
-    const app = createApp(App)
-    app.use(pinia)
+  const app = createApp(App)
+  app.use(pinia)
 
-    const theme = useThemeStore()
-    theme.apply()
+  const theme = useThemeStore()
+  theme.apply()
 
-    try {
-        // A pack dropped in this session, else the last built-in pack played
-        await usePackStore().restore()
-    } catch (err) {
-        console.error('[main] failed to load pack:', err)
-        document.getElementById('app').innerHTML =
-            '<p style="font-family:monospace;padding:2rem">Couldn\'t load the case files. Check your connection and reload the page.</p>'
-        return
-    }
+  try {
+    // A pack dropped in this session, else the last built-in pack played
+    await usePackStore().restore()
+  } catch (err) {
+    console.error('[main] failed to load pack:', err)
+    document.getElementById('app').innerHTML =
+      '<p style="font-family:monospace;padding:2rem">Couldn\'t load the case files. Check your connection and reload the page.</p>'
+    return
+  }
 
-    app.use(router)
-    app.mount('#app')
+  app.use(router)
+  app.mount('#app')
 }
 
 start()

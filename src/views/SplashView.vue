@@ -3,7 +3,7 @@
     <canvas ref="canvas" class="rain" />
     <div class="scanline" />
 
-    <div class="body" :class="{ 'show': ready }">
+    <div class="body" :class="{ show: ready }">
       <!-- ASCII logo -->
       <pre class="ascii">{{ ascii }}</pre>
 
@@ -11,14 +11,12 @@
         <div class="picker-label">// SELECT A CASE FILE</div>
 
         <div class="case-grid">
-          <article
-              v-for="c in cases" :key="c.key"
-              class="case-card"
-              :class="{ current: c.current, custom: c.custom }"
-          >
+          <article v-for="c in cases" :key="c.key" class="case-card" :class="{ current: c.current, custom: c.custom }">
             <div class="case-badges">
               <span v-if="c.current" class="case-badge current">CURRENT CASE</span>
-              <span v-if="c.custom" class="case-badge custom">{{ c.replaces ? 'CUSTOM VERSION · REPLACES BUILT-IN' : 'CUSTOM · THIS SESSION' }}</span>
+              <span v-if="c.custom" class="case-badge custom">{{
+                c.replaces ? 'CUSTOM VERSION · REPLACES BUILT-IN' : 'CUSTOM · THIS SESSION'
+              }}</span>
               <span class="case-status" :class="c.status.tone">{{ c.status.label }}</span>
             </div>
             <h2 class="case-title">{{ c.title }}</h2>
@@ -33,13 +31,17 @@
             </div>
             <div class="case-actions">
               <button
-                  class="enter-btn"
-                  :class="c.status.tone"
-                  :disabled="busy"
-                  :title="c.status.tone === 'solved' ? 'Solved. Open it to look back over the case.' : undefined"
-                  @click="openCase(c)"
-              >{{ OPEN_LABELS[c.status.tone] }}</button>
-              <button v-if="c.custom" class="case-link" :disabled="busy" @click="packStore.removeCustom(c.id)">✕ Remove this case</button>
+                class="enter-btn"
+                :class="c.status.tone"
+                :disabled="busy"
+                :title="c.status.tone === 'solved' ? 'Solved. Open it to look back over the case.' : undefined"
+                @click="openCase(c)"
+              >
+                {{ OPEN_LABELS[c.status.tone] }}
+              </button>
+              <button v-if="c.custom" class="case-link" :disabled="busy" @click="packStore.removeCustom(c.id)">
+                ✕ Remove this case
+              </button>
             </div>
           </article>
         </div>
@@ -52,8 +54,10 @@
       <div class="footer-tag">SQL FORENSICS MODULE // MYSQL DIALECT</div>
     </div>
 
-    <div class="corner tl" /><div class="corner tr" />
-    <div class="corner bl" /><div class="corner br" />
+    <div class="corner tl" />
+    <div class="corner tr" />
+    <div class="corner bl" />
+    <div class="corner br" />
   </div>
 </template>
 
@@ -65,24 +69,24 @@ import { usePackStore } from '../stores/packStore.js'
 import { useProgressStore, loadProgress } from '../stores/progressStore.js'
 import PackDropZone from '../components/PackDropZone.vue'
 
-const router    = useRouter()
+const router = useRouter()
 const packStore = usePackStore()
 const progressStore = useProgressStore()
-const busy      = ref(false)
+const busy = ref(false)
 const loadError = ref('')
-const canvas  = ref(null)
-const ready   = ref(false)
+const canvas = ref(null)
+const ready = ref(false)
 const leaving = ref(false)
 
 const ascii = [
-    '  ____ _               _   _   _               ',
-    ' / ___| |__   ___  ___| |_| | | |___  ___ _ __ ',
-    "| |  _| '_ \\ / _ \\/ __| __| | | / __|/ _ \\ '__|",
-    '| |_| | | | | (_) \\__ \\ |_| |_| \\__ \\  __/ |   ',
-    ' \\____|_| |_|\\___/|___/\\__|\\___/|___/\\___|_|   ',
-    '',
-    'S Q L   F O R E N S I C S   //   M Y S Q L   D I A L E C T',
-    '',
+  '  ____ _               _   _   _               ',
+  ' / ___| |__   ___  ___| |_| | | |___  ___ _ __ ',
+  "| |  _| '_ \\ / _ \\/ __| __| | | / __|/ _ \\ '__|",
+  '| |_| | | | | (_) \\__ \\ |_| |_| \\__ \\  __/ |   ',
+  ' \\____|_| |_|\\___/|___/\\__|\\___/|___/\\___|_|   ',
+  '',
+  'S Q L   F O R E N S I C S   //   M Y S Q L   D I A L E C T',
+  '',
 ].join('\n')
 
 let raf
@@ -102,7 +106,7 @@ function initRain() {
     ctx.font = '13px "Share Tech Mono", monospace'
     for (let i = 0; i < cols; i++) {
       const ch = chars[Math.floor(Math.random() * chars.length)]
-      const a  = 0.06 + Math.random() * 0.1
+      const a = 0.06 + Math.random() * 0.1
       ctx.fillStyle = `rgba(0,255,65,${a})`
       ctx.fillText(ch, i * 18, drops[i] * 18)
       if (drops[i] * 18 > c.height && Math.random() > 0.975) drops[i] = 0
@@ -116,7 +120,7 @@ function initRain() {
 // ── Case cards: built-in packs, plus a dropped pack for this session ─────────
 const cases = computed(() => {
   const active = packStore.pack
-  const cards = packStore.index.map(entry => ({
+  const cards = packStore.index.map((entry) => ({
     key: entry.id,
     id: entry.id,
     ...entry,
@@ -124,10 +128,17 @@ const cases = computed(() => {
     current: !packStore.isCustom && active?.id === entry.id,
   }))
   // If the pack list couldn't be loaded, still offer the built-in pack in play
-  if (!packStore.isCustom && active && !cards.some(c => c.id === active.id)) {
-    cards.push({ key: active.id, id: active.id, ...active.meta, teaser: active.ui.teaser, custom: false, current: true })
+  if (!packStore.isCustom && active && !cards.some((c) => c.id === active.id)) {
+    cards.push({
+      key: active.id,
+      id: active.id,
+      ...active.meta,
+      teaser: active.ui.teaser,
+      custom: false,
+      current: true,
+    })
   }
-  const customs = packStore.customs.map(custom => ({
+  const customs = packStore.customs.map((custom) => ({
     key: `custom:${custom.id}`,
     id: custom.id,
     ...custom.meta,
@@ -135,10 +146,10 @@ const cases = computed(() => {
     taskCount: custom.tracks.reduce((n, t) => n + t.tasks.length, 0),
     custom: true,
     // Same id as a built-in pack: it replaces that pack while it's in play
-    replaces: packStore.index.some(e => e.id === custom.id),
+    replaces: packStore.index.some((e) => e.id === custom.id),
     current: packStore.isCustom && active?.id === custom.id,
   }))
-  return [...customs, ...cards].map(c => ({ ...c, status: statusFor(c) }))
+  return [...customs, ...cards].map((c) => ({ ...c, status: statusFor(c) }))
 })
 
 // Progress summary for a card, from that pack's saved progress
@@ -148,8 +159,10 @@ const OPEN_LABELS = { new: '[ OPEN CASE ]', progress: '[ CONTINUE CASE ]', solve
 function statusFor(c) {
   // The pack in play reads the live store, so the card updates immediately
   const saved = c.current ? progressStore.$state : loadProgress(c.id)
-  const solved = Object.values(saved.tracks ?? {})
-    .reduce((n, track) => n + Object.values(track).filter(t => t?.solved).length, 0)
+  const solved = Object.values(saved.tracks ?? {}).reduce(
+    (n, track) => n + Object.values(track).filter((t) => t?.solved).length,
+    0,
+  )
   if (saved.caseSolved) return { label: 'SOLVED ✓', tone: 'solved' }
   if (!solved) return { label: 'NOT STARTED', tone: 'new' }
   if (c.taskCount && solved >= c.taskCount) return { label: 'ALL TASKS DONE · FINAL DEBRIEF OPEN', tone: 'progress' }
@@ -189,7 +202,9 @@ function onCustomLoaded(bundle) {
 
 onMounted(() => {
   initRain()
-  setTimeout(() => { ready.value = true }, 150)
+  setTimeout(() => {
+    ready.value = true
+  }, 150)
   window.addEventListener('resize', initRain)
 })
 onUnmounted(() => {

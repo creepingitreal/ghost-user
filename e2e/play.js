@@ -5,12 +5,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 export const PUBLIC_DIR = path.resolve(import.meta.dirname, '../public')
-export const readJson = rel => JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, rel), 'utf8'))
-export const readText = rel => fs.readFileSync(path.join(PUBLIC_DIR, rel), 'utf8')
+export const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, rel), 'utf8'))
+export const readText = (rel) => fs.readFileSync(path.join(PUBLIC_DIR, rel), 'utf8')
 
 /** The picker card for a case, found by its title. */
-export const caseCard = (page, title) =>
-  page.locator('.case-card', { has: page.getByRole('heading', { name: title }) })
+export const caseCard = (page, title) => page.locator('.case-card', { has: page.getByRole('heading', { name: title }) })
 
 /** Play every track and the finale, starting on the case's HQ; ends on the victory screen. */
 export async function playFromHQ(page, pack) {
@@ -42,9 +41,11 @@ export async function playFromHQ(page, pack) {
     await expect(page.getByRole('heading', { name: track.completion.title })).toBeVisible()
 
     const next = pack.tracks[t + 1]
-    await page.getByRole('button', {
-      name: next ? `BEGIN ${next.title.toUpperCase()} TRACK` : 'OPEN FINAL DEBRIEF',
-    }).click()
+    await page
+      .getByRole('button', {
+        name: next ? `BEGIN ${next.title.toUpperCase()} TRACK` : 'OPEN FINAL DEBRIEF',
+      })
+      .click()
   }
 
   const { finale } = pack

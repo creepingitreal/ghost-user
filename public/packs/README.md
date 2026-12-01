@@ -44,35 +44,35 @@ public/packs/
 
 All text is **plain text**. Use `\n` for line breaks; the app handles all styling (for example, prompts are always shown bold).
 
-| Field | Required | Description |
-|---|---|---|
-| `formatVersion` | ✅ | Pack format version. Currently `1`. |
-| `id` | ✅ | Lowercase slug, e.g. `nexus-breach`. Used in URLs (`/<pack>` for the case's HQ); `guide` is reserved. Never change it after release. |
-| `version` | | Your content version, e.g. `1.0.0`. Display only — editing text doesn't reset anyone's progress. |
-| `meta.title` / `meta.description` | ✅ | Shown on the case picker. |
-| `meta.author`, `estimatedMinutes`, `difficulty`, `tags` | | Extra details for the case picker. |
-| `database` | ✅ | `{ "file": "database.sql" }` in a folder, or `{ "sql": "…" }` in a single-file bundle. |
-| `ui.teaser` | ✅ | One or two sentences on the case picker card. |
-| `ui.header.eyebrow` | ✅ | Small heading on the HQ screen, e.g. `NEXUS FINANCIAL // IR PORTAL`. |
-| `ui.status.active` / `resolved` | ✅ | Status light text before and after the case is solved, e.g. `BREACH ACTIVE` / `CASE RESOLVED`. |
-| `ui.stats[]` | | Boxes in the HQ incident strip: `{ label, value, resolvedValue?, tone? }`. `resolvedValue` replaces `value` once the case is solved; `tone` is `"danger"` (red) or `"warning"` (amber). Use as many as you like, or none. |
-| `ui.briefing` | ✅ | `{ title, resolvedTitle, body }` — the HQ briefing panel. |
-| `tracks[]` | ✅ | One or more tracks (see below). |
-| `finale` | ✅ | The final question (see [The finale](#the-finale)). |
+| Field                                                   | Required | Description                                                                                                                                                                                                               |
+| ------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `formatVersion`                                         | ✅       | Pack format version. Currently `1`.                                                                                                                                                                                       |
+| `id`                                                    | ✅       | Lowercase slug, e.g. `nexus-breach`. Used in URLs (`/<pack>` for the case's HQ); `guide` is reserved. Never change it after release.                                                                                      |
+| `version`                                               |          | Your content version, e.g. `1.0.0`. Display only — editing text doesn't reset anyone's progress.                                                                                                                          |
+| `meta.title` / `meta.description`                       | ✅       | Shown on the case picker.                                                                                                                                                                                                 |
+| `meta.author`, `estimatedMinutes`, `difficulty`, `tags` |          | Extra details for the case picker.                                                                                                                                                                                        |
+| `database`                                              | ✅       | `{ "file": "database.sql" }` in a folder, or `{ "sql": "…" }` in a single-file bundle.                                                                                                                                    |
+| `ui.teaser`                                             | ✅       | One or two sentences on the case picker card.                                                                                                                                                                             |
+| `ui.header.eyebrow`                                     | ✅       | Small heading on the HQ screen, e.g. `NEXUS FINANCIAL // IR PORTAL`.                                                                                                                                                      |
+| `ui.status.active` / `resolved`                         | ✅       | Status light text before and after the case is solved, e.g. `BREACH ACTIVE` / `CASE RESOLVED`.                                                                                                                            |
+| `ui.stats[]`                                            |          | Boxes in the HQ incident strip: `{ label, value, resolvedValue?, tone? }`. `resolvedValue` replaces `value` once the case is solved; `tone` is `"danger"` (red) or `"warning"` (amber). Use as many as you like, or none. |
+| `ui.briefing`                                           | ✅       | `{ title, resolvedTitle, body }` — the HQ briefing panel.                                                                                                                                                                 |
+| `tracks[]`                                              | ✅       | One or more tracks (see below).                                                                                                                                                                                           |
+| `finale`                                                | ✅       | The final question (see [The finale](#the-finale)).                                                                                                                                                                       |
 
 ### Tracks
 
 Tracks can be played in any order. Tasks inside a track unlock one after another. The app numbers tracks ("TRACK 01") and picks their colours from their position.
 
-| Field | Required | Description |
-|---|---|---|
-| `id` | ✅ | Slug, e.g. `basic`. Used in URLs (`/<pack>/basic/<task>`); `hq` and `final` are reserved. |
-| `title` | ✅ | e.g. `Field Analyst`. |
-| `level` | ✅ | Badge text, e.g. `Basic`. |
-| `description` | ✅ | The track's "Mission briefing". |
-| `skills` | | SQL skills practised, shown as chips. |
-| `completion` | ✅ | `{ title, body }` shown when the track is finished. |
-| `tasks` | ✅ | One or more tasks. |
+| Field         | Required | Description                                                                               |
+| ------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `id`          | ✅       | Slug, e.g. `basic`. Used in URLs (`/<pack>/basic/<task>`); `hq` and `final` are reserved. |
+| `title`       | ✅       | e.g. `Field Analyst`.                                                                     |
+| `level`       | ✅       | Badge text, e.g. `Basic`.                                                                 |
+| `description` | ✅       | The track's "Mission briefing".                                                           |
+| `skills`      |          | SQL skills practised, shown as chips.                                                     |
+| `completion`  | ✅       | `{ title, body }` shown when the track is finished.                                       |
+| `tasks`       | ✅       | One or more tasks.                                                                        |
 
 ## Writing tasks
 
@@ -95,21 +95,21 @@ Tracks can be played in any order. Tasks inside a track unlock one after another
 }
 ```
 
-| Field | Required | Description |
-|---|---|---|
-| `id` | ✅ | Slug, unique across the whole pack. Used in the task's URL and saved progress, so keep it stable. |
-| `story` | ✅ | Narrative shown above the editor. |
-| `prompt` | ✅ | The question the learner must answer. |
-| `clue.word` | ✅ | Word awarded when the task is solved. |
-| `clue.evidence` | ✅ | One-line fact added to the **evidence board**, which learners can see throughout the game. If a later question needs this clue, state the concrete value here (an IP, an id, a time). See [How clues work](#how-clues-work). |
-| `hints` | ✅ | 1–3 hints, from a gentle nudge to near-solution. Hints that look like SQL get an "Insert into editor" button automatically. |
-| `solution` | ✅ | A reference query. Shown on request (the task is then marked *assisted*) and run by the automated tests. |
-| `check` | ✅ | How the answer is checked — see below. |
-| `answerPlaceholder` | | Grey text in the empty answer box, e.g. `user_id:count`. **Must not contain the answer.** |
-| `feedback` | | Shown on a wrong answer. Defaults to a generic message. |
-| `successMessage` | | Shown on a correct answer. Defaults to a generic message. |
+| Field               | Required | Description                                                                                                                                                                                                                  |
+| ------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | ✅       | Slug, unique across the whole pack. Used in the task's URL and saved progress, so keep it stable.                                                                                                                            |
+| `story`             | ✅       | Narrative shown above the editor.                                                                                                                                                                                            |
+| `prompt`            | ✅       | The question the learner must answer.                                                                                                                                                                                        |
+| `clue.word`         | ✅       | Word awarded when the task is solved.                                                                                                                                                                                        |
+| `clue.evidence`     | ✅       | One-line fact added to the **evidence board**, which learners can see throughout the game. If a later question needs this clue, state the concrete value here (an IP, an id, a time). See [How clues work](#how-clues-work). |
+| `hints`             | ✅       | 1–3 hints, from a gentle nudge to near-solution. Hints that look like SQL get an "Insert into editor" button automatically.                                                                                                  |
+| `solution`          | ✅       | A reference query. Shown on request (the task is then marked _assisted_) and run by the automated tests.                                                                                                                     |
+| `check`             | ✅       | How the answer is checked — see below.                                                                                                                                                                                       |
+| `answerPlaceholder` |          | Grey text in the empty answer box, e.g. `user_id:count`. **Must not contain the answer.**                                                                                                                                    |
+| `feedback`          |          | Shown on a wrong answer. Defaults to a generic message.                                                                                                                                                                      |
+| `successMessage`    |          | Shown on a correct answer. Defaults to a generic message.                                                                                                                                                                    |
 
-**Good hints** move from *what to think about* → *which SQL feature to use* → *nearly the whole query*.
+**Good hints** move from _what to think about_ → _which SQL feature to use_ → _nearly the whole query_.
 
 For advice on writing stories, prompts, clues, hints and data that make a case fun to solve, see [Tips](TIPS.md).
 
@@ -144,15 +144,15 @@ Recommendations if you use references (the Nexus Breach pack follows these):
 "check": { "answer": 210, "accept": [], "caseSensitive": false, "tolerance": 0 }
 ```
 
-| Learner types | `answer` | Passes? | Rule |
-|---|---|---|---|
-| ` 8 ` | `8` | ✅ | Surrounding spaces are ignored |
-| `8.0` | `8` | ✅ | Numbers compare by value |
-| `436,200` | `436200` | ✅ | Thousands separators are ignored |
-| `data_exfil` | `"DATA_EXFIL"` | ✅ | Case-insensitive unless `"caseSensitive": true` |
-| `4 : 3` | `"4:3"` | ✅ | Spaces around `:` `,` `/` `-` are ignored |
-| `12.35` | `12.3456` with `"tolerance": 0.01` | ✅ | `tolerance` allows a small numeric difference |
-| `210000` | `210` (the prompt asks for MB) | ❌ | No unit conversion — ask for the unit you want |
+| Learner types | `answer`                           | Passes? | Rule                                            |
+| ------------- | ---------------------------------- | ------- | ----------------------------------------------- |
+| `8`           | `8`                                | ✅      | Surrounding spaces are ignored                  |
+| `8.0`         | `8`                                | ✅      | Numbers compare by value                        |
+| `436,200`     | `436200`                           | ✅      | Thousands separators are ignored                |
+| `data_exfil`  | `"DATA_EXFIL"`                     | ✅      | Case-insensitive unless `"caseSensitive": true` |
+| `4 : 3`       | `"4:3"`                            | ✅      | Spaces around `:` `,` `/` `-` are ignored       |
+| `12.35`       | `12.3456` with `"tolerance": 0.01` | ✅      | `tolerance` allows a small numeric difference   |
+| `210000`      | `210` (the prompt asks for MB)     | ❌      | No unit conversion — ask for the unit you want  |
 
 - `answer` may be a number (`3`) or text (`"4:3"`).
 - `accept` lists genuine alternatives (e.g. two valid spellings).
@@ -168,18 +168,18 @@ Learners should find answers with SQL, not guess them. So when a learner submits
 
 If the result doesn't show it, the learner is told so and can **run a query** or **continue**. A correct answer always lets them through: this is a nudge, not a block.
 
-When the answer is worked out *from* the result rather than shown in it, say what the result should show with `resultContains`:
+When the answer is worked out _from_ the result rather than shown in it, say what the result should show with `resultContains`:
 
 ```json
 "check": { "answer": "4:3", "resultContains": [4, 3] }
 ```
 
-| `resultContains` | The result must show |
-|---|---|
-| *(left out)* | the `answer`, or one of `accept` |
-| `[4, 3]` | every listed value (e.g. user 4 with 3 attempts, for the answer `4:3`) |
-| `[210000]` | `210000` (e.g. kilobytes, when the prompt asks for `210` MB) |
-| `false` | nothing: the result check is skipped |
+| `resultContains` | The result must show                                                   |
+| ---------------- | ---------------------------------------------------------------------- |
+| _(left out)_     | the `answer`, or one of `accept`                                       |
+| `[4, 3]`         | every listed value (e.g. user 4 with 3 attempts, for the answer `4:3`) |
+| `[210000]`       | `210000` (e.g. kilobytes, when the prompt asks for `210` MB)           |
+| `false`          | nothing: the result check is skipped                                   |
 
 Your pack is checked when it loads: every `solution` is run and its result must show what `check` expects, so a wrong `resultContains` is caught before anyone plays.
 
@@ -189,10 +189,10 @@ Every pack ends with a finale that unlocks once **all** tracks are complete. It'
 
 The finale has the same fields as a task, except `clue`, plus:
 
-| Field | Required | Description |
-|---|---|---|
-| `requires` | ✅ | Currently always `"all"`. |
-| `victory` | ✅ | `{ eyebrow, title, message }` for the victory screen, e.g. `CASE CLOSED // NX-2024-0603`, `INSIDER IDENTIFIED`. |
+| Field      | Required | Description                                                                                                     |
+| ---------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| `requires` | ✅       | Currently always `"all"`.                                                                                       |
+| `victory`  | ✅       | `{ eyebrow, title, message }` for the victory screen, e.g. `CASE CLOSED // NX-2024-0603`, `INSIDER IDENTIFIED`. |
 
 ## database.sql
 
@@ -205,7 +205,7 @@ Packs run on **SQLite** (in the browser) behind a MySQL compatibility layer, so 
 - The database is read-only for learners, so tasks can only ask for `SELECT`-style queries.
 - Comments (`--`, `#`, `/* */`) are fine.
 
-See the main README's *Supported MySQL features* section for the full list.
+See the main README's _Supported MySQL features_ section for the full list.
 
 ## Changing the story of an existing pack
 

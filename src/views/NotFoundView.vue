@@ -29,9 +29,9 @@ const packStore = usePackStore()
 const address = computed(() => `${import.meta.env.BASE_URL.replace(/\/$/, '')}${route.fullPath}`)
 
 // A pack the player can be sent to: the one named in the URL, if it exists
-const packTitle = id => {
+const packTitle = (id) => {
   if (packStore.pack?.id === id) return packStore.meta.title
-  return packStore.index.find(e => e.id === id)?.title ?? packStore.customs.find(p => p.id === id)?.meta.title
+  return packStore.index.find((e) => e.id === id)?.title ?? packStore.customs.find((p) => p.id === id)?.meta.title
 }
 const firstSegment = computed(() => [].concat(route.params.pathMatch ?? [])[0])
 const hqPack = computed(() => {

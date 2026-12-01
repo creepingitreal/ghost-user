@@ -5,16 +5,16 @@ import { reactive } from 'vue'
 export const notFound = reactive({ kind: null, pack: null, track: null, task: null })
 
 export function setNotFound(details) {
-    Object.assign(notFound, { kind: null, pack: null, track: null, task: null }, details)
+  Object.assign(notFound, { kind: null, pack: null, track: null, task: null }, details)
 }
 
 /** Show the not-found screen while keeping the address the player typed. */
 export function notFoundRoute(to, details) {
-    setNotFound(details)
-    return {
-        name: 'not-found',
-        params: { pathMatch: to.path.slice(1).split('/') },
-        query: to.query,
-        hash: to.hash,
-    }
+  setNotFound(details)
+  return {
+    name: 'not-found',
+    params: { pathMatch: to.path.slice(1).split('/') },
+    query: to.query,
+    hash: to.hash,
+  }
 }

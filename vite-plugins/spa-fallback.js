@@ -5,16 +5,16 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 export default function spaFallback() {
-    let outDir
-    return {
-        name: 'spa-fallback',
-        apply: 'build',
-        configResolved(config) {
-            outDir = path.resolve(config.root, config.build.outDir)
-        },
-        closeBundle() {
-            const index = path.join(outDir, 'index.html')
-            if (fs.existsSync(index)) fs.copyFileSync(index, path.join(outDir, '404.html'))
-        },
-    }
+  let outDir
+  return {
+    name: 'spa-fallback',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    closeBundle() {
+      const index = path.join(outDir, 'index.html')
+      if (fs.existsSync(index)) fs.copyFileSync(index, path.join(outDir, '404.html'))
+    },
+  }
 }

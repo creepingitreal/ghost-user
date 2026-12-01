@@ -17,12 +17,16 @@
         <li>
           <span class="step-n">01</span>
           <span class="step-t">Write it</span>
-          <span class="step-d"><code>pack.json</code> for the story and tasks, <code>database.sql</code> for the data.</span>
+          <span class="step-d"
+            ><code>pack.json</code> for the story and tasks, <code>database.sql</code> for the data.</span
+          >
         </li>
         <li>
           <span class="step-n">02</span>
           <span class="step-t">Drop it in</span>
-          <span class="step-d">Drop both files on the case picker. The app checks every task and runs every solution.</span>
+          <span class="step-d"
+            >Drop both files on the case picker. The app checks every task and runs every solution.</span
+          >
         </li>
         <li>
           <span class="step-n">03</span>
@@ -32,13 +36,14 @@
       </ol>
       <div class="guide-links">
         <router-link
-            v-for="s in SHORTCUTS"
-            :key="s.label"
-            :to="s.to"
-            class="guide-btn"
-            :class="{ secondary: group !== s.group }"
-            @click="onShortcut(s)"
-        >[ {{ s.label }} ]</router-link>
+          v-for="s in SHORTCUTS"
+          :key="s.label"
+          :to="s.to"
+          class="guide-btn"
+          :class="{ secondary: group !== s.group }"
+          @click="onShortcut(s)"
+          >[ {{ s.label }} ]</router-link
+        >
       </div>
     </section>
 
@@ -52,23 +57,25 @@
 
         <template v-if="group === 'guide'">
           <router-link
-              v-for="item in toc"
-              :key="item.id"
-              :to="{ name: 'guide', hash: `#${item.id}` }"
-              class="toc-link"
-              :class="{ sub: item.depth === 3, active: item.id === activeId }"
-              @click="onTocClick(item.id)"
-          >{{ item.text }}</router-link>
+            v-for="item in toc"
+            :key="item.id"
+            :to="{ name: 'guide', hash: `#${item.id}` }"
+            class="toc-link"
+            :class="{ sub: item.depth === 3, active: item.id === activeId }"
+            @click="onTocClick(item.id)"
+            >{{ item.text }}</router-link
+          >
         </template>
 
         <template v-else-if="group === 'tips'">
           <router-link
-              v-for="tip in tips.sections"
-              :key="tip.id"
-              :to="{ name: 'guide-tips', params: { tip: tip.id } }"
-              class="toc-link"
-              :class="{ active: tip === currentTip }"
-          >{{ tip.title }}</router-link>
+            v-for="tip in tips.sections"
+            :key="tip.id"
+            :to="{ name: 'guide-tips', params: { tip: tip.id } }"
+            class="toc-link"
+            :class="{ active: tip === currentTip }"
+            >{{ tip.title }}</router-link
+          >
         </template>
 
         <template v-else>
@@ -77,26 +84,25 @@
             <template v-if="set.id === 'example'">
               <!-- Highlighted while the intro is in view; each pack once its heading reaches the top -->
               <router-link
-                  :to="{ name: set.route }"
-                  class="toc-link"
-                  :class="{ active: view === set.id && !activePack }"
-                  @click="onExampleClick('')"
-              >{{ set.label }}</router-link>
-              <router-link
-                  v-for="src in set.sources"
-                  :key="src.key"
-                  :to="{ name: set.route, hash: `#${src.key}` }"
-                  class="toc-link sub"
-                  :class="{ active: view === set.id && activePack === src.key }"
-                  @click="onExampleClick(`#${src.key}`)"
-              >{{ sourceTitle(src) }}</router-link>
-            </template>
-            <router-link
-                v-else
                 :to="{ name: set.route }"
                 class="toc-link"
-                :class="{ active: view === set.id }"
-            >{{ set.label }}</router-link>
+                :class="{ active: view === set.id && !activePack }"
+                @click="onExampleClick('')"
+                >{{ set.label }}</router-link
+              >
+              <router-link
+                v-for="src in set.sources"
+                :key="src.key"
+                :to="{ name: set.route, hash: `#${src.key}` }"
+                class="toc-link sub"
+                :class="{ active: view === set.id && activePack === src.key }"
+                @click="onExampleClick(`#${src.key}`)"
+                >{{ sourceTitle(src) }}</router-link
+              >
+            </template>
+            <router-link v-else :to="{ name: set.route }" class="toc-link" :class="{ active: view === set.id }">{{
+              set.label
+            }}</router-link>
           </template>
         </template>
       </nav>
@@ -126,7 +132,7 @@
 
       <!-- One pack's files on their own -->
       <article v-else class="guide-body">
-        <section v-for="set in FILE_SETS.filter(s => s.id === view)" :key="set.id" class="file-section">
+        <section v-for="set in FILE_SETS.filter((s) => s.id === view)" :key="set.id" class="file-section">
           <div class="body-kicker">CREATING A PACK</div>
           <!-- Example packs: what they're for, above the pack itself -->
           <template v-if="set.blurb">
@@ -136,30 +142,34 @@
           <div v-for="src in set.sources" :key="src.key" class="file-source">
             <component :is="set.blurb ? 'h3' : 'h2'" :id="src.key">{{ sourceTitle(src) }}</component>
             <p>{{ src.intro }}</p>
-            <p v-if="files[src.key]?.error" class="guide-error" role="alert">⚠ Couldn't load the files: {{ files[src.key].error }}</p>
+            <p v-if="files[src.key]?.error" class="guide-error" role="alert">
+              ⚠ Couldn't load the files: {{ files[src.key].error }}
+            </p>
             <p v-else-if="!files[src.key]" class="guide-loading">Loading the files…</p>
             <template v-else>
               <button type="button" class="guide-btn download-all" @click="downloadAll(src.key)">
                 [ ⬇ DOWNLOAD ALL ({{ files[src.key].pack.id }}.zip) ]
               </button>
               <CodePanel
-                  :key="src.key + shownFile(src.key).name"
-                  :filename="shownFile(src.key).name"
-                  :text="shownFile(src.key).text"
-                  :language="shownFile(src.key).language"
+                :key="src.key + shownFile(src.key).name"
+                :filename="shownFile(src.key).name"
+                :text="shownFile(src.key).text"
+                :language="shownFile(src.key).language"
               >
                 <template #label>
                   <div class="file-tabs" role="tablist">
                     <button
-                        v-for="f in files[src.key].list"
-                        :key="f.name"
-                        type="button"
-                        role="tab"
-                        class="file-tab"
-                        :class="{ active: f === shownFile(src.key) }"
-                        :aria-selected="f === shownFile(src.key)"
-                        @click="selected[src.key] = f.name"
-                    >{{ f.name }}</button>
+                      v-for="f in files[src.key].list"
+                      :key="f.name"
+                      type="button"
+                      role="tab"
+                      class="file-tab"
+                      :class="{ active: f === shownFile(src.key) }"
+                      :aria-selected="f === shownFile(src.key)"
+                      @click="selected[src.key] = f.name"
+                    >
+                      {{ f.name }}
+                    </button>
                   </div>
                 </template>
               </CodePanel>
@@ -195,28 +205,30 @@ import { downloadText } from '../packs/readFiles.js'
 const EXAMPLE_PACKS = [
   {
     key: 'nexus-breach',
-    intro: 'A data-breach investigation in two tracks (5 basic and 10 advanced tasks) with a finale that unmasks an ' +
+    intro:
+      'A data-breach investigation in two tracks (5 basic and 10 advanced tasks) with a finale that unmasks an ' +
       'insider.',
   },
   {
     key: 'double-charge',
-    intro: 'A customer-support investigation in two tracks of 4 tasks: the tickets, then the payments. It shows clue ' +
+    intro:
+      'A customer-support investigation in two tracks of 4 tasks: the tickets, then the payments. It shows clue ' +
       'references, a derived answer checked with "resultContains", and a rounded average checked with "tolerance".',
   },
 ]
 
-const route  = useRoute()
+const route = useRoute()
 const router = useRouter()
 const base = import.meta.env.BASE_URL
 
-const title    = ref('')
-const html     = ref('')
-const toc      = ref([])
-const error    = ref('')
+const title = ref('')
+const html = ref('')
+const toc = ref([])
+const error = ref('')
 const activeId = ref('')
-const bodyEl   = ref(null)
-const showTop  = ref(false)
-const activePack = ref('')   // example page: the last pack whose heading has reached the top
+const bodyEl = ref(null)
+const showTop = ref(false)
+const activePack = ref('') // example page: the last pack whose heading has reached the top
 const layoutEl = ref(null)
 
 // What the body shows: the guide, one tip, or one pack's files
@@ -228,7 +240,12 @@ const MENU_LABELS = { guide: 'CONTENTS', tips: 'TIPS', packs: 'PACKS' }
 
 // ── Tips (public/packs/TIPS.md, one page per section) ─────────────────────────
 const tips = reactive({ title: '', sections: [], error: '' })
-const tipIndex = computed(() => Math.max(0, tips.sections.findIndex(t => t.id === route.params.tip)))
+const tipIndex = computed(() =>
+  Math.max(
+    0,
+    tips.sections.findIndex((t) => t.id === route.params.tip),
+  ),
+)
 const currentTip = computed(() => tips.sections[tipIndex.value])
 const prevTip = computed(() => tips.sections[tipIndex.value - 1])
 const nextTip = computed(() => tips.sections[tipIndex.value + 1])
@@ -240,8 +257,9 @@ const FILE_SETS = [
     id: 'example',
     route: 'guide-example',
     label: 'Example packs',
-    sources: EXAMPLE_PACKS.map(p => ({ ...p, dir: () => `${base}packs/${p.key}/` })),
-    blurb: 'Complete, playable cases that ship with the app. Read one alongside the guide to see how the pieces fit ' +
+    sources: EXAMPLE_PACKS.map((p) => ({ ...p, dir: () => `${base}packs/${p.key}/` })),
+    blurb:
+      'Complete, playable cases that ship with the app. Read one alongside the guide to see how the pieces fit ' +
       'together: a story that unfolds task by task, clues that later questions depend on, hints that build up, and a ' +
       'database with the trail (and a few red herrings) planted on purpose. Open them on the case picker to play. ' +
       'Use one as a reference, or as a starting point: give it a new "id" and rewrite it.',
@@ -250,21 +268,24 @@ const FILE_SETS = [
     id: 'templates',
     route: 'guide-templates',
     label: 'Templates',
-    sources: [{
-      key: 'templates',
-      title: 'Templates',
-      dir: () => `${base}templates/`,
-      intro: 'Every field you need, with placeholder text and a small working database. Download both files, change ' +
-        'the "id", replace the story, tasks and tables with your own, then drop both files on the case picker.',
-    }],
+    sources: [
+      {
+        key: 'templates',
+        title: 'Templates',
+        dir: () => `${base}templates/`,
+        intro:
+          'Every field you need, with placeholder text and a small working database. Download both files, change ' +
+          'the "id", replace the story, tasks and tables with your own, then drop both files on the case picker.',
+      },
+    ],
   },
 ]
-const SOURCES = FILE_SETS.flatMap(set => set.sources)
-const sourceTitle = src => src.title ?? files[src.key]?.pack?.meta?.title ?? src.key
+const SOURCES = FILE_SETS.flatMap((set) => set.sources)
+const sourceTitle = (src) => src.title ?? files[src.key]?.pack?.meta?.title ?? src.key
 
 const files = reactive({})
 const selected = reactive({})
-const shownFile = id => files[id].list.find(f => f.name === selected[id]) ?? files[id].list[0]
+const shownFile = (id) => files[id].list.find((f) => f.name === selected[id]) ?? files[id].list[0]
 
 // Buttons under the title: each picks a section and its side menu; the current one is highlighted
 const SHORTCUTS = [
@@ -285,27 +306,33 @@ async function packFiles(dir) {
   const pack = JSON.parse(packText)
   const list = [{ name: 'pack.json', text: packText, language: 'json' }]
   if (pack.database?.file) {
-    list.push({ name: pack.database.file, text: await fetchText(dir + pack.database.file, pack.database.file), language: 'sql' })
+    list.push({
+      name: pack.database.file,
+      text: await fetchText(dir + pack.database.file, pack.database.file),
+      language: 'sql',
+    })
   }
   return { pack, list }
 }
 
 async function loadFiles() {
-  await Promise.all(SOURCES.map(async src => {
-    if (files[src.key]) return
-    try {
-      files[src.key] = await packFiles(src.dir())
-    } catch (e) {
-      files[src.key] = { error: e.message }
-    }
-  }))
+  await Promise.all(
+    SOURCES.map(async (src) => {
+      if (files[src.key]) return
+      try {
+        files[src.key] = await packFiles(src.dir())
+      } catch (e) {
+        files[src.key] = { error: e.message }
+      }
+    }),
+  )
 }
 
 // One .zip holding a folder named after the pack: unzip it and drop the folder on the case picker
 async function downloadAll(id) {
   const set = files[id]
   const { createZip } = await import('../guide/zip.js')
-  const zip = createZip(set.list.map(f => ({ name: `${set.pack.id}/${f.name}`, text: f.text })))
+  const zip = createZip(set.list.map((f) => ({ name: `${set.pack.id}/${f.name}`, text: f.text })))
   downloadText(zip, `${set.pack.id}.zip`, 'application/zip')
 }
 
@@ -313,14 +340,17 @@ async function downloadAll(id) {
 const LINK_ROUTES = {
   'templates/pack.json': '/guide/templates',
   'templates/database.sql': '/guide/templates',
-  ...Object.fromEntries(EXAMPLE_PACKS.map(p => [`packs/${p.key}/pack.json`, `/guide/example#${p.key}`])),
+  ...Object.fromEntries(EXAMPLE_PACKS.map((p) => [`packs/${p.key}/pack.json`, `/guide/example#${p.key}`])),
   'packs/TIPS.md': '/guide/tips',
   'packs/README.md': '/guide',
 }
 
 async function loadTips() {
   try {
-    const out = renderSections(await fetchText(`${base}packs/TIPS.md`, 'TIPS.md'), { baseUrl: base, routes: LINK_ROUTES })
+    const out = renderSections(await fetchText(`${base}packs/TIPS.md`, 'TIPS.md'), {
+      baseUrl: base,
+      routes: LINK_ROUTES,
+    })
     tips.title = out.title
     tips.sections = out.sections
   } catch (e) {
@@ -335,18 +365,20 @@ async function loadGuide() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const out = renderGuide(await res.text(), { baseUrl: base, routes: LINK_ROUTES })
     title.value = out.title
-    html.value  = out.html
-    toc.value   = out.toc
+    html.value = out.html
+    toc.value = out.toc
   } catch (e) {
     error.value = e.message
   }
 }
 
-const viewTitle = () => ({
-  tips: currentTip.value && `${currentTip.value.title} · Tips`,
-  example: 'Example packs',
-  templates: 'Templates',
-})[view.value] ?? (title.value || 'Writing a content pack')
+const viewTitle = () =>
+  ({
+    tips: currentTip.value && `${currentTip.value.title} · Tips`,
+    example: 'Example packs',
+    templates: 'Templates',
+  })[view.value] ??
+  (title.value || 'Writing a content pack')
 
 // Show the section named in the URL. Opening a tip or pack from further down the
 // page brings the top of the body into view, rather than jumping to the page top.
@@ -385,18 +417,19 @@ function updateActive() {
   }
   const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
   if (atBottom && headings.length) {
-    const clicked = headings.find(h => `#${h.id}` === decodeURIComponent(location.hash))
+    const clicked = headings.find((h) => `#${h.id}` === decodeURIComponent(location.hash))
     const top = clicked?.getBoundingClientRect().top
     const onScreen = clicked && top >= 0 && top < window.innerHeight
     current = onScreen ? clicked.id : headings.at(-1).id
   }
   activeId.value = current
-  const packHeadings = view.value === 'example'
-    ? EXAMPLE_PACKS.map(p => document.getElementById(p.key)).filter(Boolean)
-    : []
-  activePack.value = packHeadings.filter(h => h.getBoundingClientRect().top <= 120).at(-1)?.id ?? ''
+  const packHeadings =
+    view.value === 'example' ? EXAMPLE_PACKS.map((p) => document.getElementById(p.key)).filter(Boolean) : []
+  activePack.value = packHeadings.filter((h) => h.getBoundingClientRect().top <= 120).at(-1)?.id ?? ''
 }
-const onScroll = () => { if (!frame) frame = requestAnimationFrame(updateActive) }
+const onScroll = () => {
+  if (!frame) frame = requestAnimationFrame(updateActive)
+}
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
   // Clicking a link to a section that's already on screen doesn't scroll, so react to the hash too
@@ -439,7 +472,9 @@ async function copy(e, text) {
   } catch {
     btn.textContent = 'copy failed'
   }
-  setTimeout(() => { btn.textContent = 'copy' }, 1500)
+  setTimeout(() => {
+    btn.textContent = 'copy'
+  }, 1500)
 }
 
 function onBodyClick(e) {

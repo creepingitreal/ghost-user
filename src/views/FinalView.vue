@@ -5,7 +5,6 @@
 
     <!-- One transition for all stages so screens fade out before the next fades in -->
     <transition name="stage" mode="out-in">
-
       <!-- ── TRACK COMPLETE — intermediate screen ── -->
       <div v-if="stage === 'track-complete'" key="track-complete" class="debrief">
         <div class="db-header">
@@ -31,7 +30,11 @@
         </div>
 
         <div class="input-section">
-          <button v-if="!nextTrack" class="sub-btn" @click="router.push({ name: 'final', params: { pack: route.params.pack } })">
+          <button
+            v-if="!nextTrack"
+            class="sub-btn"
+            @click="router.push({ name: 'final', params: { pack: route.params.pack } })"
+          >
             [ OPEN FINAL DEBRIEF → ]
           </button>
           <button v-else class="sub-btn" @click="goTrack(nextTrack)">
@@ -48,8 +51,8 @@
           <div class="eyebrow">{{ caseTitle }} // FINAL DEBRIEF</div>
           <h1 class="db-title">ONE QUESTION REMAINS</h1>
           <p class="db-sub">
-            {{ earnedCount }} of {{ clues.length }} evidence markers collected.
-            You've traced the breach from first probe to final logout. One question remains.
+            {{ earnedCount }} of {{ clues.length }} evidence markers collected. You've traced the breach from first
+            probe to final logout. One question remains.
           </p>
         </div>
 
@@ -92,14 +95,14 @@
         <!-- SQL editor -->
         <div class="fin-editor">
           <textarea
-              ref="editorEl"
-              v-model="sqlInput"
-              class="fin-sql"
-              rows="6"
-              placeholder="-- Write your SQL query here...&#10;-- Ctrl+Enter to run"
-              spellcheck="false"
-              @keydown.ctrl.enter.prevent="runQuery"
-              @keydown.meta.enter.prevent="runQuery"
+            ref="editorEl"
+            v-model="sqlInput"
+            class="fin-sql"
+            rows="6"
+            placeholder="-- Write your SQL query here...&#10;-- Ctrl+Enter to run"
+            spellcheck="false"
+            @keydown.ctrl.enter.prevent="runQuery"
+            @keydown.meta.enter.prevent="runQuery"
           />
           <div class="fin-editor-footer">
             <span class="fin-editor-hint">Ctrl+Enter to run</span>
@@ -118,19 +121,22 @@
           <div class="input-label">YOUR ANSWER</div>
           <div class="input-row">
             <input
-                v-model="answer"
-                class="sus-input"
-                :class="{ shake: shaking }"
-                :placeholder="finale.answerPlaceholder || 'enter your answer...'"
-                autocomplete="off"
-                spellcheck="false"
-                @keyup.enter="submit"
+              v-model="answer"
+              class="sus-input"
+              :class="{ shake: shaking }"
+              :placeholder="finale.answerPlaceholder || 'enter your answer...'"
+              autocomplete="off"
+              spellcheck="false"
+              @keyup.enter="submit"
             />
             <button class="sub-btn" @click="submit">[ SUBMIT ]</button>
           </div>
           <div v-if="wrongMsg" class="wrong-msg">✗ {{ wrongMsg }}</div>
           <div v-if="resultMissing" class="nudge-msg">
-            <p>? That's the right answer, but your query results don't show it. Run a query that produces it, or continue.</p>
+            <p>
+              ? That's the right answer, but your query results don't show it. Run a query that produces it, or
+              continue.
+            </p>
             <div class="nudge-actions">
               <button class="sub-btn" @click="backToEditor">[ RUN A QUERY ]</button>
               <button class="sub-btn" @click="solveCase">[ CONTINUE ]</button>
@@ -138,7 +144,9 @@
           </div>
         </div>
 
-        <router-link :to="{ name: 'home', params: { pack: route.params.pack } }" class="back-link">← Return to {{ packStore.meta.title }}</router-link>
+        <router-link :to="{ name: 'home', params: { pack: route.params.pack } }" class="back-link"
+          >← Return to {{ packStore.meta.title }}</router-link
+        >
       </div>
 
       <!-- ── VICTORY ── -->
@@ -166,7 +174,6 @@
           <BackToHQ btn-class="back-link-btn" />
         </div>
       </div>
-
     </transition>
   </div>
 </template>
@@ -176,34 +183,39 @@ import '../assets/final-view.css'
 import { ref, computed, watch, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useProgressStore } from '../stores/progressStore.js'
-import { useSoundStore }    from '../stores/soundStore.js'
-import { usePackStore }     from '../stores/packStore.js'
+import { useSoundStore } from '../stores/soundStore.js'
+import { usePackStore } from '../stores/packStore.js'
 import { DEFAULT_FEEDBACK, resumeTask } from '../packs/packModel.js'
 import { checkAnswer, resultShowsAnswer } from '../packs/answers.js'
-import BackToHQ from "../components/BackToHQ.vue";
-import EvidenceList from "../components/EvidenceList.vue";
+import BackToHQ from '../components/BackToHQ.vue'
+import EvidenceList from '../components/EvidenceList.vue'
 import ClueText from '../components/ClueText.vue'
 import ResultsTable from '../components/ResultsTable.vue'
 import { useEvidence } from '../composables/useEvidence.js'
 import { useDb } from '../composables/useDb.js'
 
-const route         = useRoute()
-const router        = useRouter()
+const route = useRoute()
+const router = useRouter()
 const progressStore = useProgressStore()
-const soundStore    = useSoundStore()
+const soundStore = useSoundStore()
 
 const packStore = usePackStore()
-const finale    = computed(() => packStore.finale)
+const finale = computed(() => packStore.finale)
 const caseTitle = computed(() => packStore.meta.title.toUpperCase())
 
 // /final/<track> shows that track's completion screen; /final is the debrief
-const stageFor = mode => (mode ? 'track-complete' : 'debrief')
+const stageFor = (mode) => (mode ? 'track-complete' : 'debrief')
 const stage = ref(stageFor(route.params.track))
-watch(() => route.params.track, track => { if (stage.value !== 'victory') stage.value = stageFor(track) })
+watch(
+  () => route.params.track,
+  (track) => {
+    if (stage.value !== 'victory') stage.value = stageFor(track)
+  },
+)
 
 const completedTrack = computed(() => packStore.track(route.params.track))
-const trackDone = t => t.tasks.every(task => progressStore.isSolved(t.id, task.id))
-const nextTrack = computed(() => packStore.tracks.find(t => !trackDone(t)) ?? null)
+const trackDone = (t) => t.tasks.every((task) => progressStore.isSolved(t.id, task.id))
+const nextTrack = computed(() => packStore.tracks.find((t) => !trackDone(t)) ?? null)
 const nextTrackStarted = computed(() => !!nextTrack.value && progressStore.countSolved(nextTrack.value.id) > 0)
 
 function goTrack(track) {
@@ -213,22 +225,22 @@ function goTrack(track) {
 
 // ── Evidence ──────────────────────────────────────────────────────────────────
 const { clues, earnedCount } = useEvidence()
-const trackClues = computed(() => clues.value.filter(c => c.mode === route.params.track))
+const trackClues = computed(() => clues.value.filter((c) => c.mode === route.params.track))
 
 // ── SQL editor ────────────────────────────────────────────────────────────────
-const db          = useDb()
-const sqlInput    = ref('')
+const db = useDb()
+const sqlInput = ref('')
 const queryResult = ref(null)
-const queryError  = ref(null)
-const running     = ref(false)
-const editorEl    = ref(null)
+const queryError = ref(null)
+const running = ref(false)
+const editorEl = ref(null)
 
 async function runQuery() {
   if (!sqlInput.value.trim() || running.value) return
   soundStore.play('runQuery')
-  running.value     = true
+  running.value = true
   queryResult.value = null
-  queryError.value  = null
+  queryError.value = null
   resultMissing.value = false
   try {
     queryResult.value = await db.exec(sqlInput.value)
@@ -240,19 +252,25 @@ async function runQuery() {
 }
 
 // ── Hints / solution ──────────────────────────────────────────────────────────
-const hintOpen     = ref(false)
-const hintIndex    = ref(0)
+const hintOpen = ref(false)
+const hintIndex = ref(0)
 const solutionOpen = ref(false)
-const assisted     = ref(false)
-const currentHint  = computed(() => finale.value.hints[hintIndex.value] ?? '')
-const isCode = h => h.includes('\n') || /^(SELECT|WITH|DESCRIBE|SHOW)\b/i.test(h.trim())
+const assisted = ref(false)
+const currentHint = computed(() => finale.value.hints[hintIndex.value] ?? '')
+const isCode = (h) => h.includes('\n') || /^(SELECT|WITH|DESCRIBE|SHOW)\b/i.test(h.trim())
 
 function toggleHint() {
   hintOpen.value = !hintOpen.value
-  if (hintOpen.value) { assisted.value = true; soundStore.play('hint') }
+  if (hintOpen.value) {
+    assisted.value = true
+    soundStore.play('hint')
+  }
 }
 function nextHint() {
-  if (hintIndex.value < finale.value.hints.length - 1) { hintIndex.value++; soundStore.play('hint') }
+  if (hintIndex.value < finale.value.hints.length - 1) {
+    hintIndex.value++
+    soundStore.play('hint')
+  }
 }
 function toggleSolution() {
   solutionOpen.value = !solutionOpen.value
@@ -260,13 +278,15 @@ function toggleSolution() {
 }
 
 // ── Answer ────────────────────────────────────────────────────────────────────
-const answer   = ref('')
+const answer = ref('')
 const wrongMsg = ref('')
-const shaking  = ref(false)
+const shaking = ref(false)
 const attempts = ref(0)
 const resultMissing = ref(false)
 // Continue must only ever apply to the answer that was checked
-watch(answer, () => { resultMissing.value = false })
+watch(answer, () => {
+  resultMissing.value = false
+})
 
 function submit() {
   attempts.value++
@@ -279,16 +299,17 @@ function submit() {
   } else {
     resultMissing.value = false
     wrongMsg.value = finale.value.feedback ?? DEFAULT_FEEDBACK
-    shaking.value  = true
+    shaking.value = true
     soundStore.play('wrong')
-    setTimeout(() => { shaking.value = false }, 600)
+    setTimeout(() => {
+      shaking.value = false
+    }, 600)
   }
 }
 
-
 function solveCase() {
   resultMissing.value = false
-  stage.value    = 'victory'
+  stage.value = 'victory'
   soundStore.play('victory')
   progressStore.markCaseSolved()
   startMatrix()
@@ -306,10 +327,10 @@ let raf
 function startMatrix() {
   const c = matrixCanvas.value
   if (!c) return
-  c.width  = window.innerWidth
+  c.width = window.innerWidth
   c.height = window.innerHeight
-  const ctx   = c.getContext('2d')
-  const cols  = Math.floor(c.width / 16)
+  const ctx = c.getContext('2d')
+  const cols = Math.floor(c.width / 16)
   const drops = Array.from({ length: cols }, () => Math.random() * -80)
   const chars = '01アイウGHOSTUSER░▒▓◆SQL'
 

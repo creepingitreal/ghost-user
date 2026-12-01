@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 
 // Progress is saved per pack: { tracks: { [trackId]: { [taskSlug]: solvedData } }, caseSolved }
-const keyFor = packId => `ghost-user:progress:${packId}`
+const keyFor = (packId) => `ghost-user:progress:${packId}`
 
 // Before packs existed, progress lived in two global keys; it belongs to nexus-breach
 const LEGACY_PACK = 'nexus-breach'
@@ -9,125 +9,126 @@ const LEGACY_PROGRESS = 'sql_escape_progress_v1'
 const LEGACY_CASE = 'ghost-case-solved'
 
 function migrateLegacy() {
-    const tracks = JSON.parse(localStorage.getItem(LEGACY_PROGRESS) || 'null')
-    if (!tracks) return null
-    const data = { tracks, caseSolved: localStorage.getItem(LEGACY_CASE) === 'true' }
-    localStorage.setItem(keyFor(LEGACY_PACK), JSON.stringify(data))
-    localStorage.removeItem(LEGACY_PROGRESS)
-    localStorage.removeItem(LEGACY_CASE)
-    return data
+  const tracks = JSON.parse(localStorage.getItem(LEGACY_PROGRESS) || 'null')
+  if (!tracks) return null
+  const data = { tracks, caseSolved: localStorage.getItem(LEGACY_CASE) === 'true' }
+  localStorage.setItem(keyFor(LEGACY_PACK), JSON.stringify(data))
+  localStorage.removeItem(LEGACY_PROGRESS)
+  localStorage.removeItem(LEGACY_CASE)
+  return data
 }
 
 export function loadProgress(packId) {
-    try {
-        const saved = JSON.parse(localStorage.getItem(keyFor(packId)) || 'null')
-            ?? (packId === LEGACY_PACK ? migrateLegacy() : null)
-        return { tracks: saved?.tracks ?? {}, caseSolved: !!saved?.caseSolved }
-    } catch {
-        return { tracks: {}, caseSolved: false }
-    }
+  try {
+    const saved =
+      JSON.parse(localStorage.getItem(keyFor(packId)) || 'null') ?? (packId === LEGACY_PACK ? migrateLegacy() : null)
+    return { tracks: saved?.tracks ?? {}, caseSolved: !!saved?.caseSolved }
+  } catch {
+    return { tracks: {}, caseSolved: false }
+  }
 }
 
 // Earlier versions keyed tasks by position (1, 2, 3…); convert those keys to the
 // pack's task slugs. Unknown positions are dropped.
 export function slugKeys(tracks, pack) {
-    if (!pack) return tracks
-    let changed = false
-    const out = {}
-    for (const [trackId, tasks] of Object.entries(tracks)) {
-        const order = pack.tracks.find(t => t.id === trackId)?.tasks.map(t => t.id) ?? []
-        out[trackId] = {}
-        for (const [key, data] of Object.entries(tasks)) {
-            if (/^\d+$/.test(key)) {
-                changed = true
-                const slug = order[Number(key) - 1]
-                if (slug) out[trackId][slug] = data
-            } else {
-                out[trackId][key] = data
-            }
-        }
+  if (!pack) return tracks
+  let changed = false
+  const out = {}
+  for (const [trackId, tasks] of Object.entries(tracks)) {
+    const order = pack.tracks.find((t) => t.id === trackId)?.tasks.map((t) => t.id) ?? []
+    out[trackId] = {}
+    for (const [key, data] of Object.entries(tasks)) {
+      if (/^\d+$/.test(key)) {
+        changed = true
+        const slug = order[Number(key) - 1]
+        if (slug) out[trackId][slug] = data
+      } else {
+        out[trackId][key] = data
+      }
     }
-    return changed ? out : tracks
+  }
+  return changed ? out : tracks
 }
 
 function save(state) {
-    if (!state.packId) return
-    try {
-        localStorage.setItem(keyFor(state.packId), JSON.stringify({ tracks: state.tracks, caseSolved: state.caseSolved }))
-    } catch {}
+  if (!state.packId) return
+  try {
+    localStorage.setItem(keyFor(state.packId), JSON.stringify({ tracks: state.tracks, caseSolved: state.caseSolved }))
+  } catch {}
 }
 
 export const useProgressStore = defineStore('progress', {
-    state: () => ({ packId: null, tracks: {}, caseSolved: false }),
+  state: () => ({ packId: null, tracks: {}, caseSolved: false }),
 
-    actions: {
-        // ── Switch to a pack's saved progress (pass the pack to upgrade old position keys)
-        usePack(packId, pack = null) {
-            const saved = loadProgress(packId)
-            const tracks = slugKeys(saved.tracks, pack)
-            this.packId = packId
-            this.tracks = tracks
-            this.caseSolved = saved.caseSolved
-            if (tracks !== saved.tracks) save(this.$state)
-        },
-
-        // ── Mark a task solved — accepts optional meta { clue, assisted, solvedAt }
-        markSolved(mode, id, meta = {}) {
-            this.tracks[mode] ??= {}
-            this.tracks[mode][id] = {
-                solved:   true,
-                clue:     meta.clue     || '',
-                assisted: meta.assisted || false,
-                solvedAt: meta.solvedAt || new Date().toISOString(),
-            }
-            save(this.$state)
-        },
-
-        isSolved(mode, id) {
-            return !!this.tracks[mode]?.[id]?.solved
-        },
-
-        // ── Returns the full saved object for a task, or null
-        getSolvedData(mode, id) {
-            return this.tracks[mode]?.[id] || null
-        },
-
-        // ── Count how many tasks are solved in a track
-        countSolved(mode) {
-            return Object.values(this.tracks[mode] ?? {}).filter(v => v?.solved).length
-        },
-
-        // ── Clear the given tasks (e.g. "reset progress to here": a task and every
-        // later one). The finale needs every track, so the case re-opens.
-        resetTasks(mode, taskIds) {
-            if (!this.tracks[mode]) return
-            this.tracks[mode] = Object.fromEntries(
-                Object.entries(this.tracks[mode]).filter(([taskId]) => !taskIds.includes(taskId)))
-            this.caseSolved = false
-            save(this.$state)
-        },
-
-        // ── Reset one track, or every track when no mode is given.
-        // The finale needs every track, so any reset re-opens the case.
-        reset(mode) {
-            if (mode) this.tracks[mode] = {}
-            else this.tracks = {}
-            this.caseSolved = false
-            save(this.$state)
-        },
-
-        clearCaseSolved() {
-            this.caseSolved = false
-            save(this.$state)
-        },
-
-        markCaseSolved() {
-            this.caseSolved = true
-            save(this.$state)
-        },
-
-        isCaseSolved() {
-            return this.caseSolved
-        },
+  actions: {
+    // ── Switch to a pack's saved progress (pass the pack to upgrade old position keys)
+    usePack(packId, pack = null) {
+      const saved = loadProgress(packId)
+      const tracks = slugKeys(saved.tracks, pack)
+      this.packId = packId
+      this.tracks = tracks
+      this.caseSolved = saved.caseSolved
+      if (tracks !== saved.tracks) save(this.$state)
     },
+
+    // ── Mark a task solved — accepts optional meta { clue, assisted, solvedAt }
+    markSolved(mode, id, meta = {}) {
+      this.tracks[mode] ??= {}
+      this.tracks[mode][id] = {
+        solved: true,
+        clue: meta.clue || '',
+        assisted: meta.assisted || false,
+        solvedAt: meta.solvedAt || new Date().toISOString(),
+      }
+      save(this.$state)
+    },
+
+    isSolved(mode, id) {
+      return !!this.tracks[mode]?.[id]?.solved
+    },
+
+    // ── Returns the full saved object for a task, or null
+    getSolvedData(mode, id) {
+      return this.tracks[mode]?.[id] || null
+    },
+
+    // ── Count how many tasks are solved in a track
+    countSolved(mode) {
+      return Object.values(this.tracks[mode] ?? {}).filter((v) => v?.solved).length
+    },
+
+    // ── Clear the given tasks (e.g. "reset progress to here": a task and every
+    // later one). The finale needs every track, so the case re-opens.
+    resetTasks(mode, taskIds) {
+      if (!this.tracks[mode]) return
+      this.tracks[mode] = Object.fromEntries(
+        Object.entries(this.tracks[mode]).filter(([taskId]) => !taskIds.includes(taskId)),
+      )
+      this.caseSolved = false
+      save(this.$state)
+    },
+
+    // ── Reset one track, or every track when no mode is given.
+    // The finale needs every track, so any reset re-opens the case.
+    reset(mode) {
+      if (mode) this.tracks[mode] = {}
+      else this.tracks = {}
+      this.caseSolved = false
+      save(this.$state)
+    },
+
+    clearCaseSolved() {
+      this.caseSolved = false
+      save(this.$state)
+    },
+
+    markCaseSolved() {
+      this.caseSolved = true
+      save(this.$state)
+    },
+
+    isCaseSolved() {
+      return this.caseSolved
+    },
+  },
 })

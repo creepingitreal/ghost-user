@@ -13,7 +13,7 @@ Craft advice for writing a case that's fun to solve. The rules are in the [autho
 
 - **Ask exactly one thing,** and say what form the answer takes: a number, a username, `user_id:count`. Ambiguous prompts are the main cause of "right query, wrong answer".
 - **Name the unit** when there's a conversion: "in megabytes", "in whole days". The checker never converts units.
-- **Say how to break ties**, or pick data where there are none: "the *earliest* login", "if two match, give the lower id".
+- **Say how to break ties**, or pick data where there are none: "the _earliest_ login", "if two match, give the lower id".
 - **Prefer questions a query can settle,** like "How many…", "Which account…", "What was the first…", over open questions like "What's suspicious?".
 
 ## Clues and evidence
@@ -27,13 +27,13 @@ Craft advice for writing a case that's fun to solve. The rules are in the [autho
 
 Write up to three hints that each give away a little more:
 
-1. **The idea:** what to look for. *"A missing value isn't an empty string — SQL has a special test for it."*
-2. **The tool:** which SQL feature fits. *"You want rows where ANY field is missing: think OR, not AND."*
-3. **Almost the query:** a skeleton with gaps. *"SELECT COUNT(\*) FROM users WHERE username IS NULL OR …"*
+1. **The idea:** what to look for. _"A missing value isn't an empty string — SQL has a special test for it."_
+2. **The tool:** which SQL feature fits. _"You want rows where ANY field is missing: think OR, not AND."_
+3. **Almost the query:** a skeleton with gaps. _"SELECT COUNT(\*) FROM users WHERE username IS NULL OR …"_
 
-- **Don't skip straight to the solution.** The **Show Solution** button already does that, and using it marks the task *assisted*.
+- **Don't skip straight to the solution.** The **Show Solution** button already does that, and using it marks the task _assisted_.
 - **Use placeholders** like `<the account id>` in skeleton queries instead of real values or `[CLUE]` references.
-- **A hint that starts with `SELECT`, `WITH`, `DESCRIBE` or `SHOW`,** or that spans several lines, gets an *Insert into editor* button. Write it as runnable SQL.
+- **A hint that starts with `SELECT`, `WITH`, `DESCRIBE` or `SHOW`,** or that spans several lines, gets an _Insert into editor_ button. Write it as runnable SQL.
 
 ## Answers and checks
 

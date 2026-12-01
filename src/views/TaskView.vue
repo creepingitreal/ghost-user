@@ -1,6 +1,5 @@
 <template>
   <div class="terminal">
-
     <!-- ── Nav ── -->
     <div class="task-nav">
       <BackToHQ :unsaved="hasUnsavedWork" btn-class="back-link-btn" />
@@ -13,9 +12,7 @@
         <button class="btn secondary small" :title="soundStore.muted ? 'Unmute' : 'Mute'" @click="soundStore.toggle()">
           {{ soundStore.muted ? '🔇' : '🔊' }}
         </button>
-        <button class="btn secondary small" title="Reset track progress" @click="resetModalOpen = true">
-          🔁
-        </button>
+        <button class="btn secondary small" title="Reset track progress" @click="resetModalOpen = true">🔁</button>
         <button class="btn secondary small" @click="theme.toggle()">
           {{ theme.mode === 'light' ? '🌙' : '☀️' }}
         </button>
@@ -29,16 +26,16 @@
       <div class="progress-nodes">
         <div v-for="(t, i) in tasks" :key="t.id" class="progress-node-wrap">
           <div
-              class="progress-node"
-              :class="{
-              done:   progressStore.isSolved(mode, t.id),
+            class="progress-node"
+            :class="{
+              done: progressStore.isSolved(mode, t.id),
               active: i === currentIndex,
-              locked: i > currentIndex && !progressStore.isSolved(mode, t.id)
+              locked: i > currentIndex && !progressStore.isSolved(mode, t.id),
             }"
-              :aria-haspopup="progressStore.isSolved(mode, t.id) ? 'menu' : undefined"
-              :aria-expanded="nodeMenu === i"
-              :title="`Task ${i+1}${progressStore.isSolved(mode, t.id) ? ' ✓' : ''}`"
-              @click.stop="onNodeClick(i)"
+            :aria-haspopup="progressStore.isSolved(mode, t.id) ? 'menu' : undefined"
+            :aria-expanded="nodeMenu === i"
+            :title="`Task ${i + 1}${progressStore.isSolved(mode, t.id) ? ' ✓' : ''}`"
+            @click.stop="onNodeClick(i)"
           >
             <span v-if="progressStore.isSolved(mode, t.id)">✓</span>
             <span v-else>{{ i + 1 }}</span>
@@ -46,21 +43,23 @@
 
           <!-- Solved node: view it, or replay the track from here -->
           <div
-              v-if="nodeMenu === i"
-              class="node-menu"
-              :class="{ 'align-right': i >= tasks.length / 2 }"
-              role="menu"
-              @click.stop
+            v-if="nodeMenu === i"
+            class="node-menu"
+            :class="{ 'align-right': i >= tasks.length / 2 }"
+            role="menu"
+            @click.stop
           >
             <div class="node-menu-title">TASK {{ i + 1 }} ✓</div>
             <button class="node-menu-item" role="menuitem" @click="viewTask(i)">▶ View task</button>
-            <button class="node-menu-item danger" role="menuitem" @click="askResetFrom(i)">↺ Reset progress to here</button>
+            <button class="node-menu-item danger" role="menuitem" @click="askResetFrom(i)">
+              ↺ Reset progress to here
+            </button>
           </div>
         </div>
       </div>
 
       <div class="progress-bg">
-        <div class="progress-fill" :style="{ width: progressPct + '%' }" :class="{ 'complete': allSolved }" />
+        <div class="progress-fill" :style="{ width: progressPct + '%' }" :class="{ complete: allSolved }" />
       </div>
     </div>
 
@@ -68,7 +67,7 @@
     <div v-if="acquiredClues.length" class="clues-strip">
       <span class="clues-label">CLUES:</span>
       <span v-for="c in acquiredClues" :key="c" class="clue-chip">{{ c }}</span>
-      <span v-for="n in (totalTasks - acquiredClues.length)" :key="'e'+n" class="clue-chip empty">???</span>
+      <span v-for="n in totalTasks - acquiredClues.length" :key="'e' + n" class="clue-chip empty">???</span>
     </div>
 
     <!-- ── Story panel ── -->
@@ -126,8 +125,12 @@
             <pre v-if="isCode(currentHint)" class="hint-code"><ClueText :text="currentHint" /></pre>
             <p v-else class="hint-prose"><ClueText :text="currentHint" /></p>
             <div class="assist-actions">
-              <button v-if="hintIndex < task.hints.length - 1" class="assist-link" @click="nextHint">Next hint →</button>
-              <button v-if="isCode(currentHint)" class="assist-link green" @click="injectQuery(currentHint)">↑ Insert into editor</button>
+              <button v-if="hintIndex < task.hints.length - 1" class="assist-link" @click="nextHint">
+                Next hint →
+              </button>
+              <button v-if="isCode(currentHint)" class="assist-link green" @click="injectQuery(currentHint)">
+                ↑ Insert into editor
+              </button>
             </div>
           </div>
         </div>
@@ -148,16 +151,16 @@
 
       <div class="editor-wrap" :class="{ focused: editorFocused }">
         <textarea
-            ref="editorEl"
-            v-model="sqlInput"
-            class="sql-editor"
-            rows="6"
-            placeholder="-- Write your SQL query here...&#10;-- Ctrl+Enter to run"
-            spellcheck="false"
-            @keydown.ctrl.enter.prevent="runQuery"
-            @keydown.meta.enter.prevent="runQuery"
-            @focus="editorFocused = true"
-            @blur="editorFocused = false"
+          ref="editorEl"
+          v-model="sqlInput"
+          class="sql-editor"
+          rows="6"
+          placeholder="-- Write your SQL query here...&#10;-- Ctrl+Enter to run"
+          spellcheck="false"
+          @keydown.ctrl.enter.prevent="runQuery"
+          @keydown.meta.enter.prevent="runQuery"
+          @focus="editorFocused = true"
+          @blur="editorFocused = false"
         />
         <div class="editor-footer">
           <span class="editor-hint">Ctrl+Enter to run</span>
@@ -174,7 +177,7 @@
 
     <!-- ── Results (persisted) ── -->
     <transition name="fade">
-      <div v-if="queryResult !== null &&  !taskSolved" class="result-panel">
+      <div v-if="queryResult !== null && !taskSolved" class="result-panel">
         <div class="result-header">
           <span class="result-label">Query Results</span>
           <span class="result-count">{{ resultSummary }}</span>
@@ -199,26 +202,25 @@
       <label class="answer-label">📋 Based on your results, enter your answer:</label>
       <div class="answer-row">
         <input
-            v-model="userAnswer"
-            class="answer-input"
-            type="text"
-            :placeholder="task.answerPlaceholder || 'Type your answer here…'"
-            @keyup.enter="submitAnswer"
+          v-model="userAnswer"
+          class="answer-input"
+          type="text"
+          :placeholder="task.answerPlaceholder || 'Type your answer here…'"
+          @keyup.enter="submitAnswer"
         />
-        <button class="btn success" :disabled="!userAnswer.trim()" @click="submitAnswer">
-          ✓ Submit
-        </button>
+        <button class="btn success" :disabled="!userAnswer.trim()" @click="submitAnswer">✓ Submit</button>
       </div>
       <p v-if="attemptCount > 1" class="attempt-count">Attempt {{ attemptCount }} — keep digging.</p>
     </div>
-
 
     <!-- ── Right answer, but the query result doesn't show it ── -->
     <transition name="feedback-pop">
       <div v-if="resultMissing && !taskSolved" class="feedback-panel nudge">
         <div class="wrong-inner nudge-inner">
           <span class="wrong-icon nudge-icon">?</span>
-          <p>That's the right answer, but your query results don't show it. Run a query that produces it, or continue.</p>
+          <p>
+            That's the right answer, but your query results don't show it. Run a query that produces it, or continue.
+          </p>
         </div>
         <div class="nudge-actions">
           <button class="btn secondary small" @click="backToEditor">▶ Run a query</button>
@@ -257,21 +259,20 @@
     </transition>
 
     <ConfirmModal
-        :open="resetFromIndex !== null"
-        title="RESET TO THIS TASK?"
-        :detail="resetFromDetail"
-        confirm-label="RESET FROM HERE"
-        @confirm="confirmResetFrom"
-        @cancel="resetFromIndex = null"
+      :open="resetFromIndex !== null"
+      title="RESET TO THIS TASK?"
+      :detail="resetFromDetail"
+      confirm-label="RESET FROM HERE"
+      @confirm="confirmResetFrom"
+      @cancel="resetFromIndex = null"
     />
 
     <ConfirmModal
-        :open="resetModalOpen"
-        :detail="`All ${track.title} track tasks, clues and timer will be cleared and you'll restart from Task 1.`"
-        @confirm="resetProgress"
-        @cancel="resetModalOpen = false"
+      :open="resetModalOpen"
+      :detail="`All ${track.title} track tasks, clues and timer will be cleared and you'll restart from Task 1.`"
+      @confirm="resetProgress"
+      @cancel="resetModalOpen = false"
     />
-
   </div>
 </template>
 
@@ -279,78 +280,80 @@
 import '../assets/task-view.css'
 import ResultsTable from '../components/ResultsTable.vue'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-import { useDb }             from '../composables/useDb'
+import { useDb } from '../composables/useDb'
 import { useRouter, useRoute } from 'vue-router'
-import { useProgressStore }  from '../stores/progressStore.js'
-import { useSoundStore }     from '../stores/soundStore.js'
-import { useTimerStore }     from '../stores/timerStore.js'
-import { usePackStore }      from '../stores/packStore.js'
-import {useThemeStore} from "../stores/themeStore.js";
-import BackToHQ from "../components/BackToHQ.vue";
+import { useProgressStore } from '../stores/progressStore.js'
+import { useSoundStore } from '../stores/soundStore.js'
+import { useTimerStore } from '../stores/timerStore.js'
+import { usePackStore } from '../stores/packStore.js'
+import { useThemeStore } from '../stores/themeStore.js'
+import BackToHQ from '../components/BackToHQ.vue'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import ClueText from '../components/ClueText.vue'
 import EvidenceList from '../components/EvidenceList.vue'
 import { useEvidence } from '../composables/useEvidence.js'
 import { resultShowsAnswer } from '../packs/answers.js'
 
-const db            = useDb()
-const router        = useRouter()
-const route         = useRoute()
+const db = useDb()
+const router = useRouter()
+const route = useRoute()
 const progressStore = useProgressStore()
-const soundStore    = useSoundStore()
-const timerStore    = useTimerStore()
+const soundStore = useSoundStore()
+const timerStore = useTimerStore()
 const theme = useThemeStore()
 
-const packStore  = usePackStore()
-const mode       = computed(() => route.params.track)
-const track      = computed(() => packStore.track(mode.value))
-const tasks      = computed(() => track.value?.tasks ?? [])
+const packStore = usePackStore()
+const mode = computed(() => route.params.track)
+const track = computed(() => packStore.track(mode.value))
+const tasks = computed(() => track.value?.tasks ?? [])
 const totalTasks = computed(() => tasks.value.length)
 
 const currentIndex = computed(() => {
-  const idx = tasks.value.findIndex(t => t.id === route.params.task)
+  const idx = tasks.value.findIndex((t) => t.id === route.params.task)
   return idx >= 0 ? idx : 0
 })
-const task       = computed(() => tasks.value[currentIndex.value])
+const task = computed(() => tasks.value[currentIndex.value])
 const isLastTask = computed(() => currentIndex.value === tasks.value.length - 1)
 // Fill up to the next task to solve (every node once all are solved). Nodes are spread
 // edge to edge, so node i sits at i / (n - 1) of the bar.
-const solvedCount = computed(() => tasks.value.filter(t => progressStore.isSolved(mode.value, t.id)).length)
-const allSolved   = computed(() => totalTasks.value > 0 && solvedCount.value === totalTasks.value)
-const progressPct = computed(() => totalTasks.value <= 1
-    ? (allSolved.value ? 100 : 0)
-    : (Math.min(solvedCount.value, totalTasks.value - 1) / (totalTasks.value - 1)) * 100)
+const solvedCount = computed(() => tasks.value.filter((t) => progressStore.isSolved(mode.value, t.id)).length)
+const allSolved = computed(() => totalTasks.value > 0 && solvedCount.value === totalTasks.value)
+const progressPct = computed(() =>
+  totalTasks.value <= 1
+    ? allSolved.value
+      ? 100
+      : 0
+    : (Math.min(solvedCount.value, totalTasks.value - 1) / (totalTasks.value - 1)) * 100,
+)
 
 // ── Solved state — always read from store (survives navigation) ───────────────
 const taskSolved = computed(() => progressStore.isSolved(mode.value, task.value?.id))
-const solvedData  = computed(() => progressStore.getSolvedData(mode.value, task.value?.id))
+const solvedData = computed(() => progressStore.getSolvedData(mode.value, task.value?.id))
 
 const acquiredClues = computed(() =>
-    tasks.value
-        .filter(t => progressStore.isSolved(mode.value, t.id))
-        .map(t => t.clue)
+  tasks.value.filter((t) => progressStore.isSolved(mode.value, t.id)).map((t) => t.clue),
 )
 
 // ── Local editor state ────────────────────────────────────────────────────────
-const sqlInput      = ref('')
-const userAnswer    = ref('')
+const sqlInput = ref('')
+const userAnswer = ref('')
 // Typed work on an unsolved task is lost on leaving; solved tasks are already saved
 const hasUnsavedWork = computed(() => !taskSolved.value && !!(sqlInput.value.trim() || userAnswer.value.trim()))
-const queryResult   = ref(null)
-const queryError    = ref(null)
+const queryResult = ref(null)
+const queryError = ref(null)
 const wrongFeedback = ref('')
-const running       = ref(false)
+const running = ref(false)
 const editorFocused = ref(false)
-const showSchema    = ref(false)
+const showSchema = ref(false)
 const storyCollapsed = ref(false)
-const attemptCount  = ref(0)
-const wasAssisted   = ref(false)
+const attemptCount = ref(0)
+const wasAssisted = ref(false)
 const resultMissing = ref(false)
-const editorEl      = ref(null)
+const editorEl = ref(null)
 
 // Hints
-const hintOpen    = ref(false)
-const hintIndex   = ref(0)
+const hintOpen = ref(false)
+const hintIndex = ref(0)
 const currentHint = computed(() => task.value.hints?.[hintIndex.value] ?? '')
 
 // Solution
@@ -362,9 +365,9 @@ const { clues, earnedCount } = useEvidence()
 // Schema shortcuts built from the pack's real tables
 const schemaQueries = ref(['SHOW TABLES;'])
 db.exec('SHOW TABLES')
-  .then(res => {
-    const tables = (res[0]?.values ?? []).map(r => r[0])
-    schemaQueries.value = [...tables.map(t => `DESCRIBE ${t};`), 'SHOW TABLES;']
+  .then((res) => {
+    const tables = (res[0]?.values ?? []).map((r) => r[0])
+    schemaQueries.value = [...tables.map((t) => `DESCRIBE ${t};`), 'SHOW TABLES;']
   })
   .catch(() => {})
 
@@ -382,15 +385,15 @@ function isCode(h) {
 
 // ── Actions ───────────────────────────────────────────────────────────────────
 function injectQuery(q) {
-  sqlInput.value   = q
+  sqlInput.value = q
   showSchema.value = false
-  hintOpen.value   = false
+  hintOpen.value = false
 }
 
 function clearEditor() {
-  sqlInput.value    = ''
+  sqlInput.value = ''
   queryResult.value = null
-  queryError.value  = null
+  queryError.value = null
   wrongFeedback.value = ''
   resultMissing.value = false
 }
@@ -398,9 +401,9 @@ function clearEditor() {
 async function runQuery() {
   if (!sqlInput.value.trim() || running.value) return
   soundStore.play('runQuery')
-  running.value     = true
+  running.value = true
   queryResult.value = null
-  queryError.value  = null
+  queryError.value = null
   wrongFeedback.value = ''
   resultMissing.value = false
   try {
@@ -413,7 +416,7 @@ async function runQuery() {
 }
 
 function submitAnswer() {
-  queryError.value = null;
+  queryError.value = null
   if (!userAnswer.value.trim()) return
   attemptCount.value++
   const validation = task.value.validate(userAnswer.value)
@@ -426,9 +429,7 @@ function submitAnswer() {
   } else {
     resultMissing.value = false
     soundStore.play('wrong')
-    wrongFeedback.value = typeof validation === 'string'
-        ? validation
-        : 'Incorrect. Re-examine your query results.'
+    wrongFeedback.value = typeof validation === 'string' ? validation : 'Incorrect. Re-examine your query results.'
   }
 }
 
@@ -436,9 +437,9 @@ function solveTask() {
   resultMissing.value = false
   soundStore.play('correct')
   progressStore.markSolved(mode.value, task.value.id, {
-    clue:      task.value.clue,
-    assisted:  wasAssisted.value,
-    solvedAt:  new Date().toISOString(),
+    clue: task.value.clue,
+    assisted: wasAssisted.value,
+    solvedAt: new Date().toISOString(),
   })
   storyCollapsed.value = true
 
@@ -455,7 +456,8 @@ function backToEditor() {
 // After the last task, show that track's completion screen; it points to the
 // next unfinished track or, once every track is done, the Final Debrief.
 const nextLabel = computed(() =>
-  isLastTask.value ? `▶ ${track.value.title} complete →` : '▶ Continue Investigation →')
+  isLastTask.value ? `▶ ${track.value.title} complete →` : '▶ Continue Investigation →',
+)
 
 function nextTask() {
   soundStore.play('navigate')
@@ -468,8 +470,8 @@ function nextTask() {
 }
 
 // ── Progress-bar node menu ────────────────────────────────────────────────────
-const nodeMenu       = ref(null)   // index of the node whose menu is open
-const resetFromIndex = ref(null)   // index awaiting reset confirmation
+const nodeMenu = ref(null) // index of the node whose menu is open
+const resetFromIndex = ref(null) // index awaiting reset confirmation
 
 function onNodeClick(i) {
   if (progressStore.isSolved(mode.value, tasks.value[i].id)) {
@@ -491,7 +493,7 @@ function askResetFrom(i) {
 
 const resetFromDetail = computed(() => {
   if (resetFromIndex.value === null) return ''
-  const from  = resetFromIndex.value + 1
+  const from = resetFromIndex.value + 1
   const total = totalTasks.value
   const range = from === total ? `Task ${from}` : `Tasks ${from}–${total}`
   const caseNote = progressStore.isCaseSolved() ? ' The case will be re-opened.' : ''
@@ -502,14 +504,21 @@ function confirmResetFrom() {
   const fromIndex = resetFromIndex.value
   const target = tasks.value[fromIndex]
   resetFromIndex.value = null
-  progressStore.resetTasks(mode.value, tasks.value.slice(fromIndex).map(t => t.id))
+  progressStore.resetTasks(
+    mode.value,
+    tasks.value.slice(fromIndex).map((t) => t.id),
+  )
   timerStore.start()
   if (target.id === task.value.id) resetLocalState()
   else goToTask(target.id)
 }
 
-const closeNodeMenu = () => { nodeMenu.value = null }
-const onKeydown = e => { if (e.key === 'Escape') closeNodeMenu() }
+const closeNodeMenu = () => {
+  nodeMenu.value = null
+}
+const onKeydown = (e) => {
+  if (e.key === 'Escape') closeNodeMenu()
+}
 onMounted(() => {
   document.addEventListener('click', closeNodeMenu)
   document.addEventListener('keydown', onKeydown)
@@ -553,25 +562,27 @@ function toggleSolution() {
 
 // ── Reset LOCAL state when task changes (store state persists) ────────────────
 function resetLocalState() {
-  sqlInput.value       = ''
-  userAnswer.value     = ''
-  queryResult.value    = null
-  queryError.value     = null
-  wrongFeedback.value  = ''
-  resultMissing.value  = false
-  attemptCount.value   = 0
-  wasAssisted.value    = false
-  hintOpen.value       = false
-  hintIndex.value      = 0
-  solutionOpen.value   = false
-  storyCollapsed.value = taskSolved.value   // collapse if already solved
-  showSchema.value     = false
-  nodeMenu.value       = null
+  sqlInput.value = ''
+  userAnswer.value = ''
+  queryResult.value = null
+  queryError.value = null
+  wrongFeedback.value = ''
+  resultMissing.value = false
+  attemptCount.value = 0
+  wasAssisted.value = false
+  hintOpen.value = false
+  hintIndex.value = 0
+  solutionOpen.value = false
+  storyCollapsed.value = taskSolved.value // collapse if already solved
+  showSchema.value = false
+  nodeMenu.value = null
 }
 
 watch(() => route.params.task, resetLocalState)
 // Continue must only ever apply to the answer that was checked
-watch(userAnswer, () => { resultMissing.value = false })
+watch(userAnswer, () => {
+  resultMissing.value = false
+})
 
 onMounted(() => {
   timerStore.start()
@@ -586,5 +597,4 @@ function resetProgress() {
 
   router.replace({ name: 'task', params: { pack: route.params.pack, track: mode.value, task: tasks.value[0].id } })
 }
-
 </script>

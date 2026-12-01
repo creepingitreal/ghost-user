@@ -2,7 +2,9 @@
   <div class="code-block code-panel">
     <div class="code-toolbar">
       <!-- Tabs (or anything naming the file) can replace the file name -->
-      <slot name="label"><span class="code-file">{{ filename }}</span></slot>
+      <slot name="label"
+        ><span class="code-file">{{ filename }}</span></slot
+      >
       <span class="code-actions">
         <button type="button" class="tool-btn" @click="copy">{{ copyLabel }}</button>
         <button type="button" class="tool-btn" @click="download">download</button>
@@ -21,7 +23,7 @@ import { downloadText } from '../packs/readFiles.js'
 
 const props = defineProps({
   filename: { type: String, required: true },
-  text:     { type: String, required: true },
+  text: { type: String, required: true },
   language: { type: String, default: 'json' },
 })
 
@@ -35,7 +37,9 @@ async function copy() {
   } catch {
     copyLabel.value = 'copy failed'
   }
-  setTimeout(() => { copyLabel.value = 'copy' }, 1500)
+  setTimeout(() => {
+    copyLabel.value = 'copy'
+  }, 1500)
 }
 
 function download() {

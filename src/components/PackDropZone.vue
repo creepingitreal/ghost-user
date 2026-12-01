@@ -1,11 +1,11 @@
 <template>
   <div
-      class="drop-zone"
-      :class="{ over: dragOver, busy: checking }"
-      @dragenter.prevent="dragOver = true"
-      @dragover.prevent="dragOver = true"
-      @dragleave.prevent="dragOver = false"
-      @drop.prevent="onDrop"
+    class="drop-zone"
+    :class="{ over: dragOver, busy: checking }"
+    @dragenter.prevent="dragOver = true"
+    @dragover.prevent="dragOver = true"
+    @dragleave.prevent="dragOver = false"
+    @drop.prevent="onDrop"
   >
     <div class="dz-title">// LOAD YOUR OWN CASE</div>
     <p class="dz-text">
@@ -15,12 +15,19 @@
       [ CHOOSE FILES ]
       <input type="file" multiple accept=".json,.sql,application/json" @change="onPick" />
     </label>
-    <p class="dz-note">Kept for this browser session only. Max 5 MB. <router-link :to="{ name: 'guide' }" target="_blank">How to write a pack</router-link></p>
+    <p class="dz-note">
+      Kept for this browser session only. Max 5 MB.
+      <router-link :to="{ name: 'guide' }" target="_blank">How to write a pack</router-link>
+    </p>
 
-    <p v-if="checking" class="dz-status">Checking pack — validating, loading the database and running every solution…</p>
+    <p v-if="checking" class="dz-status">
+      Checking pack — validating, loading the database and running every solution…
+    </p>
 
     <div v-if="errors.length" class="dz-errors" role="alert">
-      <div class="dz-errors-title">✗ This pack can't be loaded ({{ errors.length }} problem{{ errors.length === 1 ? '' : 's' }}):</div>
+      <div class="dz-errors-title">
+        ✗ This pack can't be loaded ({{ errors.length }} problem{{ errors.length === 1 ? '' : 's' }}):
+      </div>
       <ul>
         <li v-for="(e, i) in errors" :key="i">{{ e }}</li>
       </ul>
@@ -40,7 +47,7 @@ const emit = defineEmits(['loaded'])
 
 const dragOver = ref(false)
 const checking = ref(false)
-const errors   = ref([])
+const errors = ref([])
 
 async function handle(readFiles) {
   dragOver.value = false
@@ -49,11 +56,20 @@ async function handle(readFiles) {
   try {
     const files = await readFiles()
     const { pack, sql, errors: assembleErrors } = assemblePack(files)
-    if (assembleErrors.length) { errors.value = assembleErrors; return }
-    if (sql === null) { errors.value = ['database: add "file": "database.sql" (and drop that file) or inline the SQL as "sql".']; return }
+    if (assembleErrors.length) {
+      errors.value = assembleErrors
+      return
+    }
+    if (sql === null) {
+      errors.value = ['database: add "file": "database.sql" (and drop that file) or inline the SQL as "sql".']
+      return
+    }
 
-    const problems = await checkPack(pack, sql, s => buildEngine(s))
-    if (problems.length) { errors.value = problems; return }
+    const problems = await checkPack(pack, sql, (s) => buildEngine(s))
+    if (problems.length) {
+      errors.value = problems
+      return
+    }
 
     emit('loaded', toBundle(pack, sql))
   } catch (e) {
@@ -63,6 +79,11 @@ async function handle(readFiles) {
   }
 }
 
-const onDrop = e => handle(() => readDataTransfer(e.dataTransfer))
-const onPick = e => { const list = e.target.files; handle(() => readFileList(list)).finally(() => { e.target.value = '' }) }
+const onDrop = (e) => handle(() => readDataTransfer(e.dataTransfer))
+const onPick = (e) => {
+  const list = e.target.files
+  handle(() => readFileList(list)).finally(() => {
+    e.target.value = ''
+  })
+}
 </script>

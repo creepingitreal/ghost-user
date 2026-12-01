@@ -24,11 +24,11 @@ import '../assets/confirm-modal.css'
 import { ref, watch, nextTick, onUnmounted } from 'vue'
 
 const props = defineProps({
-  open:         { type: Boolean, default: false },
-  title:        { type: String,  default: 'RESET PROGRESS?' },
-  message:      { type: String,  default: 'Are you sure you want to reset progress?' },
-  detail:       { type: String,  default: '' },
-  confirmLabel: { type: String,  default: 'RESET PROGRESS' },
+  open: { type: Boolean, default: false },
+  title: { type: String, default: 'RESET PROGRESS?' },
+  message: { type: String, default: 'Are you sure you want to reset progress?' },
+  detail: { type: String, default: '' },
+  confirmLabel: { type: String, default: 'RESET PROGRESS' },
 })
 
 const emit = defineEmits(['confirm', 'cancel'])
@@ -40,15 +40,18 @@ function onKeydown(e) {
 }
 
 // Default focus to the safe action and allow Escape to dismiss
-watch(() => props.open, async (isOpen) => {
-  if (isOpen) {
-    window.addEventListener('keydown', onKeydown)
-    await nextTick()
-    cancelBtn.value?.focus()
-  } else {
-    window.removeEventListener('keydown', onKeydown)
-  }
-})
+watch(
+  () => props.open,
+  async (isOpen) => {
+    if (isOpen) {
+      window.addEventListener('keydown', onKeydown)
+      await nextTick()
+      cancelBtn.value?.focus()
+    } else {
+      window.removeEventListener('keydown', onKeydown)
+    }
+  },
+)
 
 onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 </script>

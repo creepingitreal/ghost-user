@@ -61,10 +61,10 @@ const props = defineProps({
   },
 })
 
-const router    = useRouter()
-const route     = useRoute()
+const router = useRouter()
+const route = useRoute()
 const packStore = usePackStore()
-const open      = ref(false)
+const open = ref(false)
 const caseTitle = computed(() => packStore.meta.title)
 
 function leave() {

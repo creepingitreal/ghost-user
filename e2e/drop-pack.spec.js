@@ -17,8 +17,8 @@ const chooseFiles = (page, files) => page.locator('.drop-zone input[type="file"]
 
 // Fires drop on the drop zone with the files in a DataTransfer, as the browser does.
 async function dropFiles(page, files) {
-  const payload = files.map(f => ({ name: f.name, type: f.mimeType, text: f.buffer.toString('utf8') }))
-  const dataTransfer = await page.evaluateHandle(list => {
+  const payload = files.map((f) => ({ name: f.name, type: f.mimeType, text: f.buffer.toString('utf8') }))
+  const dataTransfer = await page.evaluateHandle((list) => {
     const dt = new DataTransfer()
     for (const f of list) dt.items.add(new File([f.text], f.name, { type: f.type }))
     return dt
@@ -26,7 +26,7 @@ async function dropFiles(page, files) {
   await page.locator('.drop-zone').dispatchEvent('drop', { dataTransfer })
 }
 
-const errorList = page => page.locator('.dz-errors li')
+const errorList = (page) => page.locator('.dz-errors li')
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./')

@@ -1,64 +1,64 @@
 .table {
-    font-size: 14px;
-    border-collapse: separate;
-    border-spacing: 0 0; /* remove default spacing, use borders instead */
-    width: 100%;
+  font-size: 14px;
+  border-collapse: separate;
+  border-spacing: 0 0; /* remove default spacing, use borders instead */
+  width: 100%;
 }
 
 .table th,
 .table td {
-    padding: 3px 10px; /* vertical and horizontal padding */
-    text-align: left;
-    border-right: 1px solid var(--green-dim);
+  padding: 3px 10px; /* vertical and horizontal padding */
+  text-align: left;
+  border-right: 1px solid var(--green-dim);
 }
 
 .table th:last-child,
 .table td:last-child {
-    border-right: none;
+  border-right: none;
 }
 
 .table tr {
-    border-right: 1px solid var(--green-dim);
+  border-right: 1px solid var(--green-dim);
 }
 
 .table tr:last-child {
-    border-bottom: none;
+  border-bottom: none;
 }
 
 .table th {
-    background: rgb(36 36 36 / 0.61);
-    font-weight: 600;
+  background: rgb(36 36 36 / 0.61);
+  font-weight: 600;
 }
 /* ── Several statements: one captioned table each ── */
 .result-set + .result-set {
-    margin-top: 0.9rem;
+  margin-top: 0.9rem;
 }
 
 .result-set-caption {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 4px 10px;
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    border-bottom: 1px solid var(--green-dim);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 4px 10px;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--green-dim);
 }
 
 .result-set-caption code {
-    font-family: inherit;
-    letter-spacing: 0;
-    color: var(--text);
+  font-family: inherit;
+  letter-spacing: 0;
+  color: var(--text);
 }
 
 .result-set-count {
-    flex-shrink: 0;
-    color: var(--green);
+  flex-shrink: 0;
+  color: var(--green);
 }
 
 /* No rows: the headers stay, with a note instead of rows */
 .table .empty-set td {
-    color: var(--muted);
-    font-style: italic;
-    padding: 8px 10px;
+  color: var(--muted);
+  font-style: italic;
+  padding: 8px 10px;
 }

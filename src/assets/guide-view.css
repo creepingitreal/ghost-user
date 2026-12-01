@@ -1,611 +1,708 @@
 .guide {
-    min-height: 100vh;
-    max-width: 1024px;
-    margin: 0 auto;
-    padding: 1.4rem 1.4rem 3rem;
-    box-sizing: border-box;
-    font-family: var(--font-mono);
-    color: var(--text);
+  min-height: 100vh;
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 1.4rem 1.4rem 3rem;
+  box-sizing: border-box;
+  font-family: var(--font-mono);
+  color: var(--text);
 }
 
 .guide .scanline {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background: repeating-linear-gradient(
-            to bottom, transparent 0, transparent 3px, rgba(0, 0, 0, 0.06) 3px, rgba(0, 0, 0, 0.06) 4px
-    );
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    rgba(0, 0, 0, 0.06) 3px,
+    rgba(0, 0, 0, 0.06) 4px
+  );
 }
 
 /* ── Top bar ── */
 .guide-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 0.8rem;
-    border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .guide-back {
-    font-size: 0.75rem;
-    color: var(--green);
-    text-decoration: none;
+  font-size: 0.75rem;
+  color: var(--green);
+  text-decoration: none;
 }
 
-.guide-back:hover { text-decoration: underline; }
+.guide-back:hover {
+  text-decoration: underline;
+}
 
 .guide-eyebrow {
-    font-size: 0.62rem;
-    letter-spacing: 0.2em;
-    color: var(--muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  color: var(--muted);
 }
 
 /* ── Hero ── */
 .guide-hero {
-    padding: 2rem 0 1.6rem;
-    border-bottom: 1px solid var(--border);
+  padding: 2rem 0 1.6rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .guide-title {
-    margin: 0 0 0.6rem;
-    font-size: 1.7rem;
-    font-weight: normal;
-    letter-spacing: 0.06em;
-    color: var(--green);
-    text-shadow: 0 0 14px var(--green-faint);
+  margin: 0 0 0.6rem;
+  font-size: 1.7rem;
+  font-weight: normal;
+  letter-spacing: 0.06em;
+  color: var(--green);
+  text-shadow: 0 0 14px var(--green-faint);
 }
 
 .guide-lede {
-    margin: 0 0 1.4rem;
-    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-    font-size: 1rem;
-    line-height: 1.6;
+  margin: 0 0 1.4rem;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
 .guide-steps {
-    list-style: none;
-    margin: 0 0 1.4rem;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.8rem;
+  list-style: none;
+  margin: 0 0 1.4rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
 }
 
 .guide-steps li {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--border);
-    background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
 }
 
 .step-n {
-    font-size: 0.62rem;
-    letter-spacing: 0.2em;
-    color: var(--amber);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  color: var(--amber);
 }
 
 .step-t {
-    font-size: 0.95rem;
-    color: var(--green);
+  font-size: 0.95rem;
+  color: var(--green);
 }
 
 .step-d {
-    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-    font-size: 0.82rem;
-    line-height: 1.5;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.5;
 }
 
 .step-d code {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--green);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--green);
 }
 
 .guide-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
 
 .guide-btn {
-    display: inline-block;
-    padding: 0.45rem 0.9rem;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    color: var(--green);
-    border: 1px solid var(--border-hi);
-    text-decoration: none;
-    transition: background 0.15s;
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--green);
+  border: 1px solid var(--border-hi);
+  text-decoration: none;
+  transition: background 0.15s;
 }
 
-.guide-btn:hover { background: var(--green-faint); }
+.guide-btn:hover {
+  background: var(--green-faint);
+}
 
 .guide-btn.download-all {
-    margin-bottom: 1rem;
-    background: transparent;
-    font-family: var(--font-mono);
-    cursor: pointer;
+  margin-bottom: 1rem;
+  background: transparent;
+  font-family: var(--font-mono);
+  cursor: pointer;
 }
 
-.toc-group { margin-top: 1.2rem; }
+.toc-group {
+  margin-top: 1.2rem;
+}
 
 .guide-btn.secondary {
-    color: var(--muted);
-    border-color: var(--border);
+  color: var(--muted);
+  border-color: var(--border);
 }
 
 .guide-loading,
 .guide-error {
-    margin: 2rem 0;
-    font-size: 0.8rem;
-    color: var(--muted);
+  margin: 2rem 0;
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
-.guide-error { color: var(--red); }
+.guide-error {
+  color: var(--red);
+}
 
 /* ── Layout: contents + body ── */
 .guide-layout {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    gap: 2.4rem;
-    padding-top: 1.6rem;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 2.4rem;
+  padding-top: 1.6rem;
 }
 
 .guide-toc {
-    position: sticky;
-    top: 1rem;
-    align-self: start;
-    max-height: calc(100vh - 2rem);
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
+  position: sticky;
+  top: 1rem;
+  align-self: start;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
 }
 
 .toc-label {
-    font-size: 0.6rem;
-    letter-spacing: 0.2em;
-    color: var(--muted);
-    margin-bottom: 0.5rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
 }
 
 .toc-link {
-    padding: 0.3rem 0 0.3rem 0.7rem;
-    border-left: 2px solid var(--border);
-    font-size: 0.74rem;
-    line-height: 1.35;
-    color: var(--muted);
-    text-decoration: none;
+  padding: 0.3rem 0 0.3rem 0.7rem;
+  border-left: 2px solid var(--border);
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-decoration: none;
 }
 
 .toc-link.sub {
-    padding-left: 1.4rem;
-    font-size: 0.68rem;
+  padding-left: 1.4rem;
+  font-size: 0.68rem;
 }
 
-.toc-link:hover { color: var(--text); }
+.toc-link:hover {
+  color: var(--text);
+}
 
 .toc-link.active {
-    color: var(--green);
-    border-left-color: var(--green);
+  color: var(--green);
+  border-left-color: var(--green);
 }
 
 /* ── Rendered README ── */
 .guide-body {
-    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-    font-size: 0.95rem;
-    line-height: 1.65;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.65;
 }
 
 .guide-body h2,
 .guide-body h3,
 .guide-body h4 {
-    font-family: var(--font-mono);
-    font-weight: normal;
-    color: var(--green);
-    scroll-margin-top: 1rem;
+  font-family: var(--font-mono);
+  font-weight: normal;
+  color: var(--green);
+  scroll-margin-top: 1rem;
 }
 
 .guide-body h2 {
-    margin: 2.6rem 0 0.8rem;
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--border);
-    font-size: 1.2rem;
-    letter-spacing: 0.04em;
+  margin: 2.6rem 0 0.8rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
 }
 
-.guide-body h2:first-child { margin-top: 0; }
+.guide-body h2:first-child {
+  margin-top: 0;
+}
 
 .guide-body h3 {
-    margin: 1.8rem 0 0.6rem;
-    font-size: 1rem;
+  margin: 1.8rem 0 0.6rem;
+  font-size: 1rem;
 }
 
 .guide-body .anchor {
-    margin-left: 0.5rem;
-    color: var(--muted);
-    text-decoration: none;
-    opacity: 0;
-    transition: opacity 0.15s;
+  margin-left: 0.5rem;
+  color: var(--muted);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.15s;
 }
 
 .guide-body h2:hover .anchor,
 .guide-body h3:hover .anchor,
-.guide-body .anchor:focus { opacity: 1; }
+.guide-body .anchor:focus {
+  opacity: 1;
+}
 
-.guide-body p { margin: 0 0 1rem; }
+.guide-body p {
+  margin: 0 0 1rem;
+}
 
 .guide-body ul,
 .guide-body ol {
-    margin: 0 0 1rem;
-    padding-left: 1.4rem;
+  margin: 0 0 1rem;
+  padding-left: 1.4rem;
 }
 
-.guide-body li { margin: 0.3rem 0; }
+.guide-body li {
+  margin: 0.3rem 0;
+}
 
-.guide-body a { color: var(--green); }
+.guide-body a {
+  color: var(--green);
+}
 
-.guide-body strong { color: var(--text); font-weight: 600; }
+.guide-body strong {
+  color: var(--text);
+  font-weight: 600;
+}
 
 .guide-body :not(pre) > code {
-    padding: 0.08rem 0.35rem;
-    font-family: var(--font-mono);
-    font-size: 0.85em;
-    color: var(--green);
-    background: var(--green-faint);
-    border: 1px solid var(--border);
+  padding: 0.08rem 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--green);
+  background: var(--green-faint);
+  border: 1px solid var(--border);
 }
 
 .guide-body blockquote {
-    margin: 0 0 1rem;
-    padding: 0.6rem 1rem;
-    border-left: 3px solid var(--amber);
-    background: var(--bg-panel);
+  margin: 0 0 1rem;
+  padding: 0.6rem 1rem;
+  border-left: 3px solid var(--amber);
+  background: var(--bg-panel);
 }
 
-.guide-body blockquote p:last-child { margin-bottom: 0; }
+.guide-body blockquote p:last-child {
+  margin-bottom: 0;
+}
 
 /* Code blocks */
 .code-block {
-    position: relative;
-    margin: 0 0 1.2rem;
-    border: 1px solid var(--border);
-    background: var(--bg-panel);
+  position: relative;
+  margin: 0 0 1.2rem;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
 }
 
 .code-block pre {
-    margin: 0;
-    padding: 1rem;
-    /* Wrap long lines (SQL inserts, long story strings) instead of scrolling sideways */
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+  margin: 0;
+  padding: 1rem;
+  /* Wrap long lines (SQL inserts, long story strings) instead of scrolling sideways */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .code-block code {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    line-height: 1.55;
-    color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text);
 }
 
 .code-lang {
-    position: absolute;
-    top: 0.35rem;
-    left: 0.7rem;
-    font-family: var(--font-mono);
-    font-size: 0.58rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--muted);
+  position: absolute;
+  top: 0.35rem;
+  left: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-.code-block:has(.code-lang) pre { padding-top: 1.6rem; }
+.code-block:has(.code-lang) pre {
+  padding-top: 1.6rem;
+}
 
 .copy-btn {
-    position: absolute;
-    top: 0.35rem;
-    right: 0.4rem;
-    padding: 0.15rem 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    color: var(--muted);
-    background: transparent;
-    border: 1px solid var(--border);
-    cursor: pointer;
+  position: absolute;
+  top: 0.35rem;
+  right: 0.4rem;
+  padding: 0.15rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  cursor: pointer;
 }
 
 .copy-btn:hover {
-    color: var(--green);
-    border-color: var(--border-hi);
+  color: var(--green);
+  border-color: var(--border-hi);
 }
 
 /* Tables */
 .table-wrap {
-    margin: 0 0 1.2rem;
-    overflow-x: auto;
-    border: 1px solid var(--border);
+  margin: 0 0 1.2rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
 }
 
 .guide-body table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.85rem;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
 }
 
 .guide-body th,
 .guide-body td {
-    padding: 0.5rem 0.75rem;
-    text-align: left;
-    vertical-align: top;
-    border-bottom: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
 }
 
 .guide-body th {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: normal;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-    background: var(--green-faint);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--green-faint);
 }
 
-.guide-body tr:last-child td { border-bottom: none; }
+.guide-body tr:last-child td {
+  border-bottom: none;
+}
 
-.guide-body td:first-child code { white-space: nowrap; }
+.guide-body td:first-child code {
+  white-space: nowrap;
+}
 
 /* ── Schema page ── */
-.guide-hero.compact { padding: 1.6rem 0 1.2rem; }
+.guide-hero.compact {
+  padding: 1.6rem 0 1.2rem;
+}
 
-.guide-hero.compact .guide-lede strong { color: var(--green); font-weight: normal; }
+.guide-hero.compact .guide-lede strong {
+  color: var(--green);
+  font-weight: normal;
+}
 
 .guide-hero.compact .guide-lede code {
-    font-family: var(--font-mono);
-    font-size: 0.85em;
-    color: var(--green);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--green);
 }
 
-.guide-hero.compact .code-block { margin: 0; }
+.guide-hero.compact .code-block {
+  margin: 0;
+}
 
 .guide-kicker {
-    margin-bottom: 0.4rem;
-    font-size: 0.62rem;
-    letter-spacing: 0.2em;
-    color: var(--amber);
+  margin-bottom: 0.4rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  color: var(--amber);
 }
 
-
-.code-panel { margin: 0; }
+.code-panel {
+  margin: 0;
+}
 
 /* Solid, so the open file tab and its code read as one surface */
-.code-panel pre { background: var(--bg); }
+.code-panel pre {
+  background: var(--bg);
+}
 
 /* File tabs sit in the code panel's toolbar, in place of the file name.
    The open tab joins the code below it: same background, and it covers the
    toolbar's bottom border. */
 .code-toolbar:has(.file-tabs) {
-    align-items: flex-end;
-    padding-top: 0.5rem;
-    padding-bottom: 0;
+  align-items: flex-end;
+  padding-top: 0.5rem;
+  padding-bottom: 0;
 }
 
-.code-toolbar:has(.file-tabs) .code-actions { padding-bottom: 0.4rem; }
+.code-toolbar:has(.file-tabs) .code-actions {
+  padding-bottom: 0.4rem;
+}
 
 .file-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.2rem;
-    margin-bottom: -1px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin-bottom: -1px;
 }
 
 .file-tab {
-    position: relative;
-    padding: 0.45rem 1rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
-    color: var(--muted);
-    background: transparent;
-    border: 1px solid transparent;
-    border-bottom: none;
-    border-radius: 4px 4px 0 0;
-    cursor: pointer;
-    transition: color 0.15s, background 0.15s;
+  position: relative;
+  padding: 0.45rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background 0.15s;
 }
 
 .file-tab:hover {
-    color: var(--text);
-    background: var(--green-faint);
+  color: var(--text);
+  background: var(--green-faint);
 }
 
 .file-tab.active {
-    color: var(--green);
-    background: var(--bg);
-    border-color: var(--border);
-    /* Hide the toolbar border beneath the open tab */
-    box-shadow: 0 1px 0 var(--bg);
+  color: var(--green);
+  background: var(--bg);
+  border-color: var(--border);
+  /* Hide the toolbar border beneath the open tab */
+  box-shadow: 0 1px 0 var(--bg);
 }
 
 .file-tab.active::before {
-    content: '';
-    position: absolute;
-    top: -1px;
-    left: -1px;
-    right: -1px;
-    height: 2px;
-    background: var(--green);
-    border-radius: 4px 4px 0 0;
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 2px;
+  background: var(--green);
+  border-radius: 4px 4px 0 0;
 }
 
 .file-tab:focus-visible {
-    outline: 1px solid var(--border-hi);
-    outline-offset: -3px;
+  outline: 1px solid var(--border-hi);
+  outline-offset: -3px;
 }
 
 .code-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.45rem 0.6rem 0.45rem 0.9rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--green-faint);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem 0.45rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--green-faint);
 }
 
 .code-file {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--green);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--green);
 }
 
 .code-actions {
-    display: flex;
-    gap: 0.4rem;
+  display: flex;
+  gap: 0.4rem;
 }
 
 .tool-btn {
-    padding: 0.2rem 0.65rem;
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    color: var(--text);
-    background: transparent;
-    border: 1px solid var(--border-hi);
-    cursor: pointer;
+  padding: 0.2rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border-hi);
+  cursor: pointer;
 }
 
 .tool-btn:hover {
-    color: var(--green);
-    background: var(--green-faint);
+  color: var(--green);
+  background: var(--green-faint);
 }
 
-.j-key { color: var(--green); }
-.j-str { color: var(--amber); }
+.j-key {
+  color: var(--green);
+}
+.j-str {
+  color: var(--amber);
+}
 .j-num,
-.j-lit { color: #4fc3f7; }
+.j-lit {
+  color: #4fc3f7;
+}
 
 .light .j-num,
-.light .j-lit { color: #0b62a3; }
+.light .j-lit {
+  color: #0b62a3;
+}
 
-.s-key { color: var(--green); }
-.s-str { color: var(--amber); }
-.s-num { color: #4fc3f7; }
-.s-com { color: var(--muted); font-style: italic; }
+.s-key {
+  color: var(--green);
+}
+.s-str {
+  color: var(--amber);
+}
+.s-num {
+  color: #4fc3f7;
+}
+.s-com {
+  color: var(--muted);
+  font-style: italic;
+}
 
-.light .s-num { color: #0b62a3; }
+.light .s-num {
+  color: #0b62a3;
+}
 
 /* ── Tips and pack views ── */
 .body-kicker {
-    margin-bottom: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.2em;
-    color: var(--amber);
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  color: var(--amber);
 }
 
 .body-kicker + div > h2:first-child,
-.body-kicker + h2 { margin-top: 0; }
+.body-kicker + h2 {
+  margin-top: 0;
+}
 
 .tip-nav {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 2.4rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
 }
 
 .guide-body .tip-link {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--green);
-    text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--green);
+  text-decoration: none;
 }
 
-.guide-body .tip-link:hover { text-decoration: underline; }
+.guide-body .tip-link:hover {
+  text-decoration: underline;
+}
 
-.tip-link.next { margin-left: auto; text-align: right; }
+.tip-link.next {
+  margin-left: auto;
+  text-align: right;
+}
 
 /* ── Back to top ── */
 /* A zero-height strip at the end of the guide, stuck to the bottom of the window.
    The button sits in the margin just outside the frame when there's room, else
    inside its bottom-right corner */
 .to-top-dock {
-    position: sticky;
-    bottom: 1.4rem;
-    z-index: 10;
-    height: 0;
-    display: flex;
-    justify-content: flex-end;
-    pointer-events: none;
+  position: sticky;
+  bottom: 1.4rem;
+  z-index: 10;
+  height: 0;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
 }
 
 .to-top {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    pointer-events: auto;
-    padding: 0.5rem 0.8rem;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.1em;
-    color: var(--green);
-    background: var(--bg);
-    border: 1px solid var(--border-hi);
-    cursor: pointer;
-    box-shadow: 0 0 12px var(--green-faint);
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  pointer-events: auto;
+  padding: 0.5rem 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--green);
+  background: var(--bg);
+  border: 1px solid var(--border-hi);
+  cursor: pointer;
+  box-shadow: 0 0 12px var(--green-faint);
 }
 
-.to-top:hover { background: var(--green-faint); }
+.to-top:hover {
+  background: var(--green-faint);
+}
 
 /* Wide enough for a margin beside the 1024px frame (button ≈ 80px + gaps) */
 @media (min-width: 1240px) {
-    .to-top {
-        right: auto;
-        /* past the frame's padding, plus a small gap */
-        left: calc(100% + 1.4rem + 0.8rem);
-    }
+  .to-top {
+    right: auto;
+    /* past the frame's padding, plus a small gap */
+    left: calc(100% + 1.4rem + 0.8rem);
+  }
 }
 
 .to-top-fade-enter-active,
-.to-top-fade-leave-active { transition: opacity 0.2s, transform 0.2s; }
+.to-top-fade-leave-active {
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
 
 .to-top-fade-enter-from,
 .to-top-fade-leave-to {
-    opacity: 0;
-    transform: translateY(6px);
+  opacity: 0;
+  transform: translateY(6px);
 }
 
 /* ── Footer ── */
 .guide-foot {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    margin-top: 3rem;
-    padding-top: 1.4rem;
-    border-top: 1px solid var(--border);
-    font-size: 0.8rem;
-    color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 /* ── Narrow screens: contents above the text ── */
 @media (max-width: 860px) {
-    .guide-steps { grid-template-columns: 1fr; }
+  .guide-steps {
+    grid-template-columns: 1fr;
+  }
 
-    .guide-layout {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 1.2rem;
-    }
+  .guide-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+  }
 
-    .guide-toc {
-        position: static;
-        max-height: none;
-        padding: 0.8rem;
-        border: 1px solid var(--border);
-        background: var(--bg-panel);
-    }
+  .guide-toc {
+    position: static;
+    max-height: none;
+    padding: 0.8rem;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+  }
 
-    .guide-foot { flex-direction: column; }
+  .guide-foot {
+    flex-direction: column;
+  }
 }

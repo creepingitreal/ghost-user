@@ -3,11 +3,10 @@
     <div class="scanline" />
 
     <div class="home-inner">
-
       <!-- Header -->
       <header class="site-header">
         <div class="header-left">
-          <span class="ascii">{{ascii}}</span>
+          <span class="ascii">{{ ascii }}</span>
           <div class="logo-eyebrow">{{ ui.header.eyebrow }}</div>
           <router-link :to="{ name: 'splash' }" class="change-case">◂ Change case</router-link>
         </div>
@@ -52,13 +51,16 @@
       <!-- Track cards: one per track in the pack; colours alternate by position -->
       <div class="tracks">
         <div
-            v-for="track in trackCards" :key="track.id"
-            class="track-card"
-            :class="{ complete: track.complete, 'track-adv': track.alt }"
+          v-for="track in trackCards"
+          :key="track.id"
+          class="track-card"
+          :class="{ complete: track.complete, 'track-adv': track.alt }"
         >
           <div class="track-header">
             <div class="track-header-text">
-              <div class="track-tag" :class="{ 'adv-tag': track.alt }">TRACK {{ String(track.position + 1).padStart(2, '0') }}</div>
+              <div class="track-tag" :class="{ 'adv-tag': track.alt }">
+                TRACK {{ String(track.position + 1).padStart(2, '0') }}
+              </div>
               <div class="track-name">{{ track.title }}</div>
               <button class="brief-toggle" :class="{ 'adv-toggle': track.alt }" @click="toggleDesc(track.id)">
                 Mission briefing
@@ -72,16 +74,24 @@
           </div>
 
           <div v-if="track.skills.length" class="track-skills">
-            <span v-for="s in track.skills" :key="s" class="skill-tag" :class="{ 'adv-skill': track.alt }">{{ s }}</span>
+            <span v-for="s in track.skills" :key="s" class="skill-tag" :class="{ 'adv-skill': track.alt }">{{
+              s
+            }}</span>
           </div>
 
           <div class="track-progress">
             <div class="progress-row">
               <span class="progress-label">{{ track.complete ? 'Investigation complete' : 'Progress' }}</span>
-              <span class="progress-count" :class="{ 'adv-count': track.alt, complete: track.complete }">{{ track.solved }}/{{ track.total }}</span>
+              <span class="progress-count" :class="{ 'adv-count': track.alt, complete: track.complete }"
+                >{{ track.solved }}/{{ track.total }}</span
+              >
             </div>
             <div class="progress-bar">
-              <div class="progress-fill" :class="{ 'adv-fill': track.alt, complete: track.complete }" :style="{ width: (track.solved / track.total * 100) + '%' }" />
+              <div
+                class="progress-fill"
+                :class="{ 'adv-fill': track.alt, complete: track.complete }"
+                :style="{ width: (track.solved / track.total) * 100 + '%' }"
+              />
             </div>
           </div>
 
@@ -89,10 +99,16 @@
           <template v-if="track.complete">
             <div class="complete-msg" :class="{ 'adv-complete-msg': track.alt }">✓ All tasks solved</div>
             <div class="complete-actions">
-              <router-link :to="{ name: 'task', params: { pack: packStore.pack.id, track: track.id, task: track.tasks[0].id } }" class="track-btn" :class="track.alt ? 'adv-btn' : 'basic-btn'">
+              <router-link
+                :to="{ name: 'task', params: { pack: packStore.pack.id, track: track.id, task: track.tasks[0].id } }"
+                class="track-btn"
+                :class="track.alt ? 'adv-btn' : 'basic-btn'"
+              >
                 REVIEW TRACK&nbsp;<span class="btn-arrow">→</span>
               </router-link>
-              <button class="reset-btn" :class="{ 'adv-reset-btn': track.alt }" @click="confirmReset(track.id)">↺ Clear &amp; restart</button>
+              <button class="reset-btn" :class="{ 'adv-reset-btn': track.alt }" @click="confirmReset(track.id)">
+                ↺ Clear &amp; restart
+              </button>
             </div>
           </template>
 
@@ -105,8 +121,12 @@
       </div>
 
       <div class="home-footer">
-        <router-link v-if="allComplete" :to="{ name: 'final', params: { pack: packStore.pack.id } }" class="final-link">▶ Open the Final Debrief</router-link>
-        <template v-else>Complete {{ trackCards.length > 1 ? 'every track' : 'the track' }} to unlock the Final Debrief.</template>
+        <router-link v-if="allComplete" :to="{ name: 'final', params: { pack: packStore.pack.id } }" class="final-link"
+          >▶ Open the Final Debrief</router-link
+        >
+        <template v-else
+          >Complete {{ trackCards.length > 1 ? 'every track' : 'the track' }} to unlock the Final Debrief.</template
+        >
       </div>
 
       <div v-if="hasAnyProgress" class="new-session-row">
@@ -115,12 +135,12 @@
     </div>
 
     <ConfirmModal
-        :open="pendingReset !== null"
-        :title="pendingReset === 'all' ? 'START NEW SESSION?' : 'RESET PROGRESS?'"
-        :detail="resetDetail"
-        :confirm-label="pendingReset === 'all' ? 'START OVER' : 'RESET PROGRESS'"
-        @confirm="doReset"
-        @cancel="pendingReset = null"
+      :open="pendingReset !== null"
+      :title="pendingReset === 'all' ? 'START NEW SESSION?' : 'RESET PROGRESS?'"
+      :detail="resetDetail"
+      :confirm-label="pendingReset === 'all' ? 'START OVER' : 'RESET PROGRESS'"
+      @confirm="doReset"
+      @cancel="pendingReset = null"
     />
   </div>
 </template>
@@ -135,8 +155,8 @@ import { resumeTask } from '../packs/packModel.js'
 import ConfirmModal from '../components/ConfirmModal.vue'
 
 const progressStore = useProgressStore()
-const timerStore    = useTimerStore()
-const packStore     = usePackStore()
+const timerStore = useTimerStore()
+const packStore = usePackStore()
 
 const ui = computed(() => packStore.ui)
 
@@ -152,7 +172,9 @@ const ascii = [
 ].join('\n')
 
 const descOpen = ref({})
-function toggleDesc(id) { descOpen.value[id] = !descOpen.value[id] }
+function toggleDesc(id) {
+  descOpen.value[id] = !descOpen.value[id]
+}
 
 const briefingParagraphs = computed(() => ui.value.briefing.body.split(/\n\s*\n/))
 
@@ -164,28 +186,28 @@ function statClass(stat) {
 }
 
 // ── Track cards ───────────────────────────────────────────────────────────────
-const trackCards = computed(() => packStore.tracks.map(track => {
-  const solved = track.tasks.filter(t => progressStore.isSolved(track.id, t.id)).length
-  const resume = resumeTask(track, progressStore.isSolved)
-  return {
-    ...track,
-    alt: track.variant === 'secondary',
-    solved,
-    total: track.tasks.length,
-    complete: solved === track.tasks.length,
-    startRoute: { name: 'task', params: { pack: packStore.pack.id, track: track.id, task: resume.id } },
-  }
-}))
+const trackCards = computed(() =>
+  packStore.tracks.map((track) => {
+    const solved = track.tasks.filter((t) => progressStore.isSolved(track.id, t.id)).length
+    const resume = resumeTask(track, progressStore.isSolved)
+    return {
+      ...track,
+      alt: track.variant === 'secondary',
+      solved,
+      total: track.tasks.length,
+      complete: solved === track.tasks.length,
+      startRoute: { name: 'task', params: { pack: packStore.pack.id, track: track.id, task: resume.id } },
+    }
+  }),
+)
 
-const allComplete = computed(() => trackCards.value.every(t => t.complete))
+const allComplete = computed(() => trackCards.value.every((t) => t.complete))
 
 // ── Reset ─────────────────────────────────────────────────────────────────────
 // pendingReset: null (closed) | track id | 'all'
 const pendingReset = ref(null)
 
-const hasAnyProgress = computed(() =>
-    trackCards.value.some(t => t.solved > 0) || caseSolved.value
-)
+const hasAnyProgress = computed(() => trackCards.value.some((t) => t.solved > 0) || caseSolved.value)
 
 const resetDetail = computed(() => {
   if (pendingReset.value === 'all') {

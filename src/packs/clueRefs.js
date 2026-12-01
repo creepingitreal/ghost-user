@@ -3,15 +3,15 @@ export const CLUE_REF = /\[([A-Z][A-Z0-9_-]*)\]/g
 
 /** Split text into [{ text }] and [{ ref: 'ORIGIN' }] parts for rendering. */
 export function splitClueRefs(text = '') {
-    const parts = []
-    let last = 0
-    for (const m of String(text).matchAll(CLUE_REF)) {
-        if (m.index > last) parts.push({ text: text.slice(last, m.index) })
-        parts.push({ ref: m[1] })
-        last = m.index + m[0].length
-    }
-    if (last < text.length) parts.push({ text: text.slice(last) })
-    return parts
+  const parts = []
+  let last = 0
+  for (const m of String(text).matchAll(CLUE_REF)) {
+    if (m.index > last) parts.push({ text: text.slice(last, m.index) })
+    parts.push({ ref: m[1] })
+    last = m.index + m[0].length
+  }
+  if (last < text.length) parts.push({ text: text.slice(last) })
+  return parts
 }
 
 /**
@@ -19,8 +19,8 @@ export function splitClueRefs(text = '') {
  * the finale's prompt. These are flagged "Needed later" on the evidence board.
  */
 export function neededClueWords(pack) {
-    const prompts = [...(pack.tracks ?? []).flatMap(t => t.tasks ?? []), pack.finale]
-        .map(t => t?.prompt)
-        .filter(p => typeof p === 'string')
-    return new Set(prompts.flatMap(p => [...p.matchAll(CLUE_REF)].map(m => m[1])))
+  const prompts = [...(pack.tracks ?? []).flatMap((t) => t.tasks ?? []), pack.finale]
+    .map((t) => t?.prompt)
+    .filter((p) => typeof p === 'string')
+  return new Set(prompts.flatMap((p) => [...p.matchAll(CLUE_REF)].map((m) => m[1])))
 }

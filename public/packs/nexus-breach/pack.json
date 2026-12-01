@@ -9,13 +9,7 @@
     "author": "creepingitreal",
     "estimatedMinutes": 60,
     "difficulty": "Beginner → Intermediate",
-    "tags": [
-      "security",
-      "forensics",
-      "joins",
-      "aggregates",
-      "cte"
-    ]
+    "tags": ["security", "forensics", "joins", "aggregates", "cte"]
   },
   "database": {
     "file": "database.sql"
@@ -63,14 +57,7 @@
       "title": "Field Analyst",
       "level": "Basic",
       "description": "Five targeted queries. Map the database, expose ghost accounts, trace the data outflow, and identify the attacker's origin IP. Every task teaches a core MySQL skill.",
-      "skills": [
-        "SHOW TABLES",
-        "DESCRIBE",
-        "IS NULL",
-        "SUM",
-        "GROUP BY",
-        "LIKE"
-      ],
+      "skills": ["SHOW TABLES", "DESCRIBE", "IS NULL", "SUM", "GROUP BY", "LIKE"],
       "completion": {
         "title": "FIELD ANALYSIS CONFIRMED",
         "body": "You've mapped the database, identified the ghost accounts, traced the data outflow, found the entry point, and pinned the origin IP. Solid work — but the case isn't closed. Who made this breach possible is still unknown."
@@ -189,15 +176,7 @@
       "title": "Senior Investigator",
       "level": "Advanced",
       "description": "Ten deep-dive queries: JOINs, CTEs, GROUP BY, aggregates, privilege escalation and timeline reconstruction.",
-      "skills": [
-        "COUNT DISTINCT",
-        "JOIN",
-        "LEFT JOIN",
-        "COALESCE",
-        "ORDER BY",
-        "CTE",
-        "ABS"
-      ],
+      "skills": ["COUNT DISTINCT", "JOIN", "LEFT JOIN", "COALESCE", "ORDER BY", "CTE", "ABS"],
       "completion": {
         "title": "SENIOR INVESTIGATION CONFIRMED",
         "body": "You've traced every hostile session, the escalations, the erased logs and the full exfiltration. The external accounts are mapped — but they were tools. Someone let them in."

@@ -46,10 +46,7 @@
             "word": "ROSTER",
             "evidence": "Three people are on the suspect list."
           },
-          "hints": [
-            "COUNT(*) counts the rows in a table.",
-            "SELECT COUNT(*) FROM suspects;"
-          ],
+          "hints": ["COUNT(*) counts the rows in a table.", "SELECT COUNT(*) FROM suspects;"],
           "solution": "SELECT COUNT(*) AS suspects FROM suspects;",
           "check": { "answer": 3 },
           "answerPlaceholder": "number of suspects",
@@ -63,10 +60,7 @@
             "word": "VAULT",
             "evidence": "Cleo Brandt was in the vault at 23:42."
           },
-          "hints": [
-            "Join visits to suspects on suspect_id.",
-            "Filter on room = 'vault'."
-          ],
+          "hints": ["Join visits to suspects on suspect_id.", "Filter on room = 'vault'."],
           "solution": "SELECT s.name, v.visited_at\n  FROM visits v\n  JOIN suspects s ON s.id = v.suspect_id\n  WHERE v.room = 'vault';",
           "check": { "answer": "Cleo Brandt" },
           "answerPlaceholder": "full name"
