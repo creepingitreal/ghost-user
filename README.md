@@ -17,7 +17,7 @@ Most SQL tutorials are dry, one-off exercises. Ghost User wraps progressively ha
   - **Advanced (10 tasks)** — `COUNT(DISTINCT)`, `LEFT JOIN`, `COALESCE`, aggregates, CTEs
 - **Final debrief** — once both tracks are done, combine the evidence board into one last query to find who really opened the door
 - **In-browser SQL engine** — no backend; write MySQL-style queries that run locally on SQLite (WebAssembly) against a read-only database
-- **Progressive hints and solutions** — tasks solved with help are marked *assisted*
+- **Progressive hints and solutions** — tasks solved with help are marked _assisted_
 - **Gamification** — clues and an evidence board, progress tracking, timer, synthesised sound effects
 - **Content packs** — the case (story, tasks, database) is plain JSON + SQL in `public/packs/`, validated against a JSON Schema
 - **Case picker + drag-and-drop** — choose a built-in case, or drop your own pack; it's validated and every solution is run before you play
@@ -25,16 +25,16 @@ Most SQL tutorials are dry, one-off exercises. Ghost User wraps progressively ha
 
 ## Tech stack
 
-| Concern  | Choice                                              |
-|----------|-----------------------------------------------------|
-| UI       | Vue 3 (`<script setup>` SFCs)                       |
-| State    | Pinia                                               |
-| Routing  | Vue Router, clean URLs (`404.html` fallback on GitHub Pages) |
-| SQL      | [sql.js](https://github.com/sql-js/sql.js) (SQLite → WebAssembly) + a MySQL compatibility layer, lazy-loaded |
-| Build    | Vite                                                |
-| Tests    | Vitest (unit), Playwright (end-to-end)              |
-| Linting  | ESLint (`eslint-plugin-vue`)                        |
-| Hosting  | GitHub Pages, deployed by GitHub Actions on push to `master` |
+| Concern | Choice                                                                                                       |
+| ------- | ------------------------------------------------------------------------------------------------------------ |
+| UI      | Vue 3 (`<script setup>` SFCs)                                                                                |
+| State   | Pinia                                                                                                        |
+| Routing | Vue Router, clean URLs (`404.html` fallback on GitHub Pages)                                                 |
+| SQL     | [sql.js](https://github.com/sql-js/sql.js) (SQLite → WebAssembly) + a MySQL compatibility layer, lazy-loaded |
+| Build   | Vite                                                                                                         |
+| Tests   | Vitest (unit), Playwright (end-to-end)                                                                       |
+| Linting | ESLint (`eslint-plugin-vue`), Prettier                                                                       |
+| Hosting | GitHub Pages, deployed by GitHub Actions on push to `master`                                                 |
 
 ## Getting started
 
@@ -46,6 +46,7 @@ npm run dev      # start dev server
 npm run build    # production build → dist/
 npm test         # run unit tests (engine, MySQL layer, pack validation, every pack's solutions)
 npm run lint     # check code with ESLint
+npm run format   # format everything with Prettier (format:check to only check)
 npm run test:e2e # in Chromium, against the production build: play every case, load your own pack
                  # (first time: npx playwright install chromium)
 npm run preview  # serve the production build

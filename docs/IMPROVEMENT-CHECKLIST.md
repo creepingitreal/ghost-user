@@ -11,9 +11,9 @@ When a section is finished, move it under **Completed** at the bottom.
 ## P4 — Code quality
 
 - [ ] Migrate to TypeScript (or add JSDoc types for Pack / Task / Progress models).
-- [ ] Add ESLint + Prettier with `lint` and `format` scripts in [package.json](../package.json).
+- [x] Add ESLint + Prettier with `lint` and `format` scripts in [package.json](../package.json).
   - [x] ESLint (`npm run lint`, recommended JS + Vue rules; layout rules left to Prettier).
-  - [ ] Prettier (`npm run format`), then turn the Vue layout rules back on or use `eslint-config-prettier`.
+  - [x] Prettier (`npm run format`, `npm run format:check`; 2-space, 120 wide, no semicolons, single quotes) with `eslint-config-prettier` so ESLint leaves layout alone.
 - [ ] Clean up [progressStore.js](../src/stores/progressStore.js):
   - [ ] Single versioned storage key with a migration path.
   - [ ] If hint-usage tracking is wanted beyond the `assisted` flag, add and persist it.
@@ -43,7 +43,7 @@ When a section is finished, move it under **Completed** at the bottom.
 - [ ] `npm run pack:validate <dir>` — schema check plus running all solutions.
 - [x] Authoring guide with a worked example pack.
   - [x] Guide at `/guide`: GUIDE / TIPS / PACKS buttons under the title; the side menu shows the chosen section. GUIDE renders [README.md](../public/packs/README.md) (contents, copyable wrapped code, back-to-top); TIPS renders [TIPS.md](../public/packs/TIPS.md) one tip per page (`/guide/tips/<tip>`); PACKS shows Templates (`public/templates/`, tested to pass every pack check) and the Example packs, each with file tabs, copy / download and Download all (zip).
-  - [x] Worked example pack: The Nexus Breach and The Double Charge, shown under *Example packs*.
+  - [x] Worked example pack: The Nexus Breach and The Double Charge, shown under _Example packs_.
 - [ ] Optional in-app pack builder.
 - [ ] README architecture diagram (pack → loader → engine → validator → store) and a "Decisions & trade-offs" section (client-only, WASM engine, client-side answers).
 - [ ] Use small, focused commits with descriptive messages and PRs from now on.
@@ -98,7 +98,7 @@ When a section is finished, move it under **Completed** at the bottom.
   - Done when: entering the correct answer without running a matching query doesn't pass silently.
 
 - [x] **Ship a second pack** (e.g. e-commerce orders) to prove pluggability.
-  - `double-charge` (The Double Charge): a customer-support story at an energy supplier, 2 tracks × 4 tasks plus a finale. Uses clue references, `resultContains` and `tolerance`. The guide's PACKS menu lists every example pack under *Example packs*.
+  - `double-charge` (The Double Charge): a customer-support story at an energy supplier, 2 tracks × 4 tasks plus a finale. Uses clue references, `resultContains` and `tolerance`. The guide's PACKS menu lists every example pack under _Example packs_.
 
 ## ✅ P0 — Broken behaviour & first impressions (complete)
 
@@ -106,7 +106,7 @@ When a section is finished, move it under **Completed** at the bottom.
   - Delete `.vite/` and `styling-solution-dd.patch`; add `.vite/` to [.gitignore](../.gitignore).
   - Done when: `git ls-files | grep -E '^\.vite|\.patch$'` returns nothing.
 
-- [x] **Rewrite README** *(gameplay GIF still to record — placeholder in README)*
+- [x] **Rewrite README** _(gameplay GIF still to record — placeholder in README)_
   - Replace Vite boilerplate in [README.md](../README.md) with: problem statement, live demo link, GIF, tech stack, setup, how to add assignments.
   - Done when: a new visitor can understand, run, and extend the project from the README alone.
 
