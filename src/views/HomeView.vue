@@ -151,7 +151,7 @@ import { ref, computed } from 'vue'
 import { useProgressStore } from '../stores/progressStore.js'
 import { useTimerStore } from '../stores/timerStore.js'
 import { usePackStore } from '../stores/packStore.js'
-import { resumeTask } from '../packs/packModel.js'
+import { resumeTask } from '../packs/packModel'
 import ConfirmModal from '../components/ConfirmModal.vue'
 
 const progressStore = useProgressStore()

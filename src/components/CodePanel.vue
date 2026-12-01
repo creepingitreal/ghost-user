@@ -19,7 +19,7 @@
 // A file shown in full with copy and download buttons; the text is saved exactly as given.
 import { ref, computed } from 'vue'
 import { highlightJson, highlightSql } from '../guide/renderGuide.js'
-import { downloadText } from '../packs/readFiles.js'
+import { downloadText } from '../packs/readFiles'
 
 const props = defineProps({
   filename: { type: String, required: true },

@@ -12,7 +12,7 @@ When a section is finished, move it under **Completed** at the bottom.
 
 - [ ] Migrate to TypeScript (or add JSDoc types for Pack / Task / Progress models). Full migration of `src/` (tests included), `strict: true`; `e2e/`, `vite-plugins/` and configs stay JS.
   - [x] Tooling: `typescript`, `vue-tsc`, `@vue/eslint-config-typescript`; `npm run typecheck` in CI.
-  - [ ] Shared model types + `packs/`.
+  - [x] Shared model types ([types.ts](../src/packs/types.ts)) + `packs/`.
   - [ ] `engine/`.
   - [ ] `stores/`.
   - [ ] Router, guide, composables, `main`.
@@ -80,7 +80,7 @@ When a section is finished, move it under **Completed** at the bottom.
 ## ✅ P1 — Core architecture (complete)
 
 - [x] **Define a content pack format**
-  - JSON + JSON Schema ([pack.schema.json](../public/packs/pack.schema.json)): `meta`, `database.sql`, `ui`, `tracks[]`, `tasks[]`, `finale`; validator in [validatePack.js](../src/packs/validatePack.js); guide in [public/packs/README.md](../public/packs/README.md).
+  - JSON + JSON Schema ([pack.schema.json](../public/packs/pack.schema.json)): `meta`, `database.sql`, `ui`, `tracks[]`, `tasks[]`, `finale`; validator in [validatePack.ts](../src/packs/validatePack.ts); guide in [public/packs/README.md](../public/packs/README.md).
   - Done when: a schema file exists and an invalid pack produces readable validation errors.
 
 - [x] **Migrate "Ghost User" into the first pack** → [public/packs/nexus-breach/](../public/packs/nexus-breach/) ("The Nexus Breach")

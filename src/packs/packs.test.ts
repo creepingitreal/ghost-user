@@ -3,11 +3,13 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import initSqlJs from 'sql.js'
+import initSqlJs, { type SqlJsStatic } from 'sql.js'
 import { createEngine } from '../engine/sqlEngine.js'
-import { validatePack } from './validatePack.js'
-import { checkAnswer, resultShowsAnswer } from './answers.js'
-import { neededClueWords } from './clueRefs.js'
+import { validatePack } from './validatePack'
+import { checkAnswer, resultShowsAnswer } from './answers'
+import { neededClueWords } from './clueRefs'
+import type { Engine } from '../engine/types'
+import type { Checkable, Pack } from './types'
 
 const PACKS_DIR = path.resolve(import.meta.dirname, '../../public/packs')
 const packDirs = fs
@@ -15,7 +17,9 @@ const packDirs = fs
   .filter((d) => d.isDirectory() && fs.existsSync(path.join(PACKS_DIR, d.name, 'pack.json')))
   .map((d) => d.name)
 
-let SQL
+const readPack = (file: string): Pack => JSON.parse(fs.readFileSync(file, 'utf8'))
+
+let SQL: SqlJsStatic
 beforeAll(async () => {
   SQL = await initSqlJs()
 })
@@ -25,12 +29,12 @@ it('finds at least one pack', () => {
 })
 
 describe.each(packDirs)('pack %s', (dir) => {
-  const pack = JSON.parse(fs.readFileSync(path.join(PACKS_DIR, dir, 'pack.json'), 'utf8'))
+  const pack = readPack(path.join(PACKS_DIR, dir, 'pack.json'))
   const seedSql = pack.database.file
     ? fs.readFileSync(path.join(PACKS_DIR, dir, pack.database.file), 'utf8')
-    : pack.database.sql
-  const tasks = [...pack.tracks.flatMap((t) => t.tasks), pack.finale]
-  let engine
+    : pack.database.sql!
+  const tasks: Checkable[] = [...pack.tracks.flatMap((t) => t.tasks), pack.finale]
+  let engine: Engine
 
   beforeAll(() => {
     engine = createEngine({ SQL, seedSql })
@@ -62,9 +66,9 @@ describe.each(packDirs)('pack %s', (dir) => {
 })
 
 describe('nexus-breach', () => {
-  const pack = JSON.parse(fs.readFileSync(path.join(PACKS_DIR, 'nexus-breach/pack.json'), 'utf8'))
+  const pack = readPack(path.join(PACKS_DIR, 'nexus-breach/pack.json'))
   const seedSql = fs.readFileSync(path.join(PACKS_DIR, 'nexus-breach/database.sql'), 'utf8')
-  let engine
+  let engine: Engine
   beforeAll(() => {
     engine = createEngine({ SQL, seedSql })
   })
@@ -110,7 +114,7 @@ describe('nexus-breach', () => {
   })
 
   it('Advanced 10 accepts megabytes only, not the raw kilobyte total', () => {
-    const task = pack.tracks[1].tasks.find((t) => t.id === 'largest-account-total')
+    const task = pack.tracks[1].tasks.find((t) => t.id === 'largest-account-total')!
     expect(checkAnswer('210', task.check)).toBe(true)
     expect(checkAnswer('210000', task.check)).toBe(false)
   })
@@ -122,18 +126,18 @@ describe('nexus-breach', () => {
   })
 
   it('Advanced 5 no longer tells players to remember the username', () => {
-    const task = pack.tracks[1].tasks.find((t) => t.id === 'find-puppet-username')
+    const task = pack.tracks[1].tasks.find((t) => t.id === 'find-puppet-username')!
     expect(task.story).not.toMatch(/Final Debrief|note this username/i)
   })
 })
 
 describe('starter templates (public/templates)', () => {
   const dir = path.resolve(import.meta.dirname, '../../public/templates')
-  const pack = JSON.parse(fs.readFileSync(path.join(dir, 'pack.json'), 'utf8'))
-  const sql = fs.readFileSync(path.join(dir, pack.database.file), 'utf8')
+  const pack = readPack(path.join(dir, 'pack.json'))
+  const sql = fs.readFileSync(path.join(dir, pack.database.file!), 'utf8')
 
   it('pass every check a dropped pack goes through, unedited', async () => {
-    const { checkPack } = await import('./loadPack.js')
+    const { checkPack } = await import('./loadPack')
     expect(await checkPack(pack, sql, (seed) => createEngine({ SQL, seedSql: seed }))).toEqual([])
   })
 

@@ -292,7 +292,7 @@ import ConfirmModal from '../components/ConfirmModal.vue'
 import ClueText from '../components/ClueText.vue'
 import EvidenceList from '../components/EvidenceList.vue'
 import { useEvidence } from '../composables/useEvidence.js'
-import { resultShowsAnswer } from '../packs/answers.js'
+import { resultShowsAnswer } from '../packs/answers'
 
 const db = useDb()
 const router = useRouter()

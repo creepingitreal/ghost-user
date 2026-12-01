@@ -1,7 +1,7 @@
 // The content pack currently being played, the list of built-in packs, and
 // loading packs: built-in ones from public/packs/, or custom ones dropped in.
 import { defineStore } from 'pinia'
-import { buildTracks } from '../packs/packModel.js'
+import { buildTracks } from '../packs/packModel'
 import { useProgressStore } from './progressStore.js'
 
 const ACTIVE_KEY = 'ghost-user:active-pack' // last built-in pack opened

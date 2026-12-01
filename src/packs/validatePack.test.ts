@@ -1,10 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { validatePack, SUPPORTED_FORMAT_VERSION } from './validatePack.js'
-import minimal from './fixtures/minimal-pack.json'
+import { validatePack, SUPPORTED_FORMAT_VERSION } from './validatePack'
+import { minimal, minimalPack, type BrokenPack } from './fixtures'
 
-const clone = () => structuredClone(minimal)
-const errorsFor = (mutate) => {
-  const pack = clone()
+const errorsFor = (mutate: (p: BrokenPack) => void) => {
+  const pack = minimalPack()
   mutate(pack)
   return validatePack(pack).errors
 }

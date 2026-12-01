@@ -64,12 +64,13 @@ src/
 │   ├── useDb.js             # Lazy-loads sql.js + WASM + the active pack's database
 │   └── useEvidence.js       # Evidence board: clues found so far
 ├── packs/
-│   ├── validatePack.js      # Validates content packs (JSON Schema + extra rules)
-│   ├── answers.js           # Answer normalisation and checking rules
-│   ├── clueRefs.js          # [CLUE] reference parsing, "needed later" clues
-│   ├── packModel.js         # Turns pack.json into track/task view models
-│   ├── loadPack.js          # Assembles and checks dropped packs (schema + solutions)
-│   └── readFiles.js         # Reads dropped files/folders, downloads bundles
+│   ├── types.ts             # Pack, Track, Task… types (pack.json shapes + view models)
+│   ├── validatePack.ts      # Validates content packs (JSON Schema + extra rules)
+│   ├── answers.ts           # Answer normalisation and checking rules
+│   ├── clueRefs.ts          # [CLUE] reference parsing, "needed later" clues
+│   ├── packModel.ts         # Turns pack.json into track/task view models
+│   ├── loadPack.ts          # Assembles and checks dropped packs (schema + solutions)
+│   └── readFiles.ts         # Reads dropped files/folders, downloads bundles
 ├── stores/                  # Pinia: pack, progress, timer, sound, theme
 ├── views/                   # Splash, HQ (home), Task, Final
 ├── components/              # Results table, evidence list, modals, navigation

@@ -39,8 +39,8 @@
 // Drop / choose a content pack; checks it fully, then emits the bundle (SQL inlined).
 import '../assets/drop-zone.css'
 import { ref } from 'vue'
-import { readDataTransfer, readFileList } from '../packs/readFiles.js'
-import { assemblePack, checkPack, toBundle } from '../packs/loadPack.js'
+import { readDataTransfer, readFileList } from '../packs/readFiles'
+import { assemblePack, checkPack, toBundle } from '../packs/loadPack'
 import { buildEngine } from '../composables/useDb.js'
 
 const emit = defineEmits(['loaded'])

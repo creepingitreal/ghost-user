@@ -39,7 +39,7 @@
 <script setup>
 import '../assets/evidence-list.css'
 import { ref } from 'vue'
-import { splitClueRefs } from '../packs/clueRefs.js'
+import { splitClueRefs } from '../packs/clueRefs'
 
 const props = defineProps({
   // [{ word, evidence, earned, source, needed? }]

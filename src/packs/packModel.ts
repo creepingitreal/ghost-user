@@ -1,18 +1,13 @@
 // View model for a content pack: turns pack.json into the track and task objects
 // the screens use. Pure functions, so they can be unit-tested without Vue.
-import { checkAnswer } from './answers.js'
-import { neededClueWords } from './clueRefs.js'
+import { checkAnswer } from './answers'
+import { neededClueWords } from './clueRefs'
+import type { IsSolved, Pack, PackTask, Task, Track } from './types'
 
 export const DEFAULT_FEEDBACK = 'Incorrect. Re-examine your query results.'
 export const DEFAULT_SUCCESS = 'Confirmed.'
 
-/**
- * @returns {Array<{
- *   id, title, level, description, skills, completion,
- *   position, variant, prefix, tasks: Array<object>
- * }>}
- */
-export function buildTracks(pack) {
+export function buildTracks(pack: Pack): Track[] {
   const needed = neededClueWords(pack)
   return pack.tracks.map((track, position) => ({
     id: track.id,
@@ -34,7 +29,7 @@ export function buildTracks(pack) {
   }))
 }
 
-function buildTask(task, index, needed) {
+function buildTask(task: PackTask, index: number, needed: Set<string>): Task {
   return {
     // Tasks are identified by their stable slug (URLs, saved progress);
     // `number` is only for display ("Task 3 / 10")
@@ -57,13 +52,13 @@ function buildTask(task, index, needed) {
 }
 
 /** A task is open once every earlier task in its track is solved. */
-export function isTaskUnlocked(track, taskId, isSolved) {
+export function isTaskUnlocked(track: Track, taskId: string, isSolved: IsSolved): boolean {
   const index = track.tasks.findIndex((t) => t.id === taskId)
   if (index < 0) return false
   return track.tasks.slice(0, index).every((t) => isSolved(track.id, t.id))
 }
 
 /** First unsolved task in a track (or the first task if all are solved). */
-export function resumeTask(track, isSolved) {
+export function resumeTask(track: Track, isSolved: IsSolved): Task {
   return track.tasks.find((t) => !isSolved(track.id, t.id)) ?? track.tasks[0]
 }

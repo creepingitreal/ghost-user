@@ -29,7 +29,7 @@
 // Renders pack text, turning [CLUE] references into chips that open the clue's evidence note.
 import '../assets/clue-text.css'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
-import { splitClueRefs } from '../packs/clueRefs.js'
+import { splitClueRefs } from '../packs/clueRefs'
 import { useEvidence } from '../composables/useEvidence.js'
 
 const props = defineProps({ text: { type: String, default: '' } })

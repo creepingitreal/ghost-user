@@ -1,31 +1,34 @@
 // Folder and file drops, using stand-ins for the browser's FileSystemEntry API.
 import { describe, it, expect } from 'vitest'
-import { readDataTransfer, readFileList } from './readFiles.js'
-import { assemblePack } from './loadPack.js'
+import { readDataTransfer, readFileList } from './readFiles'
+import { assemblePack } from './loadPack'
 
-const file = (name, text = '', extra = {}) => Object.assign(new File([text], name), extra)
+const file = (name: string, text = '', extra: Record<string, unknown> = {}) =>
+  Object.assign(new File([text], name), extra)
 
-const fileEntry = (name, text) => ({
+type Entry = Pick<FileSystemEntry, 'isFile' | 'isDirectory' | 'name'>
+
+const fileEntry = (name: string, text: string) => ({
   isFile: true,
   isDirectory: false,
   name,
-  file: (ok) => ok(file(name, text)),
+  file: (ok: (f: File) => void) => ok(file(name, text)),
 })
-const brokenFileEntry = (name) => ({
+const brokenFileEntry = (name: string) => ({
   isFile: true,
   isDirectory: false,
   name,
-  file: (_ok, fail) => fail(new Error('unreadable')),
+  file: (_ok: unknown, fail: (e: Error) => void) => fail(new Error('unreadable')),
 })
 // Browsers hand back a folder's entries in batches; an empty batch means done.
-const dirEntry = (name, children, batchSize = 100) => ({
+const dirEntry = (name: string, children: Entry[], batchSize = 100) => ({
   isFile: false,
   isDirectory: true,
   name,
   createReader() {
     let i = 0
     return {
-      readEntries(ok) {
+      readEntries(ok: (batch: Entry[]) => void) {
         const batch = children.slice(i, i + batchSize)
         i += batchSize
         ok(batch)
@@ -33,9 +36,11 @@ const dirEntry = (name, children, batchSize = 100) => ({
     }
   },
 })
-const dropOf = (entries) => ({ items: entries.map((e) => ({ webkitGetAsEntry: () => e })), files: [] })
+// Only the parts of DataTransfer that readDataTransfer uses
+const asDrop = (stub: { items: unknown[]; files: File[] }) => stub as unknown as DataTransfer
+const dropOf = (entries: Entry[]) => asDrop({ items: entries.map((e) => ({ webkitGetAsEntry: () => e })), files: [] })
 
-const byName = (list) => [...list].sort((a, b) => a.name.localeCompare(b.name))
+const byName = (list: { name: string }[]) => [...list].sort((a, b) => a.name.localeCompare(b.name))
 
 describe('readDataTransfer', () => {
   it('walks a dropped folder, keeps paths, and skips other files', async () => {
@@ -74,7 +79,9 @@ describe('readDataTransfer', () => {
   })
 
   it('falls back to the plain file list when entries are unavailable', async () => {
-    const files = await readDataTransfer({ items: [], files: [file('pack.json', '{}'), file('readme.md', '#')] })
+    const files = await readDataTransfer(
+      asDrop({ items: [], files: [file('pack.json', '{}'), file('readme.md', '#')] }),
+    )
     expect(files.map((f) => f.name)).toEqual(['pack.json'])
   })
 

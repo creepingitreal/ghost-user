@@ -1,12 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import {
-  parseNumber,
-  normalizeText,
-  revealsAnswer,
-  checkAnswer,
-  expectedInResult,
-  resultShowsAnswer,
-} from './answers.js'
+import { parseNumber, normalizeText, revealsAnswer, checkAnswer, expectedInResult, resultShowsAnswer } from './answers'
+import type { SqlValue } from 'sql.js'
+import type { ResultSet } from '../engine/types'
 
 describe('parseNumber', () => {
   it.each([
@@ -92,7 +87,10 @@ describe('expectedInResult', () => {
 })
 
 describe('resultShowsAnswer', () => {
-  const rs = (values, columns = values[0]?.map((_, i) => `c${i}`) ?? []) => ({ columns, values })
+  const rs = (values: SqlValue[][], columns = values[0]?.map((_, i) => `c${i}`) ?? []): ResultSet => ({
+    columns,
+    values,
+  })
 
   it('finds the answer in a cell using the answer rules', () => {
     expect(resultShowsAnswer([rs([[3]])], { answer: 3 })).toBe(true)

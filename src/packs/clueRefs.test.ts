@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { splitClueRefs, neededClueWords } from './clueRefs.js'
+import { splitClueRefs, neededClueWords } from './clueRefs'
 
 describe('splitClueRefs', () => {
   it('splits text into plain parts and clue references', () => {

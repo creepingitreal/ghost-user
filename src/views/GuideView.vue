@@ -199,7 +199,7 @@ import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from
 import { useRoute, useRouter } from 'vue-router'
 import { renderGuide, renderSections } from '../guide/renderGuide.js'
 import CodePanel from '../components/CodePanel.vue'
-import { downloadText } from '../packs/readFiles.js'
+import { downloadText } from '../packs/readFiles'
 
 // Built-in packs shown on the guide's example page, in menu order
 const EXAMPLE_PACKS = [

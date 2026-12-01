@@ -1,9 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
-import { buildTracks, isTaskUnlocked, resumeTask } from './packModel.js'
-import minimal from './fixtures/minimal-pack.json'
+import { buildTracks, isTaskUnlocked, resumeTask } from './packModel'
+import { minimalPack } from './fixtures'
+import type { Pack } from './types'
 
-const nexus = JSON.parse(fs.readFileSync(new URL('../../public/packs/nexus-breach/pack.json', import.meta.url), 'utf8'))
+const nexus: Pack = JSON.parse(
+  fs.readFileSync(new URL('../../public/packs/nexus-breach/pack.json', import.meta.url), 'utf8'),
+)
 
 describe('buildTracks', () => {
   it('identifies tasks by slug and numbers them for display', () => {
@@ -17,12 +20,12 @@ describe('buildTracks', () => {
     const [basic, advanced] = buildTracks(nexus)
     expect([basic.prefix, advanced.prefix]).toEqual(['BAS', 'ADV'])
     expect([basic.variant, advanced.variant]).toEqual(['primary', 'secondary'])
-    expect(basic.tasks.find((t) => t.clue === 'TERMINUS').needed).toBe(true)
-    expect(basic.tasks.find((t) => t.clue === 'GHOST').needed).toBe(false)
+    expect(basic.tasks.find((t) => t.clue === 'TERMINUS')!.needed).toBe(true)
+    expect(basic.tasks.find((t) => t.clue === 'GHOST')!.needed).toBe(false)
   })
 
   it('works for any track ids', () => {
-    const pack = structuredClone(minimal)
+    const pack = minimalPack()
     pack.tracks[0].id = 'orders'
     pack.tracks[0].level = 'Warm-up'
     const [track] = buildTracks(pack)
@@ -40,7 +43,7 @@ describe('buildTracks', () => {
 describe('unlocking', () => {
   const [basic] = buildTracks(nexus)
   const solved = new Set(['count-user-columns', 'count-shell-accounts'])
-  const isSolved = (_track, id) => solved.has(id)
+  const isSolved = (_track: string, id: string) => solved.has(id)
 
   it('opens a task once every earlier task is solved', () => {
     expect(isTaskUnlocked(basic, 'count-user-columns', isSolved)).toBe(true)

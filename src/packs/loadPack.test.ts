@@ -1,20 +1,22 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import initSqlJs from 'sql.js'
 import { createEngine } from '../engine/sqlEngine.js'
-import { assemblePack, checkPack, toBundle, MAX_PACK_BYTES } from './loadPack.js'
-import minimal from './fixtures/minimal-pack.json'
+import { assemblePack, checkPack, toBundle, MAX_PACK_BYTES } from './loadPack'
+import type { Engine } from '../engine/types'
+import { minimal, minimalPack, type BrokenPack } from './fixtures'
+import type { Pack } from './types'
 
-const SQL_TEXT = minimal.database.sql
-const folderPack = () => {
-  const { database, ...rest } = structuredClone(minimal)
+const SQL_TEXT = minimal.database.sql!
+const folderPack = (): Pack => {
+  const { database, ...rest } = minimalPack()
   return { ...rest, database: { file: 'database.sql' } }
 }
-const file = (name, data) => ({ name, text: typeof data === 'string' ? data : JSON.stringify(data) })
+const file = (name: string, data: unknown) => ({ name, text: typeof data === 'string' ? data : JSON.stringify(data) })
 
-let engineFor
+let engineFor: (sql: string) => Engine
 beforeAll(async () => {
   const SQL = await initSqlJs()
-  engineFor = (sql) => createEngine({ SQL, seedSql: sql })
+  engineFor = (sql: string) => createEngine({ SQL, seedSql: sql })
 })
 
 describe('assemblePack', () => {
@@ -22,7 +24,7 @@ describe('assemblePack', () => {
     const res = assemblePack([file('pack.json', folderPack()), file('database.sql', SQL_TEXT)])
     expect(res.errors).toEqual([])
     expect(res.sql).toBe(SQL_TEXT)
-    expect(res.pack.id).toBe('test-pack')
+    expect((res.pack as Pack).id).toBe('test-pack')
   })
 
   it('accepts a dropped folder (paths) and ignores other files', () => {
@@ -73,7 +75,7 @@ describe('checkPack', () => {
   })
 
   it('returns schema errors first', async () => {
-    const pack = structuredClone(minimal)
+    const pack: BrokenPack = minimalPack()
     delete pack.finale
     expect(await checkPack(pack, SQL_TEXT, engineFor)).toEqual(['pack: missing required field "finale"'])
   })
@@ -84,7 +86,7 @@ describe('checkPack', () => {
   })
 
   it('reports solutions that fail or return nothing', async () => {
-    const pack = structuredClone(minimal)
+    const pack = minimalPack()
     pack.tracks[0].tasks[0].solution = 'SELECT nope FROM users;'
     pack.finale.solution = 'SELECT name FROM users WHERE id = 99;'
     expect(await checkPack(pack, SQL_TEXT, engineFor)).toEqual([
@@ -94,7 +96,7 @@ describe('checkPack', () => {
   })
 
   it("reports a solution whose result doesn't show what the check expects", async () => {
-    const pack = structuredClone(minimal)
+    const pack = minimalPack()
     pack.finale.check = { answer: 'ann:1' }
     expect(await checkPack(pack, SQL_TEXT, engineFor)).toEqual([
       'finale › check: the solution\'s result doesn\'t show "ann:1". ' +
@@ -103,10 +105,10 @@ describe('checkPack', () => {
   })
 
   it('accepts resultContains values the solution shows, or the check turned off', async () => {
-    const listed = structuredClone(minimal)
+    const listed = minimalPack()
     listed.finale.check = { answer: 'ann:1', resultContains: ['ann'] }
     expect(await checkPack(listed, SQL_TEXT, engineFor)).toEqual([])
-    const off = structuredClone(minimal)
+    const off = minimalPack()
     off.finale.check = { answer: 'ann:1', resultContains: false }
     expect(await checkPack(off, SQL_TEXT, engineFor)).toEqual([])
   })

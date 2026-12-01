@@ -1,10 +1,18 @@
 // Validates a content pack against pack.schema.json plus rules a JSON Schema
 // can't express, and turns errors into readable, author-friendly messages.
 
-import Ajv from 'ajv'
+import Ajv, { type ErrorObject, type ValidateFunction } from 'ajv'
 import schema from '../../public/packs/pack.schema.json'
-import { parseNumber, revealsAnswer } from './answers.js'
-import { CLUE_REF } from './clueRefs.js'
+import { parseNumber, revealsAnswer } from './answers'
+import { CLUE_REF } from './clueRefs'
+import type { AnswerValue, Pack, PackTask } from './types'
+
+type DeepPartial<T> = T extends object ? { [K in keyof T]?: DeepPartial<T[K]> } : T
+// Not yet validated: any field may be missing. Wrong types are caught by the
+// schema, and the rules below guard with typeof / Array.isArray before use.
+type UncheckedPack = DeepPartial<Pack>
+type UncheckedTask = DeepPartial<PackTask>
+type Path = (string | number)[]
 
 export const SUPPORTED_FORMAT_VERSION = 1
 
@@ -13,24 +21,26 @@ const RESERVED_TRACK_IDS = ['hq', 'final']
 // Top-level app pages share the URL space with pack ids (/guide vs /<pack>)
 export const RESERVED_PACK_IDS = ['guide']
 
-let _validate = null
-function getValidator() {
+let _validate: ValidateFunction | null = null
+function getValidator(): ValidateFunction {
   // verbose: errors carry their schema, used for "did you mean" suggestions.
   // allowUnionTypes: `answer` is intentionally text or a number.
   _validate ??= new Ajv({ allErrors: true, verbose: true, allowUnionTypes: true }).compile(schema)
   return _validate
 }
 
-/**
- * @param {unknown} pack  parsed pack.json / bundle
- * @returns {{ valid: boolean, errors: string[] }}
- */
-export function validatePack(pack) {
-  if (!pack || typeof pack !== 'object' || Array.isArray(pack)) {
+/** @param input  parsed pack.json / bundle */
+export function validatePack(input: unknown): { valid: boolean; errors: string[] } {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return { valid: false, errors: ['pack: must be a JSON object'] }
   }
+  const pack = input as UncheckedPack
 
-  if (Number.isInteger(pack.formatVersion) && pack.formatVersion > SUPPORTED_FORMAT_VERSION) {
+  if (
+    typeof pack.formatVersion === 'number' &&
+    Number.isInteger(pack.formatVersion) &&
+    pack.formatVersion > SUPPORTED_FORMAT_VERSION
+  ) {
     return {
       valid: false,
       errors: [
@@ -43,21 +53,21 @@ export function validatePack(pack) {
   // `if` errors only repeat the failing `then` rule beneath them
   const schemaErrors = validate(pack)
     ? []
-    : validate.errors.filter((e) => e.keyword !== 'if').map((e) => formatSchemaError(e, pack))
+    : (validate.errors ?? []).filter((e) => e.keyword !== 'if').map((e) => formatSchemaError(e, pack))
   const errors = [...new Set([...schemaErrors, ...semanticErrors(pack)])]
   return { valid: errors.length === 0, errors }
 }
 
 // ── Rules beyond the schema ───────────────────────────────────────────────────
-function semanticErrors(pack) {
-  const errors = []
+function semanticErrors(pack: UncheckedPack): string[] {
+  const errors: string[] = []
   const tracks = Array.isArray(pack.tracks) ? pack.tracks : []
 
-  if (RESERVED_PACK_IDS.includes(pack.id)) {
+  if (typeof pack.id === 'string' && RESERVED_PACK_IDS.includes(pack.id)) {
     errors.push(`pack: id "${pack.id}" is reserved (it's part of the app's URLs) — choose another`)
   }
 
-  const trackIds = new Map()
+  const trackIds = new Map<string, number>()
   tracks.forEach((track, i) => {
     if (typeof track?.id !== 'string') return
     if (RESERVED_TRACK_IDS.includes(track.id)) {
@@ -74,17 +84,17 @@ function semanticErrors(pack) {
 
   // Task ids are unique across the whole pack (tracks + finale), so progress
   // and evidence can always refer to a task by id alone.
-  const taskIds = new Map()
-  const claim = (id, path) => {
+  const taskIds = new Map<string, Path>()
+  const claim = (id: unknown, path: Path) => {
     if (typeof id !== 'string') return
     if (taskIds.has(id)) {
-      errors.push(`${label(pack, path)}: duplicate task id "${id}" (also used by ${label(pack, taskIds.get(id))})`)
+      errors.push(`${label(pack, path)}: duplicate task id "${id}" (also used by ${label(pack, taskIds.get(id)!)})`)
     } else taskIds.set(id, path)
   }
 
   tracks.forEach((track, ti) => {
     ;(Array.isArray(track?.tasks) ? track.tasks : []).forEach((task, ki) => {
-      const path = ['tracks', ti, 'tasks', ki]
+      const path: Path = ['tracks', ti, 'tasks', ki]
       claim(task?.id, path)
       errors.push(...checkRules(pack, task, path))
     })
@@ -100,14 +110,15 @@ function semanticErrors(pack) {
   return errors
 }
 
-function checkRules(pack, task, path) {
-  const errors = []
+function checkRules(pack: UncheckedPack, task: UncheckedTask | undefined, path: Path): string[] {
+  const errors: string[] = []
   const check = task?.check
   if (!check || check.answer === undefined) return errors
-  const answers = [check.answer, ...(Array.isArray(check.accept) ? check.accept : [])]
+  const answers = [check.answer, ...(Array.isArray(check.accept) ? check.accept : [])] as AnswerValue[]
 
-  if (typeof task.answerPlaceholder === 'string') {
-    const revealed = answers.find((a) => revealsAnswer(task.answerPlaceholder, a))
+  const placeholder = task.answerPlaceholder
+  if (typeof placeholder === 'string') {
+    const revealed = answers.find((a) => revealsAnswer(placeholder, a))
     if (revealed !== undefined) {
       errors.push(`${label(pack, [...path, 'answerPlaceholder'])}: must not reveal the answer ("${revealed}")`)
     }
@@ -126,10 +137,12 @@ function checkRules(pack, task, path) {
 // later in the same track (it could never be found yet). Clues from other tracks
 // are fine: tracks can be played in any order. Hints may not reference clues at
 // all — they guide the query; the prompt names the clues a task needs.
-function clueReferenceErrors(pack, tracks) {
-  const errors = []
-  const owner = new Map() // clue word → { track index, task index }
-  const items = []
+type Position = { ti: number; ki: number }
+
+function clueReferenceErrors(pack: UncheckedPack, tracks: DeepPartial<Pack['tracks']>): string[] {
+  const errors: string[] = []
+  const owner = new Map<string, Position>() // clue word → { track index, task index }
+  const items: [UncheckedTask | undefined, Path, Position | null][] = []
   tracks.forEach((track, ti) => {
     ;(Array.isArray(track?.tasks) ? track.tasks : []).forEach((task, ki) => {
       if (typeof task?.clue?.word === 'string') owner.set(task.clue.word, { ti, ki })
@@ -139,11 +152,11 @@ function clueReferenceErrors(pack, tracks) {
   if (pack.finale && typeof pack.finale === 'object') items.push([pack.finale, ['finale'], null])
 
   for (const [task, path, pos] of items) {
-    const fields = [
+    const fields: [string, unknown][] = [
       ['story', task?.story],
       ['prompt', task?.prompt],
       ['clue › evidence', task?.clue?.evidence],
-      ...(Array.isArray(task?.hints) ? task.hints.map((h, i) => [`hints[${i}]`, h]) : []),
+      ...(Array.isArray(task?.hints) ? task.hints.map((h, i): [string, unknown] => [`hints[${i}]`, h]) : []),
     ]
     for (const [field, text] of fields) {
       if (typeof text !== 'string') continue
@@ -170,27 +183,28 @@ function clueReferenceErrors(pack, tracks) {
 // ── Error formatting ──────────────────────────────────────────────────────────
 
 // Turns ['tracks', 0, 'tasks', 2, 'hints'] into `tracks[0] (basic) › tasks[2] (count-shell-accounts) › hints`
-function label(pack, segments) {
+function label(pack: UncheckedPack, segments: Path): string {
   if (!segments.length) return 'pack'
-  const parts = []
-  let node = pack
+  const parts: string[] = []
+  let node: unknown = pack
   for (const seg of segments) {
-    node = node?.[seg]
+    node = (node as Record<string | number, unknown> | undefined)?.[seg]
     if (typeof seg === 'number') {
-      const id = typeof node?.id === 'string' ? ` (${node.id})` : ''
-      parts[parts.length - 1] += `[${seg}]${id}`
+      const id = (node as { id?: unknown } | undefined)?.id
+      const suffix = typeof id === 'string' ? ` (${id})` : ''
+      parts[parts.length - 1] += `[${seg}]${suffix}`
     } else parts.push(seg)
   }
   return parts.join(' › ')
 }
 
-const pathSegments = (instancePath) =>
+const pathSegments = (instancePath: string): Path =>
   instancePath
     .split('/')
     .slice(1)
     .map((s) => (/^\d+$/.test(s) ? Number(s) : s.replace(/~1/g, '/').replace(/~0/g, '~')))
 
-const TYPE_NAMES = {
+const TYPE_NAMES: Record<string, string> = {
   string: 'text',
   number: 'a number',
   integer: 'a whole number',
@@ -198,9 +212,10 @@ const TYPE_NAMES = {
   array: 'a list',
   object: 'an object',
 }
-const typeName = (t) => (Array.isArray(t) ? t.map((x) => TYPE_NAMES[x] ?? x).join(' or ') : (TYPE_NAMES[t] ?? t))
+const typeName = (t: string | string[]) =>
+  Array.isArray(t) ? t.map((x) => TYPE_NAMES[x] ?? x).join(' or ') : (TYPE_NAMES[t] ?? t)
 
-function patternMessage(pattern) {
+function patternMessage(pattern: string): string {
   if (pattern.startsWith('^[a-z0-9]+'))
     return 'must be lowercase letters, numbers and single hyphens, e.g. "count-shell-accounts"'
   if (pattern.includes('\\.sql$')) return 'must be a .sql file name next to pack.json, e.g. "database.sql"'
@@ -208,7 +223,7 @@ function patternMessage(pattern) {
   return `must match ${pattern}`
 }
 
-function formatSchemaError(err, pack) {
+function formatSchemaError(err: ErrorObject, pack: UncheckedPack): string {
   const segs = pathSegments(err.instancePath)
   const where = label(pack, segs)
   const p = err.params
@@ -229,7 +244,7 @@ function formatSchemaError(err, pack) {
     case 'maxItems': {
       const s = err.parentSchema
       if (s?.minItems !== undefined && s?.maxItems !== undefined) {
-        return `${where}: must have ${s.minItems}–${s.maxItems} items (has ${err.data?.length ?? 0})`
+        return `${where}: must have ${s.minItems}–${s.maxItems} items (has ${(err.data as unknown[] | undefined)?.length ?? 0})`
       }
       return err.keyword === 'minItems'
         ? `${where}: must have at least ${p.limit} item${p.limit === 1 ? '' : 's'}`
@@ -243,7 +258,7 @@ function formatSchemaError(err, pack) {
     case 'pattern':
       return `${where}: ${patternMessage(p.pattern)}`
     case 'enum':
-      return `${where}: must be one of ${p.allowedValues.map((v) => `"${v}"`).join(', ')}`
+      return `${where}: must be one of ${p.allowedValues.map((v: unknown) => `"${v}"`).join(', ')}`
     case 'minimum':
       return `${where}: must be at least ${p.limit}`
     case 'const':
@@ -257,8 +272,8 @@ function formatSchemaError(err, pack) {
 }
 
 // Suggest a known field for a likely typo (edit distance ≤ 2, e.g. "hint" → "hints")
-function closest(word, candidates) {
-  let best = null
+function closest(word: string, candidates: string[]): string | null {
+  let best: string | null = null
   let bestDist = 3
   for (const c of candidates) {
     const d = editDistance(word.toLowerCase(), c.toLowerCase())
@@ -270,7 +285,7 @@ function closest(word, candidates) {
   return best
 }
 
-function editDistance(a, b) {
+function editDistance(a: string, b: string): number {
   const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
   for (let j = 1; j <= b.length; j++) dp[0][j] = j
   for (let i = 1; i <= a.length; i++) {
