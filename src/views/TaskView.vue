@@ -119,7 +119,7 @@
         <div class="assist-col">
           <button class="assist-toggle hint-toggle" @click="toggleHint">
             {{ hintOpen ? '▼ Hide Hint' : '▸ Show Hint' }}
-            <span v-if="hintIndex > 0" class="hint-cnt">({{ hintIndex }}/{{ task.hints.length }})</span>
+            <span v-if="hintIndex > 0" class="hint-cnt">({{ hintIndex + 1 }}/{{ task.hints.length }})</span>
           </button>
           <div v-if="hintOpen" class="assist-panel hint-panel">
             <pre v-if="isCode(currentHint)" class="hint-code"><ClueText :text="currentHint" /></pre>
