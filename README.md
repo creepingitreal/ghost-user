@@ -75,7 +75,8 @@ src/
 ├── stores/                  # Pinia: pack, progress, timer, sound, theme
 ├── views/                   # Splash, HQ (home), Task, Final
 ├── components/              # Results table, evidence list, modals, navigation
-└── router/                  # Routes, pack loading from the URL, unlock guard, legacy #/ redirects
+├── router/                  # Routes, pack loading from the URL, unlock guard, legacy #/ redirects
+└── test-utils/              # Helpers shared by the unit tests (in-memory storage)
 
 vite-plugins/
 ├── packs-index.js           # Generates packs/index.json from public/packs/*/pack.json

@@ -61,20 +61,36 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import '../assets/splash-view.css'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePackStore } from '../stores/packStore'
 import { useProgressStore, loadProgress } from '../stores/progressStore'
 import PackDropZone from '../components/PackDropZone.vue'
+import type { Pack } from '../packs/types'
+
+type CaseTone = 'new' | 'progress' | 'solved'
+
+interface CaseCard extends Partial<Omit<Pack['meta'], 'title' | 'description'>> {
+  key: string
+  id: string
+  title: string
+  description: string
+  teaser?: string
+  taskCount?: number
+  custom: boolean
+  current: boolean
+  /** A dropped pack using a built-in pack's id. */
+  replaces?: boolean
+}
 
 const router = useRouter()
 const packStore = usePackStore()
 const progressStore = useProgressStore()
 const busy = ref(false)
 const loadError = ref('')
-const canvas = ref(null)
+const canvas = ref<HTMLCanvasElement | null>(null)
 const ready = ref(false)
 const leaving = ref(false)
 
@@ -89,18 +105,19 @@ const ascii = [
   '',
 ].join('\n')
 
-let raf
+let raf = 0
 function initRain() {
   const c = canvas.value
   if (!c) return
   c.width = window.innerWidth
   c.height = window.innerHeight
   const ctx = c.getContext('2d')
+  if (!ctx) return
   const cols = Math.floor(c.width / 18)
   const drops = Array.from({ length: cols }, () => Math.random() * -60)
   const chars = '01アカサGHOST░▒▓◆'
 
-  function draw() {
+  const draw = () => {
     ctx.fillStyle = 'rgba(10,10,10,0.16)'
     ctx.fillRect(0, 0, c.width, c.height)
     ctx.font = '13px "Share Tech Mono", monospace'
@@ -120,9 +137,8 @@ function initRain() {
 // ── Case cards: built-in packs, plus a dropped pack for this session ─────────
 const cases = computed(() => {
   const active = packStore.pack
-  const cards = packStore.index.map((entry) => ({
+  const cards = packStore.index.map((entry): CaseCard => ({
     key: entry.id,
-    id: entry.id,
     ...entry,
     custom: false,
     current: !packStore.isCustom && active?.id === entry.id,
@@ -138,7 +154,7 @@ const cases = computed(() => {
       current: true,
     })
   }
-  const customs = packStore.customs.map((custom) => ({
+  const customs = packStore.customs.map((custom): CaseCard => ({
     key: `custom:${custom.id}`,
     id: custom.id,
     ...custom.meta,
@@ -154,9 +170,13 @@ const cases = computed(() => {
 
 // Progress summary for a card, from that pack's saved progress
 // Open button text by status tone (colours in splash-view.css)
-const OPEN_LABELS = { new: '[ OPEN CASE ]', progress: '[ CONTINUE CASE ]', solved: '[ CASE CLOSED ]' }
+const OPEN_LABELS: Record<CaseTone, string> = {
+  new: '[ OPEN CASE ]',
+  progress: '[ CONTINUE CASE ]',
+  solved: '[ CASE CLOSED ]',
+}
 
-function statusFor(c) {
+function statusFor(c: CaseCard): { label: string; tone: CaseTone } {
   // The pack in play reads the live store, so the card updates immediately
   const saved = c.current ? progressStore.$state : loadProgress(c.id)
   const solved = Object.values(saved.tracks ?? {}).reduce(
@@ -172,10 +192,10 @@ function statusFor(c) {
 function enter() {
   if (leaving.value) return
   leaving.value = true
-  setTimeout(() => router.push({ name: 'home', params: { pack: packStore.pack.id } }), 400)
+  setTimeout(() => router.push({ name: 'home', params: { pack: packStore.pack!.id } }), 400)
 }
 
-async function openCase(c) {
+async function openCase(c: CaseCard) {
   loadError.value = ''
   if (c.custom) {
     if (!c.current) packStore.openCustom(c.id)
@@ -186,7 +206,7 @@ async function openCase(c) {
     try {
       await packStore.openBuiltin(c.id)
     } catch (e) {
-      loadError.value = e.message
+      loadError.value = (e as Error).message
       return
     } finally {
       busy.value = false
@@ -195,7 +215,7 @@ async function openCase(c) {
   enter()
 }
 
-function onCustomLoaded(bundle) {
+function onCustomLoaded(bundle: Pack) {
   packStore.addCustom(bundle)
   enter()
 }

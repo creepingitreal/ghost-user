@@ -35,21 +35,22 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 // Drop / choose a content pack; checks it fully, then emits the bundle (SQL inlined).
 import '../assets/drop-zone.css'
 import { ref } from 'vue'
 import { readDataTransfer, readFileList } from '../packs/readFiles'
-import { assemblePack, checkPack, toBundle } from '../packs/loadPack'
+import { assemblePack, checkPack, toBundle, type PackFile } from '../packs/loadPack'
+import type { Pack } from '../packs/types'
 import { buildEngine } from '../composables/useDb'
 
-const emit = defineEmits(['loaded'])
+const emit = defineEmits<{ loaded: [bundle: Pack] }>()
 
 const dragOver = ref(false)
 const checking = ref(false)
-const errors = ref([])
+const errors = ref<string[]>([])
 
-async function handle(readFiles) {
+async function handle(readFiles: () => Promise<PackFile[]>) {
   dragOver.value = false
   errors.value = []
   checking.value = true
@@ -60,7 +61,7 @@ async function handle(readFiles) {
       errors.value = assembleErrors
       return
     }
-    if (sql === null) {
+    if (typeof sql !== 'string') {
       errors.value = ['database: add "file": "database.sql" (and drop that file) or inline the SQL as "sql".']
       return
     }
@@ -71,19 +72,22 @@ async function handle(readFiles) {
       return
     }
 
-    emit('loaded', toBundle(pack, sql))
+    // checkPack found no problems, so the pack is valid
+    emit('loaded', toBundle(pack as Pack, sql))
   } catch (e) {
-    errors.value = [`Couldn't read the files: ${e.message}`]
+    errors.value = [`Couldn't read the files: ${(e as Error).message}`]
   } finally {
     checking.value = false
   }
 }
 
-const onDrop = (e) => handle(() => readDataTransfer(e.dataTransfer))
-const onPick = (e) => {
-  const list = e.target.files
+// Drop events always carry a DataTransfer
+const onDrop = (e: DragEvent) => handle(() => readDataTransfer(e.dataTransfer as DataTransfer))
+const onPick = (e: Event) => {
+  const input = e.target as HTMLInputElement
+  const list = [...(input.files ?? [])]
   handle(() => readFileList(list)).finally(() => {
-    e.target.value = ''
+    input.value = ''
   })
 }
 </script>

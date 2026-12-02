@@ -10,13 +10,13 @@ When a section is finished, move it under **Completed** at the bottom.
 
 ## P4 — Code quality
 
-- [ ] Migrate to TypeScript (or add JSDoc types for Pack / Task / Progress models). Full migration of `src/` (tests included), `strict: true`; `e2e/`, `vite-plugins/` and configs stay JS.
+- [x] Migrate to TypeScript (or add JSDoc types for Pack / Task / Progress models). Full migration of `src/` (tests included), `strict: true`; `e2e/`, `vite-plugins/` and configs stay JS.
   - [x] Tooling: `typescript`, `vue-tsc`, `@vue/eslint-config-typescript`; `npm run typecheck` in CI.
   - [x] Shared model types ([types.ts](../src/packs/types.ts)) + `packs/`.
   - [x] `engine/`.
   - [x] `stores/`.
   - [x] Router, guide, composables, `main`.
-  - [ ] Components and views (`<script setup lang="ts">`); then drop `allowJs` and JS script support in ESLint.
+  - [x] Components and views (`<script setup lang="ts">`, typed props and emits); `allowJs` and JS script support in ESLint removed.
 - [x] Add ESLint + Prettier with `lint` and `format` scripts in [package.json](../package.json).
   - [x] ESLint (`npm run lint`, recommended JS + Vue rules; layout rules left to Prettier).
   - [x] Prettier (`npm run format`, `npm run format:check`; 2-space, 120 wide, no semicolons, single quotes) with `eslint-config-prettier` so ESLint leaves layout alone.

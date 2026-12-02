@@ -40,26 +40,20 @@
   </span>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { usePackStore } from '../stores/packStore'
 
-const props = defineProps({
-  // The page has work that leaving would lose (e.g. a typed query): ask first
-  unsaved: {
-    type: Boolean,
-    default: false,
-  },
-  label: {
-    type: String,
-    default: null,
-  },
-  btnClass: {
-    type: String,
-    default: '',
-  },
-})
+const props = withDefaults(
+  defineProps<{
+    /** The page has work that leaving would lose (e.g. a typed query): ask first. */
+    unsaved?: boolean
+    label?: string | null
+    btnClass?: string
+  }>(),
+  { unsaved: false, label: null, btnClass: '' },
+)
 
 const router = useRouter()
 const route = useRoute()

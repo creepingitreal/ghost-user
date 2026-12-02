@@ -19,23 +19,32 @@
   </Teleport>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import '../assets/confirm-modal.css'
 import { ref, watch, nextTick, onUnmounted } from 'vue'
 
-const props = defineProps({
-  open: { type: Boolean, default: false },
-  title: { type: String, default: 'RESET PROGRESS?' },
-  message: { type: String, default: 'Are you sure you want to reset progress?' },
-  detail: { type: String, default: '' },
-  confirmLabel: { type: String, default: 'RESET PROGRESS' },
-})
+const props = withDefaults(
+  defineProps<{
+    open?: boolean
+    title?: string
+    message?: string
+    detail?: string
+    confirmLabel?: string
+  }>(),
+  {
+    open: false,
+    title: 'RESET PROGRESS?',
+    message: 'Are you sure you want to reset progress?',
+    detail: '',
+    confirmLabel: 'RESET PROGRESS',
+  },
+)
 
-const emit = defineEmits(['confirm', 'cancel'])
+const emit = defineEmits<{ confirm: []; cancel: [] }>()
 
-const cancelBtn = ref(null)
+const cancelBtn = ref<HTMLButtonElement | null>(null)
 
-function onKeydown(e) {
+function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape') emit('cancel')
 }
 

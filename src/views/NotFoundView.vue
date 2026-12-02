@@ -16,7 +16,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import '../assets/not-found.css'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
@@ -29,11 +29,11 @@ const packStore = usePackStore()
 const address = computed(() => `${import.meta.env.BASE_URL.replace(/\/$/, '')}${route.fullPath}`)
 
 // A pack the player can be sent to: the one named in the URL, if it exists
-const packTitle = (id) => {
+const packTitle = (id: string | null) => {
   if (packStore.pack?.id === id) return packStore.meta.title
   return packStore.index.find((e) => e.id === id)?.title ?? packStore.customs.find((p) => p.id === id)?.meta.title
 }
-const firstSegment = computed(() => [].concat(route.params.pathMatch ?? [])[0])
+const firstSegment = computed(() => ([] as string[]).concat(route.params.pathMatch ?? [])[0])
 const hqPack = computed(() => {
   const id = notFound.kind && notFound.kind !== 'pack' ? notFound.pack : firstSegment.value
   const title = id && packTitle(id)
@@ -47,7 +47,7 @@ const message = computed(() => {
     case 'track':
       return `“${packTitle(notFound.pack)}” has no track called “${notFound.track}”.`
     case 'task': {
-      const track = packStore.track(notFound.track)
+      const track = notFound.track ? packStore.track(notFound.track) : null
       return `The ${track?.title ?? notFound.track} track has no task called “${notFound.task}”.`
     }
     default:

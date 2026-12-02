@@ -100,7 +100,7 @@
             <div class="complete-msg" :class="{ 'adv-complete-msg': track.alt }">✓ All tasks solved</div>
             <div class="complete-actions">
               <router-link
-                :to="{ name: 'task', params: { pack: packStore.pack.id, track: track.id, task: track.tasks[0].id } }"
+                :to="{ name: 'task', params: { pack: packStore.pack!.id, track: track.id, task: track.tasks[0].id } }"
                 class="track-btn"
                 :class="track.alt ? 'adv-btn' : 'basic-btn'"
               >
@@ -121,7 +121,7 @@
       </div>
 
       <div class="home-footer">
-        <router-link v-if="allComplete" :to="{ name: 'final', params: { pack: packStore.pack.id } }" class="final-link"
+        <router-link v-if="allComplete" :to="{ name: 'final', params: { pack: packStore.pack!.id } }" class="final-link"
           >▶ Open the Final Debrief</router-link
         >
         <template v-else
@@ -145,7 +145,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import '../assets/home-view.css'
 import { ref, computed } from 'vue'
 import { useProgressStore } from '../stores/progressStore'
@@ -153,6 +153,7 @@ import { useTimerStore } from '../stores/timerStore'
 import { usePackStore } from '../stores/packStore'
 import { resumeTask } from '../packs/packModel'
 import ConfirmModal from '../components/ConfirmModal.vue'
+import type { PackStat } from '../packs/types'
 
 const progressStore = useProgressStore()
 const timerStore = useTimerStore()
@@ -171,8 +172,8 @@ const ascii = [
   '',
 ].join('\n')
 
-const descOpen = ref({})
-function toggleDesc(id) {
+const descOpen = ref<Record<string, boolean>>({})
+function toggleDesc(id: string) {
   descOpen.value[id] = !descOpen.value[id]
 }
 
@@ -180,7 +181,7 @@ const briefingParagraphs = computed(() => ui.value.briefing.body.split(/\n\s*\n/
 
 const caseSolved = computed(() => progressStore.isCaseSolved())
 
-function statClass(stat) {
+function statClass(stat: PackStat) {
   if (caseSolved.value && stat.resolvedValue) return 'resolved-val'
   return stat.tone ?? ''
 }
@@ -196,7 +197,7 @@ const trackCards = computed(() =>
       solved,
       total: track.tasks.length,
       complete: solved === track.tasks.length,
-      startRoute: { name: 'task', params: { pack: packStore.pack.id, track: track.id, task: resume.id } },
+      startRoute: { name: 'task', params: { pack: packStore.pack!.id, track: track.id, task: resume.id } },
     }
   }),
 )
@@ -205,7 +206,7 @@ const allComplete = computed(() => trackCards.value.every((t) => t.complete))
 
 // ── Reset ─────────────────────────────────────────────────────────────────────
 // pendingReset: null (closed) | track id | 'all'
-const pendingReset = ref(null)
+const pendingReset = ref<string | null>(null)
 
 const hasAnyProgress = computed(() => trackCards.value.some((t) => t.solved > 0) || caseSolved.value)
 
@@ -213,11 +214,11 @@ const resetDetail = computed(() => {
   if (pendingReset.value === 'all') {
     return 'All progress across every track, collected clues and the case status will be cleared.'
   }
-  const title = packStore.track(pendingReset.value)?.title ?? 'this'
+  const title = (pendingReset.value && packStore.track(pendingReset.value)?.title) || 'this'
   return `All ${title} track tasks and clues will be cleared and you'll restart from Task 1.`
 })
 
-function confirmReset(scope) {
+function confirmReset(scope: string) {
   pendingReset.value = scope
 }
 
@@ -226,7 +227,8 @@ function doReset() {
     progressStore.reset()
     timerStore.reset()
   } else {
-    progressStore.reset(pendingReset.value)
+    // The modal only confirms while a reset is pending
+    progressStore.reset(pendingReset.value!)
   }
   pendingReset.value = null
 }

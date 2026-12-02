@@ -15,16 +15,14 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 // A file shown in full with copy and download buttons; the text is saved exactly as given.
 import { ref, computed } from 'vue'
 import { highlightJson, highlightSql } from '../guide/renderGuide'
 import { downloadText } from '../packs/readFiles'
 
-const props = defineProps({
-  filename: { type: String, required: true },
-  text: { type: String, required: true },
-  language: { type: String, default: 'json' },
+const props = withDefaults(defineProps<{ filename: string; text: string; language?: 'json' | 'sql' }>(), {
+  language: 'json',
 })
 
 const html = computed(() => (props.language === 'sql' ? highlightSql : highlightJson)(props.text))

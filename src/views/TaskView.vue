@@ -276,7 +276,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import '../assets/task-view.css'
 import ResultsTable from '../components/ResultsTable.vue'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
@@ -293,6 +293,8 @@ import ClueText from '../components/ClueText.vue'
 import EvidenceList from '../components/EvidenceList.vue'
 import { useEvidence } from '../composables/useEvidence'
 import { resultShowsAnswer } from '../packs/answers'
+import { routeParam } from '../router/params'
+import type { ResultSet } from '../engine/types'
 
 const db = useDb()
 const router = useRouter()
@@ -303,13 +305,14 @@ const timerStore = useTimerStore()
 const theme = useThemeStore()
 
 const packStore = usePackStore()
-const mode = computed(() => route.params.track)
-const track = computed(() => packStore.track(mode.value))
+// The route guard only opens this page for a real track and task (router/index.ts)
+const mode = computed(() => routeParam(route.params.track) ?? '')
+const track = computed(() => packStore.track(mode.value)!)
 const tasks = computed(() => track.value?.tasks ?? [])
 const totalTasks = computed(() => tasks.value.length)
 
 const currentIndex = computed(() => {
-  const idx = tasks.value.findIndex((t) => t.id === route.params.task)
+  const idx = tasks.value.findIndex((t) => t.id === routeParam(route.params.task))
   return idx >= 0 ? idx : 0
 })
 const task = computed(() => tasks.value[currentIndex.value])
@@ -339,8 +342,8 @@ const sqlInput = ref('')
 const userAnswer = ref('')
 // Typed work on an unsolved task is lost on leaving; solved tasks are already saved
 const hasUnsavedWork = computed(() => !taskSolved.value && !!(sqlInput.value.trim() || userAnswer.value.trim()))
-const queryResult = ref(null)
-const queryError = ref(null)
+const queryResult = ref<ResultSet[] | null>(null)
+const queryError = ref<string | null>(null)
 const wrongFeedback = ref('')
 const running = ref(false)
 const editorFocused = ref(false)
@@ -349,7 +352,7 @@ const storyCollapsed = ref(false)
 const attemptCount = ref(0)
 const wasAssisted = ref(false)
 const resultMissing = ref(false)
-const editorEl = ref(null)
+const editorEl = ref<HTMLTextAreaElement | null>(null)
 
 // Hints
 const hintOpen = ref(false)
@@ -366,7 +369,7 @@ const { clues, earnedCount } = useEvidence()
 const schemaQueries = ref(['SHOW TABLES;'])
 db.exec('SHOW TABLES')
   .then((res) => {
-    const tables = (res[0]?.values ?? []).map((r) => r[0])
+    const tables = (res[0]?.values ?? []).map((r) => String(r[0]))
     schemaQueries.value = [...tables.map((t) => `DESCRIBE ${t};`), 'SHOW TABLES;']
   })
   .catch(() => {})
@@ -379,12 +382,12 @@ const resultSummary = computed(() => {
   return `${n} row${n === 1 ? '' : 's'}`
 })
 
-function isCode(h) {
+function isCode(h: string) {
   return h.includes('\n') || /^(SELECT|WITH|DESCRIBE|SHOW)\b/i.test(h.trim())
 }
 
 // ── Actions ───────────────────────────────────────────────────────────────────
-function injectQuery(q) {
+function injectQuery(q: string) {
   sqlInput.value = q
   showSchema.value = false
   hintOpen.value = false
@@ -409,7 +412,7 @@ async function runQuery() {
   try {
     queryResult.value = await db.exec(sqlInput.value)
   } catch (e) {
-    queryError.value = e.message
+    queryError.value = (e as Error).message
   } finally {
     running.value = false
   }
@@ -470,10 +473,10 @@ function nextTask() {
 }
 
 // ── Progress-bar node menu ────────────────────────────────────────────────────
-const nodeMenu = ref(null) // index of the node whose menu is open
-const resetFromIndex = ref(null) // index awaiting reset confirmation
+const nodeMenu = ref<number | null>(null) // index of the node whose menu is open
+const resetFromIndex = ref<number | null>(null) // index awaiting reset confirmation
 
-function onNodeClick(i) {
+function onNodeClick(i: number) {
   if (progressStore.isSolved(mode.value, tasks.value[i].id)) {
     nodeMenu.value = nodeMenu.value === i ? null : i
   } else {
@@ -481,12 +484,12 @@ function onNodeClick(i) {
   }
 }
 
-function viewTask(i) {
+function viewTask(i: number) {
   nodeMenu.value = null
   navigateTo(i)
 }
 
-function askResetFrom(i) {
+function askResetFrom(i: number) {
   nodeMenu.value = null
   resetFromIndex.value = i
 }
@@ -502,6 +505,7 @@ const resetFromDetail = computed(() => {
 
 function confirmResetFrom() {
   const fromIndex = resetFromIndex.value
+  if (fromIndex === null) return
   const target = tasks.value[fromIndex]
   resetFromIndex.value = null
   progressStore.resetTasks(
@@ -516,7 +520,7 @@ function confirmResetFrom() {
 const closeNodeMenu = () => {
   nodeMenu.value = null
 }
-const onKeydown = (e) => {
+const onKeydown = (e: KeyboardEvent) => {
   if (e.key === 'Escape') closeNodeMenu()
 }
 onMounted(() => {
@@ -528,11 +532,11 @@ onUnmounted(() => {
   document.removeEventListener('keydown', onKeydown)
 })
 
-function goToTask(taskId) {
+function goToTask(taskId: string) {
   router.push({ name: 'task', params: { pack: route.params.pack, track: mode.value, task: taskId } })
 }
 
-function navigateTo(index) {
+function navigateTo(index: number) {
   const target = tasks.value[index]
   if (progressStore.isSolved(mode.value, target.id) || index <= currentIndex.value) {
     goToTask(target.id)

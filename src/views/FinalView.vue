@@ -7,42 +7,44 @@
     <transition name="stage" mode="out-in">
       <!-- ── TRACK COMPLETE — intermediate screen ── -->
       <div v-if="stage === 'track-complete'" key="track-complete" class="debrief">
-        <div class="db-header">
-          <div class="eyebrow">{{ caseTitle }} // {{ completedTrack.title.toUpperCase() }} TRACK COMPLETE</div>
-          <h1 class="db-title green">{{ completedTrack.completion.title }}</h1>
-          <p class="db-sub">{{ completedTrack.completion.body }}</p>
-        </div>
+        <template v-if="completedTrack">
+          <div class="db-header">
+            <div class="eyebrow">{{ caseTitle }} // {{ completedTrack.title.toUpperCase() }} TRACK COMPLETE</div>
+            <h1 class="db-title green">{{ completedTrack.completion.title }}</h1>
+            <p class="db-sub">{{ completedTrack.completion.body }}</p>
+          </div>
 
-        <div class="evidence-block">
-          <div class="evidence-label">EVIDENCE COLLECTED — {{ completedTrack.title.toUpperCase() }}</div>
-          <EvidenceList :clues="trackClues" />
-        </div>
+          <div class="evidence-block">
+            <div class="evidence-label">EVIDENCE COLLECTED — {{ completedTrack.title.toUpperCase() }}</div>
+            <EvidenceList :clues="trackClues" />
+          </div>
 
-        <div class="cipher">
-          <span class="cipher-label">WHAT COMES NEXT</span>
-          <template v-if="!nextTrack">
-            Every track is complete. The Final Debrief is open — use the evidence to answer the last question.
-          </template>
-          <template v-else>
-            Next up: the {{ nextTrack.title }} track. {{ nextTrack.description }}
-            Complete every track to unlock the Final Debrief.
-          </template>
-        </div>
+          <div class="cipher">
+            <span class="cipher-label">WHAT COMES NEXT</span>
+            <template v-if="!nextTrack">
+              Every track is complete. The Final Debrief is open — use the evidence to answer the last question.
+            </template>
+            <template v-else>
+              Next up: the {{ nextTrack.title }} track. {{ nextTrack.description }}
+              Complete every track to unlock the Final Debrief.
+            </template>
+          </div>
 
-        <div class="input-section">
-          <button
-            v-if="!nextTrack"
-            class="sub-btn"
-            @click="router.push({ name: 'final', params: { pack: route.params.pack } })"
-          >
-            [ OPEN FINAL DEBRIEF → ]
-          </button>
-          <button v-else class="sub-btn" @click="goTrack(nextTrack)">
-            [ {{ nextTrackStarted ? 'CONTINUE' : 'BEGIN' }} {{ nextTrack.title.toUpperCase() }} TRACK → ]
-          </button>
-        </div>
+          <div class="input-section">
+            <button
+              v-if="!nextTrack"
+              class="sub-btn"
+              @click="router.push({ name: 'final', params: { pack: route.params.pack } })"
+            >
+              [ OPEN FINAL DEBRIEF → ]
+            </button>
+            <button v-else class="sub-btn" @click="goTrack(nextTrack)">
+              [ {{ nextTrackStarted ? 'CONTINUE' : 'BEGIN' }} {{ nextTrack.title.toUpperCase() }} TRACK → ]
+            </button>
+          </div>
 
-        <BackToHQ btn-class="back-link-btn" />
+          <BackToHQ btn-class="back-link-btn" />
+        </template>
       </div>
 
       <!-- ── FINAL DEBRIEF — find the insider ── -->
@@ -178,7 +180,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import '../assets/final-view.css'
 import { ref, computed, watch, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -193,6 +195,9 @@ import ClueText from '../components/ClueText.vue'
 import ResultsTable from '../components/ResultsTable.vue'
 import { useEvidence } from '../composables/useEvidence'
 import { useDb } from '../composables/useDb'
+import { routeParam } from '../router/params'
+import type { ResultSet } from '../engine/types'
+import type { Track } from '../packs/types'
 
 const route = useRoute()
 const router = useRouter()
@@ -204,36 +209,35 @@ const finale = computed(() => packStore.finale)
 const caseTitle = computed(() => packStore.meta.title.toUpperCase())
 
 // /final/<track> shows that track's completion screen; /final is the debrief
-const stageFor = (mode) => (mode ? 'track-complete' : 'debrief')
-const stage = ref(stageFor(route.params.track))
-watch(
-  () => route.params.track,
-  (track) => {
-    if (stage.value !== 'victory') stage.value = stageFor(track)
-  },
-)
+type Stage = 'track-complete' | 'debrief' | 'victory'
+const trackParam = computed(() => routeParam(route.params.track))
+const stageFor = (mode?: string): Stage => (mode ? 'track-complete' : 'debrief')
+const stage = ref<Stage>(stageFor(trackParam.value))
+watch(trackParam, (track) => {
+  if (stage.value !== 'victory') stage.value = stageFor(track)
+})
 
-const completedTrack = computed(() => packStore.track(route.params.track))
-const trackDone = (t) => t.tasks.every((task) => progressStore.isSolved(t.id, task.id))
+const completedTrack = computed(() => (trackParam.value ? packStore.track(trackParam.value) : null))
+const trackDone = (t: Track) => t.tasks.every((task) => progressStore.isSolved(t.id, task.id))
 const nextTrack = computed(() => packStore.tracks.find((t) => !trackDone(t)) ?? null)
 const nextTrackStarted = computed(() => !!nextTrack.value && progressStore.countSolved(nextTrack.value.id) > 0)
 
-function goTrack(track) {
+function goTrack(track: Track) {
   const resume = resumeTask(track, progressStore.isSolved)
   router.push({ name: 'task', params: { pack: route.params.pack, track: track.id, task: resume.id } })
 }
 
 // ── Evidence ──────────────────────────────────────────────────────────────────
 const { clues, earnedCount } = useEvidence()
-const trackClues = computed(() => clues.value.filter((c) => c.mode === route.params.track))
+const trackClues = computed(() => clues.value.filter((c) => c.mode === trackParam.value))
 
 // ── SQL editor ────────────────────────────────────────────────────────────────
 const db = useDb()
 const sqlInput = ref('')
-const queryResult = ref(null)
-const queryError = ref(null)
+const queryResult = ref<ResultSet[] | null>(null)
+const queryError = ref<string | null>(null)
 const running = ref(false)
-const editorEl = ref(null)
+const editorEl = ref<HTMLTextAreaElement | null>(null)
 
 async function runQuery() {
   if (!sqlInput.value.trim() || running.value) return
@@ -245,7 +249,7 @@ async function runQuery() {
   try {
     queryResult.value = await db.exec(sqlInput.value)
   } catch (e) {
-    queryError.value = e.message
+    queryError.value = (e as Error).message
   } finally {
     running.value = false
   }
@@ -257,7 +261,7 @@ const hintIndex = ref(0)
 const solutionOpen = ref(false)
 const assisted = ref(false)
 const currentHint = computed(() => finale.value.hints[hintIndex.value] ?? '')
-const isCode = (h) => h.includes('\n') || /^(SELECT|WITH|DESCRIBE|SHOW)\b/i.test(h.trim())
+const isCode = (h: string) => h.includes('\n') || /^(SELECT|WITH|DESCRIBE|SHOW)\b/i.test(h.trim())
 
 function toggleHint() {
   hintOpen.value = !hintOpen.value
@@ -321,8 +325,8 @@ function backToEditor() {
 }
 
 // ── Matrix rain ───────────────────────────────────────────────────────────────
-const matrixCanvas = ref(null)
-let raf
+const matrixCanvas = ref<HTMLCanvasElement | null>(null)
+let raf = 0
 
 function startMatrix() {
   const c = matrixCanvas.value
@@ -330,11 +334,12 @@ function startMatrix() {
   c.width = window.innerWidth
   c.height = window.innerHeight
   const ctx = c.getContext('2d')
+  if (!ctx) return
   const cols = Math.floor(c.width / 16)
   const drops = Array.from({ length: cols }, () => Math.random() * -80)
   const chars = '01アイウGHOSTUSER░▒▓◆SQL'
 
-  function draw() {
+  const draw = () => {
     ctx.fillStyle = 'rgba(0,5,0,0.05)'
     ctx.fillRect(0, 0, c.width, c.height)
     ctx.font = '14px "Share Tech Mono", monospace'

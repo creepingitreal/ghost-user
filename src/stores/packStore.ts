@@ -62,9 +62,11 @@ export const usePackStore = defineStore('pack', {
 
   getters: {
     tracks: (state): Track[] => (state.pack ? buildTracks(state.pack) : []),
-    finale: (state) => state.pack?.finale ?? null,
-    ui: (state) => state.pack?.ui ?? null,
-    meta: (state) => state.pack?.meta ?? null,
+    // The app mounts only once a pack is loaded (main.ts awaits restore()), so screens
+    // can rely on these. Before that they are null at runtime, as they always were.
+    finale: (state) => (state.pack?.finale ?? null) as Pack['finale'],
+    ui: (state) => (state.pack?.ui ?? null) as Pack['ui'],
+    meta: (state) => (state.pack?.meta ?? null) as Pack['meta'],
     isCustom: (state) => state.source === 'custom',
     // A dropped pack using a built-in pack's id replaces it for the session
     replacesBuiltin: (state) => state.source === 'custom' && state.index.some((e) => e.id === state.pack?.id),

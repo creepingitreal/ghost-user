@@ -33,16 +33,15 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import '../assets/results-table.css'
+import type { ResultSet } from '../engine/types'
 
-defineProps({
-  results: { type: Array, default: () => [] },
-})
+withDefaults(defineProps<{ results?: ResultSet[] }>(), { results: () => [] })
 
-const rowCount = (set) => `${set.values.length} row${set.values.length === 1 ? '' : 's'}`
+const rowCount = (set: ResultSet) => `${set.values.length} row${set.values.length === 1 ? '' : 's'}`
 // One line of the statement, so long queries don't swamp the caption
-const summarise = (sql) => {
+const summarise = (sql: string) => {
   const line = sql.replace(/\s+/g, ' ').trim()
   return line.length > 60 ? `${line.slice(0, 57)}…` : line
 }

@@ -24,7 +24,7 @@ function dosDateTime(date: Date) {
  * Build a .zip from text files.
  * @param files  names may include folders, e.g. "my-case/pack.json"
  */
-export function createZip(files: { name: string; text: string }[], date = new Date()): Uint8Array {
+export function createZip(files: { name: string; text: string }[], date = new Date()): Uint8Array<ArrayBuffer> {
   const enc = new TextEncoder()
   const { time, day } = dosDateTime(date)
   const locals: Uint8Array[] = []

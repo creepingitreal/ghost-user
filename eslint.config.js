@@ -5,8 +5,6 @@ import globals from 'globals'
 import prettier from 'eslint-config-prettier'
 
 export default withVueTs(
-  // 'js' keeps the not-yet-converted components lintable during the TypeScript migration
-  { scriptLangs: ['ts', 'js'] },
   { ignores: ['dist/**', 'docs/**', 'node_modules/**', 'public/**', 'test-results/**', 'playwright-report/**'] },
   js.configs.recommended,
   pluginVue.configs['flat/recommended'],

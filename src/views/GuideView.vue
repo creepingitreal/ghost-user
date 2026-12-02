@@ -148,7 +148,7 @@
             <p v-else-if="!files[src.key]" class="guide-loading">Loading the files…</p>
             <template v-else>
               <button type="button" class="guide-btn download-all" @click="downloadAll(src.key)">
-                [ ⬇ DOWNLOAD ALL ({{ files[src.key].pack.id }}.zip) ]
+                [ ⬇ DOWNLOAD ALL ({{ loaded(src.key).pack.id }}.zip) ]
               </button>
               <CodePanel
                 :key="src.key + shownFile(src.key).name"
@@ -159,7 +159,7 @@
                 <template #label>
                   <div class="file-tabs" role="tablist">
                     <button
-                      v-for="f in files[src.key].list"
+                      v-for="f in loaded(src.key).list"
                       :key="f.name"
                       type="button"
                       role="tab"
@@ -193,13 +193,31 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import '../assets/guide-view.css'
 import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { renderGuide, renderSections } from '../guide/renderGuide'
+import { renderGuide, renderSections, type TocEntry } from '../guide/renderGuide'
+import { routeParam } from '../router/params'
+import type { Pack } from '../packs/types'
 import CodePanel from '../components/CodePanel.vue'
 import { downloadText } from '../packs/readFiles'
+
+interface FileEntry {
+  name: string
+  text: string
+  language: 'json' | 'sql'
+}
+type FileSet =
+  { pack: Pack; list: FileEntry[]; error?: undefined } | { error: string; pack?: undefined; list?: undefined }
+interface FileSource {
+  key: string
+  title?: string
+  intro: string
+  dir: () => string
+}
+type View = 'guide' | 'tips' | 'example' | 'templates'
+type Group = 'guide' | 'tips' | 'packs'
 
 // Built-in packs shown on the guide's example page, in menu order
 const EXAMPLE_PACKS = [
@@ -223,27 +241,32 @@ const base = import.meta.env.BASE_URL
 
 const title = ref('')
 const html = ref('')
-const toc = ref([])
+const toc = ref<TocEntry[]>([])
 const error = ref('')
 const activeId = ref('')
-const bodyEl = ref(null)
+const bodyEl = ref<HTMLElement | null>(null)
 const showTop = ref(false)
 const activePack = ref('') // example page: the last pack whose heading has reached the top
-const layoutEl = ref(null)
+const layoutEl = ref<HTMLElement | null>(null)
 
 // What the body shows: the guide, one tip, or one pack's files
-const VIEWS = { guide: 'guide', 'guide-tips': 'tips', 'guide-example': 'example', 'guide-templates': 'templates' }
-const view = computed(() => VIEWS[route.name] ?? 'guide')
+const VIEWS: Record<string, View> = {
+  guide: 'guide',
+  'guide-tips': 'tips',
+  'guide-example': 'example',
+  'guide-templates': 'templates',
+}
+const view = computed((): View => VIEWS[String(route.name)] ?? 'guide')
 // The button / side menu a view belongs to
-const group = computed(() => (view.value === 'example' || view.value === 'templates' ? 'packs' : view.value))
-const MENU_LABELS = { guide: 'CONTENTS', tips: 'TIPS', packs: 'PACKS' }
+const group = computed((): Group => (view.value === 'example' || view.value === 'templates' ? 'packs' : view.value))
+const MENU_LABELS: Record<Group, string> = { guide: 'CONTENTS', tips: 'TIPS', packs: 'PACKS' }
 
 // ── Tips (public/packs/TIPS.md, one page per section) ─────────────────────────
-const tips = reactive({ title: '', sections: [], error: '' })
+const tips = reactive({ title: '', sections: [] as { id: string; title: string; html: string }[], error: '' })
 const tipIndex = computed(() =>
   Math.max(
     0,
-    tips.sections.findIndex((t) => t.id === route.params.tip),
+    tips.sections.findIndex((t) => t.id === routeParam(route.params.tip)),
   ),
 )
 const currentTip = computed(() => tips.sections[tipIndex.value])
@@ -252,7 +275,7 @@ const nextTip = computed(() => tips.sections[tipIndex.value + 1])
 
 // ── Example and template files ────────────────────────────────────────────────
 // Example first: the PACKS button opens the first item in its menu
-const FILE_SETS = [
+const FILE_SETS: { id: string; route: string; label: string; sources: FileSource[]; blurb?: string }[] = [
   {
     id: 'example',
     route: 'guide-example',
@@ -281,30 +304,32 @@ const FILE_SETS = [
   },
 ]
 const SOURCES = FILE_SETS.flatMap((set) => set.sources)
-const sourceTitle = (src) => src.title ?? files[src.key]?.pack?.meta?.title ?? src.key
+const sourceTitle = (src: FileSource) => src.title ?? files[src.key]?.pack?.meta?.title ?? src.key
 
-const files = reactive({})
-const selected = reactive({})
-const shownFile = (id) => files[id].list.find((f) => f.name === selected[id]) ?? files[id].list[0]
+const files = reactive<Record<string, FileSet>>({})
+const selected = reactive<Record<string, string>>({})
+// Only shown once the source's files have loaded
+const loaded = (id: string) => files[id] as Extract<FileSet, { pack: Pack }>
+const shownFile = (id: string) => loaded(id).list.find((f) => f.name === selected[id]) ?? loaded(id).list[0]
 
 // Buttons under the title: each picks a section and its side menu; the current one is highlighted
-const SHORTCUTS = [
+const SHORTCUTS: { label: string; group: Group; to: { name: string } }[] = [
   { label: 'GUIDE', group: 'guide', to: { name: 'guide' } },
   { label: 'TIPS', group: 'tips', to: { name: 'guide-tips' } },
   { label: 'PACKS', group: 'packs', to: { name: FILE_SETS[0].route } },
 ]
 
-async function fetchText(url, label) {
+async function fetchText(url: string, label: string) {
   const res = await fetch(url)
   if (!res.ok) throw new Error(`${label}: HTTP ${res.status}`)
   return res.text()
 }
 
 // A pack's pack.json plus the database file it names
-async function packFiles(dir) {
+async function packFiles(dir: string): Promise<FileSet> {
   const packText = await fetchText(`${dir}pack.json`, 'pack.json')
-  const pack = JSON.parse(packText)
-  const list = [{ name: 'pack.json', text: packText, language: 'json' }]
+  const pack: Pack = JSON.parse(packText)
+  const list: FileEntry[] = [{ name: 'pack.json', text: packText, language: 'json' }]
   if (pack.database?.file) {
     list.push({
       name: pack.database.file,
@@ -322,22 +347,22 @@ async function loadFiles() {
       try {
         files[src.key] = await packFiles(src.dir())
       } catch (e) {
-        files[src.key] = { error: e.message }
+        files[src.key] = { error: (e as Error).message }
       }
     }),
   )
 }
 
 // One .zip holding a folder named after the pack: unzip it and drop the folder on the case picker
-async function downloadAll(id) {
-  const set = files[id]
+async function downloadAll(id: string) {
+  const set = loaded(id)
   const { createZip } = await import('../guide/zip')
   const zip = createZip(set.list.map((f) => ({ name: `${set.pack.id}/${f.name}`, text: f.text })))
   downloadText(zip, `${set.pack.id}.zip`, 'application/zip')
 }
 
 // README and tips links to these files open the guide's own views
-const LINK_ROUTES = {
+const LINK_ROUTES: Record<string, string> = {
   'templates/pack.json': '/guide/templates',
   'templates/database.sql': '/guide/templates',
   ...Object.fromEntries(EXAMPLE_PACKS.map((p) => [`packs/${p.key}/pack.json`, `/guide/example#${p.key}`])),
@@ -354,7 +379,7 @@ async function loadTips() {
     tips.title = out.title
     tips.sections = out.sections
   } catch (e) {
-    tips.error = e.message
+    tips.error = (e as Error).message
   }
 }
 
@@ -368,16 +393,18 @@ async function loadGuide() {
     html.value = out.html
     toc.value = out.toc
   } catch (e) {
-    error.value = e.message
+    error.value = (e as Error).message
   }
 }
 
 const viewTitle = () =>
-  ({
-    tips: currentTip.value && `${currentTip.value.title} · Tips`,
-    example: 'Example packs',
-    templates: 'Templates',
-  })[view.value] ??
+  (
+    ({
+      tips: currentTip.value && `${currentTip.value.title} · Tips`,
+      example: 'Example packs',
+      templates: 'Templates',
+    }) as Partial<Record<View, string>>
+  )[view.value] ??
   (title.value || 'Writing a content pack')
 
 // Show the section named in the URL. Opening a tip or pack from further down the
@@ -418,13 +445,15 @@ function updateActive() {
   const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
   if (atBottom && headings.length) {
     const clicked = headings.find((h) => `#${h.id}` === decodeURIComponent(location.hash))
-    const top = clicked?.getBoundingClientRect().top
-    const onScreen = clicked && top >= 0 && top < window.innerHeight
-    current = onScreen ? clicked.id : headings.at(-1).id
+    const top = clicked?.getBoundingClientRect().top ?? -1
+    const onScreen = top >= 0 && top < window.innerHeight
+    current = clicked && onScreen ? clicked.id : headings[headings.length - 1].id
   }
   activeId.value = current
   const packHeadings =
-    view.value === 'example' ? EXAMPLE_PACKS.map((p) => document.getElementById(p.key)).filter(Boolean) : []
+    view.value === 'example'
+      ? EXAMPLE_PACKS.map((p) => document.getElementById(p.key)).filter((h): h is HTMLElement => !!h)
+      : []
   activePack.value = packHeadings.filter((h) => h.getBoundingClientRect().top <= 120).at(-1)?.id ?? ''
 }
 const onScroll = () => {
@@ -443,19 +472,19 @@ onUnmounted(() => {
 })
 
 // Same hash as the URL already has: the router won't navigate, so scroll here
-function onTocClick(id) {
+function onTocClick(id: string) {
   if (view.value === 'guide' && route.hash === `#${id}`) document.getElementById(id)?.scrollIntoView()
 }
 
 // Re-clicking the example entry the URL already points at: the router won't navigate
-function onExampleClick(hash) {
+function onExampleClick(hash: string) {
   if (view.value !== 'example' || route.hash !== hash) return
   if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
   else window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 // The guide button from inside the guide: back to its start
-function onShortcut(s) {
+function onShortcut(s: (typeof SHORTCUTS)[number]) {
   if (s.group === 'guide' && view.value === 'guide' && !route.hash) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
@@ -464,8 +493,7 @@ function toTop() {
 }
 
 // ── Copy ──────────────────────────────────────────────────────────────────────
-async function copy(e, text) {
-  const btn = e.currentTarget ?? e.target
+async function copy(btn: HTMLElement, text: string) {
   try {
     await navigator.clipboard.writeText(text)
     btn.textContent = 'copied ✓'
@@ -477,14 +505,15 @@ async function copy(e, text) {
   }, 1500)
 }
 
-function onBodyClick(e) {
-  const btn = e.target.closest('.copy-btn')
-  if (btn) return copy({ currentTarget: btn }, btn.parentElement.querySelector('code')?.textContent ?? '')
+function onBodyClick(e: MouseEvent) {
+  const target = e.target as HTMLElement
+  const btn = target.closest<HTMLElement>('.copy-btn')
+  if (btn) return copy(btn, btn.parentElement?.querySelector('code')?.textContent ?? '')
   // Links to the guide's own pages navigate in the app
-  const link = e.target.closest('a[data-route]')
+  const link = target.closest<HTMLElement>('a[data-route]')
   if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
     e.preventDefault()
-    router.push(link.dataset.route)
+    router.push(link.dataset.route!)
   }
 }
 </script>

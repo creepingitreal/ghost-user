@@ -3,7 +3,7 @@
     <li
       v-for="c in clues"
       :key="c.source"
-      :ref="(el) => (rows[c.word] = el)"
+      :ref="(el) => (rows[c.word] = el as HTMLElement | null)"
       class="ev-row"
       :class="{ locked: !c.earned, flash: flashing === c.word }"
     >
@@ -36,22 +36,20 @@
   </ol>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import '../assets/evidence-list.css'
 import { ref } from 'vue'
 import { splitClueRefs } from '../packs/clueRefs'
+import type { Clue } from '../composables/useEvidence'
 
-const props = defineProps({
-  // [{ word, evidence, earned, source, needed? }]
-  clues: { type: Array, required: true },
-})
+const props = defineProps<{ clues: Clue[] }>()
 
-const rows = {}
-const flashing = ref(null)
+const rows: Record<string, HTMLElement | null> = {}
+const flashing = ref<string | null>(null)
 
-const isEarned = (word) => props.clues.some((c) => c.word === word && c.earned)
+const isEarned = (word: string) => props.clues.some((c) => c.word === word && c.earned)
 
-function highlight(word) {
+function highlight(word: string) {
   if (!isEarned(word)) return
   rows[word]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   flashing.value = null
