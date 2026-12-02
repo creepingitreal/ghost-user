@@ -29,3 +29,7 @@ dist-ssr
 # Playwright
 test-results/
 playwright-report/
+
+# Portfolio case study and session handoffs (kept locally, not published)
+docs/case-study.md
+docs/handoff-*.md
