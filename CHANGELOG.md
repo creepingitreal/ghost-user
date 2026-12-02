@@ -1,0 +1,122 @@
+# Changelog
+
+All notable changes to Ghost User are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-02
+
+Code quality: the app is now strict TypeScript, consistently formatted, and saves richer progress.
+
+### Added
+
+- Prettier formatting (`npm run format`, `npm run format:check`), with ESLint leaving layout to it.
+- A strict TypeScript type check (`npm run typecheck`), run in CI.
+- Saved progress records how each task and the finale were solved: hints opened, whether the solution was shown, and active time spent.
+- `.git-blame-ignore-revs`, so `git blame` skips the repo-wide reformat.
+
+### Changed
+
+- All of `src/`, tests included, is now strict TypeScript, with shared `Pack`, `Track` and `Task` types and typed component props and events.
+- Saved progress carries a version number (now 2), and older saves are upgraded when loaded.
+- "Assisted" now means the solution was shown; hints are counted separately.
+- The timer counts only active time (task open and tab visible), separately for each track. The task header shows the track's total, time on an unsolved task survives leaving and reloading, and resets clear only the cleared tasks' times. The finale is timed without a clock.
+- Replaying a solved finale keeps its first result.
+
+### Fixed
+
+- The task screen's hint counter showed one less than the hint open.
+- The timer kept running after leaving a task, was shared by every track and was lost on reload.
+
+## [0.4.0] - 2026-11-30
+
+Testing and CI: every push is checked, and the live site deploys from CI.
+
+### Added
+
+- ESLint with the recommended JavaScript and Vue rules (`npm run lint`).
+- A GitHub Actions pipeline: lint, unit tests and build on every push and pull request, deploying to GitHub Pages from `master`.
+- Playwright browser tests that play every track and finale of both cases against the production build, and test loading your own pack. Deploys wait for them.
+- A "Play in your browser" link in the README.
+
+### Changed
+
+- Builds go to `dist/` and are deployed by CI instead of being committed.
+
+## [0.3.0] - 2026-11-30
+
+A second case, and navigation and results fixes.
+
+### Added
+
+- "The Double Charge", a second built-in case in a new genre, and an _Example packs_ section in the guide.
+- The case picker's button shows each case's status (not started, in progress, solved).
+
+### Changed
+
+- Leaving a task never clears progress, and only asks first when something has been typed.
+- Each case has its own home page, and links back name the case instead of "HQ".
+- Every statement in a query shows its own result, and empty results keep their column headers.
+
+### Fixed
+
+- The progress bar now fills to the next task to solve.
+- Timestamps copied from a result are accepted as answers.
+
+## [0.2.0] - 2026-11-30
+
+The content-pack platform: anyone can add a case, or drop one into the browser.
+
+### Added
+
+- Content packs: a case is a folder with `pack.json` and `database.sql`, checked against a JSON Schema with readable errors.
+- A case picker and a drag-and-drop loader for your own packs (a folder, its files or a single-file bundle), fully checked before play, with progress kept per pack.
+- Clean URLs with pack and task slugs, and a "Case file not found" screen.
+- A reworked finale: a real SQL deduction built from the evidence board, with clue chips and its own SQL editor.
+- Three hints per task, and questions that point to the earlier clues their solutions need.
+- "View task" and "Reset progress to here" on solved progress-bar nodes.
+- A check that the learner's query result shows the answer, as a nudge rather than a gate.
+- An in-app authoring guide at `/guide`, with templates, an example pack and tips.
+- Unit tests (Vitest), including a test that validates and plays every built-in pack.
+
+### Changed
+
+- Queries run on real SQLite (sql.js) with a MySQL compatibility layer, replacing AlaSQL.
+- Every screen is driven by the active pack: any number of tracks and tasks.
+
+### Security
+
+- Packs can't contain executable validators; answers are checked by declarative rules only.
+
+## [0.1.0] - 2026-11-30
+
+The original game, reviewed and fixed.
+
+### Added
+
+- Ghost User: a browser-based SQL forensics game with a Basic track (5 tasks), an Advanced track (10 tasks) and a final question, light and dark themes, sounds, hints and a timer.
+- A README with an overview, setup and a task authoring guide.
+
+### Changed
+
+- The reload modal became a reusable reset confirmation.
+
+### Fixed
+
+- Two sound effects that never played.
+- The final screen could be opened directly, before finishing the tracks.
+- Unknown task URLs showed Task 1 under the wrong address, and locked tasks redirected one step at a time.
+- Advanced task 10's solution, units, the story's timeline and other narrative inconsistencies.
+
+### Removed
+
+- Committed build caches, a stray patch file and dead code.
+
+[Unreleased]: https://github.com/creepingitreal/ghost-user/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/creepingitreal/ghost-user/compare/v0.4.0...v1.0.0
+[0.4.0]: https://github.com/creepingitreal/ghost-user/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/creepingitreal/ghost-user/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/creepingitreal/ghost-user/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/creepingitreal/ghost-user/releases/tag/v0.1.0

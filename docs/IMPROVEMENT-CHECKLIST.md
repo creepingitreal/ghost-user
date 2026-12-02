@@ -8,29 +8,6 @@ When a section is finished, move it under **Completed** at the bottom.
 
 ---
 
-## P4 — Code quality
-
-- [x] Migrate to TypeScript (or add JSDoc types for Pack / Task / Progress models). Full migration of `src/` (tests included), `strict: true`; `e2e/`, `vite-plugins/` and configs stay JS.
-  - [x] Tooling: `typescript`, `vue-tsc`, `@vue/eslint-config-typescript`; `npm run typecheck` in CI.
-  - [x] Shared model types ([types.ts](../src/packs/types.ts)) + `packs/`.
-  - [x] `engine/`.
-  - [x] `stores/`.
-  - [x] Router, guide, composables, `main`.
-  - [x] Components and views (`<script setup lang="ts">`, typed props and emits); `allowJs` and JS script support in ESLint removed.
-- [x] Add ESLint + Prettier with `lint` and `format` scripts in [package.json](../package.json).
-  - [x] ESLint (`npm run lint`, recommended JS + Vue rules; layout rules left to Prettier).
-  - [x] Prettier (`npm run format`, `npm run format:check`; 2-space, 120 wide, no semicolons, single quotes) with `eslint-config-prettier` so ESLint leaves layout alone.
-- [ ] Clean up [progressStore.ts](../src/stores/progressStore.ts):
-  - [x] Single versioned storage key with a migration path: a `version` in each save (same key); older saves are upgraded on load (`upgrade()`).
-  - [x] Hint usage: `hintsUsed` saved per task; `assisted` now means the solution was shown. The finale's result is saved the same way.
-  - [x] Per-task solve times: `timeMs` saved with each solve and the finale's result; time on unsolved tasks kept across visits (saved progress version 2).
-  - [x] One reset path: every reset goes through the store and ends in `reopenCase()` (RefreshModal is long gone).
-- [x] Fix [timerStore.ts](../src/stores/timerStore.ts): pause on leaving a task, scope per track, persist time on solve. Counts active time only (task open, tab visible); the header shows the track's total; the finale is timed without a clock.
-- [ ] Replace sound name strings with a typed enum.
-- [ ] Bump `version` from `0.0.0` and start a `CHANGELOG.md`.
-
----
-
 ## P5 — Learner experience
 
 - [ ] CodeMirror 6 SQL editor with highlighting and schema-aware autocomplete.
@@ -57,6 +34,29 @@ When a section is finished, move it under **Completed** at the bottom.
 ---
 
 # Completed
+
+## ✅ P4 — Code quality (complete)
+
+- [x] Migrate to TypeScript (or add JSDoc types for Pack / Task / Progress models). Full migration of `src/` (tests included), `strict: true`; `e2e/`, `vite-plugins/` and configs stay JS.
+  - [x] Tooling: `typescript`, `vue-tsc`, `@vue/eslint-config-typescript`; `npm run typecheck` in CI.
+  - [x] Shared model types ([types.ts](../src/packs/types.ts)) + `packs/`.
+  - [x] `engine/`.
+  - [x] `stores/`.
+  - [x] Router, guide, composables, `main`.
+  - [x] Components and views (`<script setup lang="ts">`, typed props and emits); `allowJs` and JS script support in ESLint removed.
+- [x] Add ESLint + Prettier with `lint` and `format` scripts in [package.json](../package.json).
+  - [x] ESLint (`npm run lint`, recommended JS + Vue rules; layout rules left to Prettier).
+  - [x] Prettier (`npm run format`, `npm run format:check`; 2-space, 120 wide, no semicolons, single quotes) with `eslint-config-prettier` so ESLint leaves layout alone.
+- [x] Clean up [progressStore.ts](../src/stores/progressStore.ts):
+  - [x] Single versioned storage key with a migration path: a `version` in each save (same key); older saves are upgraded on load (`upgrade()`).
+  - [x] Hint usage: `hintsUsed` saved per task; `assisted` now means the solution was shown. The finale's result is saved the same way.
+  - [x] Per-task solve times: `timeMs` saved with each solve and the finale's result; time on unsolved tasks kept across visits (saved progress version 2).
+  - [x] One reset path: every reset goes through the store and ends in `reopenCase()` (RefreshModal is long gone).
+- [x] Fix [timerStore.ts](../src/stores/timerStore.ts): pause on leaving a task, scope per track, persist time on solve. Counts active time only (task open, tab visible); the header shows the track's total; the finale is timed without a clock.
+- [x] Replace sound name strings with a typed enum. Done by the TypeScript migration: `play()` accepts only real sound names (`SoundName`, derived from the sounds), so a misspelled name fails the type check.
+- [x] Bump `version` from `0.0.0` and start a `CHANGELOG.md`: version 1.0.0; [CHANGELOG.md](../CHANGELOG.md) in Keep a Changelog style, one version per phase (P0–P3 as 0.1.0–0.4.0, P4 as 1.0.0).
+
+---
 
 ## ✅ P3 — Testing & CI (complete)
 
