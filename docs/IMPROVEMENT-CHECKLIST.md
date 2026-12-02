@@ -54,7 +54,7 @@ When a section is finished, move it under **Completed** at the bottom.
   - [x] One reset path: every reset goes through the store and ends in `reopenCase()` (RefreshModal is long gone).
 - [x] Fix [timerStore.ts](../src/stores/timerStore.ts): pause on leaving a task, scope per track, persist time on solve. Counts active time only (task open, tab visible); the header shows the track's total; the finale is timed without a clock.
 - [x] Replace sound name strings with a typed enum. Done by the TypeScript migration: `play()` accepts only real sound names (`SoundName`, derived from the sounds), so a misspelled name fails the type check.
-- [x] Bump `version` from `0.0.0` and start a `CHANGELOG.md`: version 1.0.0; [CHANGELOG.md](../CHANGELOG.md) in Keep a Changelog style, one version per phase (P0–P3 as 0.1.0–0.4.0, P4 as 1.0.0).
+- [x] Bump `version` from `0.0.0` and start a `CHANGELOG.md`: version 1.0.0; [CHANGELOG.md](../CHANGELOG.md) in Keep a Changelog style, one version per milestone (the original game 0.1.0, P0 fixes 0.1.1, P1 0.2.0, P1 continued 0.3.0, P2 0.4.0, P3 0.5.0, P4 1.0.0), each tagged.
 
 ---
 

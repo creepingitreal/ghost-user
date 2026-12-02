@@ -30,7 +30,7 @@ Code quality: the app is now strict TypeScript, consistently formatted, and save
 - The task screen's hint counter showed one less than the hint open.
 - The timer kept running after leaving a task, was shared by every track and was lost on reload.
 
-## [0.4.0] - 2026-11-30
+## [0.5.0] - 2026-11-30
 
 Testing and CI: every push is checked, and the live site deploys from CI.
 
@@ -45,7 +45,7 @@ Testing and CI: every push is checked, and the live site deploys from CI.
 
 - Builds go to `dist/` and are deployed by CI instead of being committed.
 
-## [0.3.0] - 2026-11-30
+## [0.4.0] - 2026-11-30
 
 A second case, and navigation and results fixes.
 
@@ -65,6 +65,19 @@ A second case, and navigation and results fixes.
 - The progress bar now fills to the next task to solve.
 - Timestamps copied from a result are accepted as answers.
 
+## [0.3.0] - 2026-11-30
+
+Fairer marking and an authoring guide.
+
+### Added
+
+- A check that the learner's query result shows the answer, as a nudge rather than a gate; packs can name the value a result must contain (`check.resultContains`).
+- An in-app authoring guide at `/guide`, with templates, an example pack and tips.
+
+### Security
+
+- Packs can't contain executable validators; answers are checked by declarative rules only.
+
 ## [0.2.0] - 2026-11-30
 
 The content-pack platform: anyone can add a case, or drop one into the browser.
@@ -77,8 +90,6 @@ The content-pack platform: anyone can add a case, or drop one into the browser.
 - A reworked finale: a real SQL deduction built from the evidence board, with clue chips and its own SQL editor.
 - Three hints per task, and questions that point to the earlier clues their solutions need.
 - "View task" and "Reset progress to here" on solved progress-bar nodes.
-- A check that the learner's query result shows the answer, as a nudge rather than a gate.
-- An in-app authoring guide at `/guide`, with templates, an example pack and tips.
 - Unit tests (Vitest), including a test that validates and plays every built-in pack.
 
 ### Changed
@@ -86,17 +97,12 @@ The content-pack platform: anyone can add a case, or drop one into the browser.
 - Queries run on real SQLite (sql.js) with a MySQL compatibility layer, replacing AlaSQL.
 - Every screen is driven by the active pack: any number of tracks and tasks.
 
-### Security
-
-- Packs can't contain executable validators; answers are checked by declarative rules only.
-
-## [0.1.0] - 2026-11-30
+## [0.1.1] - 2026-11-30
 
 The original game, reviewed and fixed.
 
 ### Added
 
-- Ghost User: a browser-based SQL forensics game with a Basic track (5 tasks), an Advanced track (10 tasks) and a final question, light and dark themes, sounds, hints and a timer.
 - A README with an overview, setup and a task authoring guide.
 
 ### Changed
@@ -114,9 +120,19 @@ The original game, reviewed and fixed.
 
 - Committed build caches, a stray patch file and dead code.
 
+## [0.1.0] - 2026-03-16
+
+The original game.
+
+### Added
+
+- Ghost User: a browser-based SQL forensics game with a Basic track (5 tasks), an Advanced track (10 tasks) and a final question, light and dark themes, sounds, hints, a timer and mobile styling.
+
 [Unreleased]: https://github.com/creepingitreal/ghost-user/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/creepingitreal/ghost-user/compare/v0.4.0...v1.0.0
+[1.0.0]: https://github.com/creepingitreal/ghost-user/compare/v0.5.0...v1.0.0
+[0.5.0]: https://github.com/creepingitreal/ghost-user/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/creepingitreal/ghost-user/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/creepingitreal/ghost-user/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/creepingitreal/ghost-user/compare/v0.1.0...v0.2.0
+[0.2.0]: https://github.com/creepingitreal/ghost-user/compare/v0.1.1...v0.2.0
+[0.1.1]: https://github.com/creepingitreal/ghost-user/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/creepingitreal/ghost-user/releases/tag/v0.1.0
