@@ -8,7 +8,7 @@
           {{ track.variant === 'primary' ? '▶' : '⚡' }} {{ track.level }}
         </span>
         <span class="task-counter">Task {{ currentIndex + 1 }} / {{ totalTasks }}</span>
-        <span class="timer-display">⏱ {{ timerStore.displayTime }}</span>
+        <span class="timer-display" title="Time spent on this track">⏱ {{ trackTime }}</span>
         <button class="btn secondary small" :title="soundStore.muted ? 'Unmute' : 'Mute'" @click="soundStore.toggle()">
           {{ soundStore.muted ? '🔇' : '🔊' }}
         </button>
@@ -284,7 +284,7 @@ import { useDb } from '../composables/useDb'
 import { useRouter, useRoute } from 'vue-router'
 import { useProgressStore } from '../stores/progressStore'
 import { useSoundStore } from '../stores/soundStore'
-import { useTimerStore } from '../stores/timerStore'
+import { useTimerStore, formatTime } from '../stores/timerStore'
 import { usePackStore } from '../stores/packStore'
 import { useThemeStore } from '../stores/themeStore'
 import BackToHQ from '../components/BackToHQ.vue'
@@ -292,6 +292,7 @@ import ConfirmModal from '../components/ConfirmModal.vue'
 import ClueText from '../components/ClueText.vue'
 import EvidenceList from '../components/EvidenceList.vue'
 import { useEvidence } from '../composables/useEvidence'
+import { useActiveTimer } from '../composables/useActiveTimer'
 import { resultShowsAnswer } from '../packs/answers'
 import { routeParam } from '../router/params'
 import type { ResultSet } from '../engine/types'
@@ -332,6 +333,21 @@ const progressPct = computed(() =>
 // ── Solved state — always read from store (survives navigation) ───────────────
 const taskSolved = computed(() => progressStore.isSolved(mode.value, task.value?.id))
 const solvedData = computed(() => progressStore.getSolvedData(mode.value, task.value?.id))
+
+// ── Timer: active time on unsolved tasks; the header shows the track's total ──
+const taskTimer = useActiveTimer()
+const trackTime = computed(() =>
+  formatTime(progressStore.trackTime(mode.value) + (taskTimer.timing.value ? timerStore.elapsedMs : 0)),
+)
+// Time the task on screen while it's unsolved; a solved task's time stays as saved
+watch(
+  [mode, () => task.value?.id, taskSolved],
+  ([m, id, solved]) => {
+    if (!id || solved) return taskTimer.stop()
+    taskTimer.begin(progressStore.timeSpent(m, id), (ms) => progressStore.saveTimeSpent(m, id, ms))
+  },
+  { immediate: true },
+)
 
 const acquiredClues = computed(() =>
   tasks.value.filter((t) => progressStore.isSolved(mode.value, t.id)).map((t) => t.clue),
@@ -447,12 +463,9 @@ function solveTask() {
     assisted: wasAssisted.value,
     hintsUsed: hintsUsed.value,
     solvedAt: new Date().toISOString(),
+    timeMs: taskTimer.finish(),
   })
   storyCollapsed.value = true
-
-  if (isLastTask.value) {
-    timerStore.pause()
-  }
 }
 
 function backToEditor() {
@@ -512,11 +525,10 @@ function confirmResetFrom() {
   if (fromIndex === null) return
   const target = tasks.value[fromIndex]
   resetFromIndex.value = null
-  progressStore.resetTasks(
-    mode.value,
-    tasks.value.slice(fromIndex).map((t) => t.id),
-  )
-  timerStore.start()
+  const cleared = tasks.value.slice(fromIndex).map((t) => t.id)
+  // Clearing a task also clears the time being counted on it
+  if (cleared.includes(task.value.id)) taskTimer.restart()
+  progressStore.resetTasks(mode.value, cleared)
   if (target.id === task.value.id) resetLocalState()
   else goToTask(target.id)
 }
@@ -595,14 +607,13 @@ watch(userAnswer, () => {
 })
 
 onMounted(() => {
-  timerStore.start()
   storyCollapsed.value = taskSolved.value
 })
 
 function resetProgress() {
   resetModalOpen.value = false
+  taskTimer.restart()
   progressStore.reset(mode.value)
-  timerStore.reset()
   clearEditor()
 
   router.replace({ name: 'task', params: { pack: route.params.pack, track: mode.value, task: tasks.value[0].id } })

@@ -7,8 +7,9 @@ type PackOutline = { tracks: { id: string; tasks: { id: string }[] }[] }
  * step to `upgrade()`; saves from older versions are upgraded when loaded.
  *   0 (no `version` field): tasks may be keyed by position; `assisted` meant a hint or the solution.
  *   1: tasks keyed by slug; `assisted` means the solution was shown; adds `hintsUsed` and `finale`.
+ *   2: adds `timeMs` to solves and `inProgress` (time spent on unsolved tasks and the finale).
  */
-export const PROGRESS_VERSION = 1
+export const PROGRESS_VERSION = 2
 
 /** How a task (or the finale) was solved. */
 export interface SolveStats {
@@ -18,6 +19,8 @@ export interface SolveStats {
   assisted: boolean
   /** How many hints were revealed. Absent in saves from before version 1. */
   hintsUsed?: number
+  /** Active time spent before solving, in ms. Absent (unknown) in saves from before version 2. */
+  timeMs?: number
 }
 
 export interface SolvedData extends SolveStats {
@@ -29,15 +32,24 @@ export interface SolvedData extends SolveStats {
 /** trackId → taskSlug → solved data */
 export type TrackProgress = Record<string, Record<string, SolvedData>>
 
+/** Active time (ms) spent so far on things not solved yet. Cleared when they're solved or reset. */
+export interface InProgress {
+  /** trackId → taskSlug → ms */
+  tracks: Record<string, Record<string, number>>
+  finale?: number
+}
+
 export interface SavedProgress {
   version: typeof PROGRESS_VERSION
   tracks: TrackProgress
   caseSolved: boolean
   /** How the finale was solved; absent until it is (and in saves from before version 1). */
   finale?: SolveStats
+  /** Absent when nothing is in progress. */
+  inProgress?: InProgress
 }
 
-// Progress is saved per pack: { version, tracks: { [trackId]: { [taskSlug]: solvedData } }, caseSolved, finale }
+// Progress is saved per pack: { version, tracks: { [trackId]: { [taskSlug]: solvedData } }, caseSolved, finale, inProgress }
 const keyFor = (packId: string) => `ghost-user:progress:${packId}`
 
 // Before packs existed, progress lived in two global keys; it belongs to nexus-breach
@@ -95,14 +107,21 @@ export function slugKeys(tracks: TrackProgress, pack?: PackOutline | null): Trac
  */
 export function upgrade(stored: StoredProgress | null, pack?: PackOutline | null): SavedProgress {
   const tracks = stored?.tracks ?? {}
-  const finale = stored?.finale
+  const { finale, inProgress } = stored ?? {}
+  // Version 1 → 2 only added fields, so there's nothing to convert
   return {
     version: PROGRESS_VERSION,
     tracks: (stored?.version ?? 0) < 1 ? slugKeys(tracks, pack) : tracks,
     caseSolved: !!stored?.caseSolved,
     ...(finale && { finale }),
+    ...(inProgress && { inProgress }),
   }
 }
+
+/** Time on something unsolved is only kept from one second up. */
+const MIN_SAVED_MS = 1000
+
+const hasTimes = (p: InProgress) => p.finale !== undefined || Object.values(p.tracks).some((t) => Object.keys(t).length)
 
 /** A pack's saved progress, upgraded to the current version (not written back). */
 export function loadProgress(packId: string): SavedProgress {
@@ -116,18 +135,26 @@ function save(state: ProgressState) {
     tracks: state.tracks,
     caseSolved: state.caseSolved,
     ...(state.finale && { finale: state.finale }),
+    ...(hasTimes(state.inProgress) && { inProgress: state.inProgress }),
   }
   try {
     localStorage.setItem(keyFor(state.packId), JSON.stringify(data))
   } catch {}
 }
 
-interface ProgressState extends Omit<SavedProgress, 'version'> {
+interface ProgressState extends Omit<SavedProgress, 'version' | 'inProgress'> {
   packId: string | null
+  inProgress: InProgress
 }
 
 export const useProgressStore = defineStore('progress', {
-  state: (): ProgressState => ({ packId: null, tracks: {}, caseSolved: false, finale: undefined }),
+  state: (): ProgressState => ({
+    packId: null,
+    tracks: {},
+    caseSolved: false,
+    finale: undefined,
+    inProgress: { tracks: {} },
+  }),
 
   actions: {
     // ── Switch to a pack's saved progress. With the pack, an older save is
@@ -139,10 +166,11 @@ export const useProgressStore = defineStore('progress', {
       this.tracks = saved.tracks
       this.caseSolved = saved.caseSolved
       this.finale = saved.finale
+      this.inProgress = saved.inProgress ?? { tracks: {} }
       if (stored && pack && stored.version !== PROGRESS_VERSION) save(this.$state)
     },
 
-    // ── Mark a task solved — accepts optional meta { clue, assisted, hintsUsed, solvedAt }
+    // ── Mark a task solved — accepts optional meta { clue, assisted, hintsUsed, solvedAt, timeMs }
     markSolved(mode: string, id: string, meta: Partial<Omit<SolvedData, 'solved'>> = {}) {
       this.tracks[mode] ??= {}
       this.tracks[mode][id] = {
@@ -151,7 +179,42 @@ export const useProgressStore = defineStore('progress', {
         assisted: meta.assisted || false,
         hintsUsed: meta.hintsUsed ?? 0,
         solvedAt: meta.solvedAt || new Date().toISOString(),
+        ...(meta.timeMs !== undefined && { timeMs: Math.round(meta.timeMs) }),
       }
+      delete this.inProgress.tracks[mode]?.[id]
+      save(this.$state)
+    },
+
+    // ── Time spent so far on an unsolved task (0 if none saved)
+    timeSpent(mode: string, id: string): number {
+      return this.inProgress.tracks[mode]?.[id] ?? 0
+    },
+
+    // ── Save time spent on an unsolved task; under a second removes it (e.g. just after a reset)
+    saveTimeSpent(mode: string, id: string, ms: number) {
+      if (this.isSolved(mode, id)) return
+      const times = this.inProgress.tracks
+      if (ms >= MIN_SAVED_MS) (times[mode] ??= {})[id] = Math.round(ms)
+      else if (times[mode]) {
+        delete times[mode][id]
+        if (!Object.keys(times[mode]).length) delete times[mode]
+      }
+      save(this.$state)
+    },
+
+    // ── Sum of the known solve times in a track (tasks solved before times were recorded don't count)
+    trackTime(mode: string): number {
+      return Object.values(this.tracks[mode] ?? {}).reduce((sum, t) => sum + (t?.solved ? (t.timeMs ?? 0) : 0), 0)
+    },
+
+    finaleTimeSpent(): number {
+      return this.inProgress.finale ?? 0
+    },
+
+    saveFinaleTimeSpent(ms: number) {
+      if (this.caseSolved) return
+      if (ms >= MIN_SAVED_MS) this.inProgress.finale = Math.round(ms)
+      else delete this.inProgress.finale
       save(this.$state)
     },
 
@@ -176,21 +239,29 @@ export const useProgressStore = defineStore('progress', {
       this.tracks[mode] = Object.fromEntries(
         Object.entries(this.tracks[mode]).filter(([taskId]) => !taskIds.includes(taskId)),
       )
+      const times = this.inProgress.tracks[mode]
+      if (times) taskIds.forEach((id) => delete times[id])
       this.reopenCase()
     },
 
     // ── Reset one track, or every track when no mode is given.
     // The finale needs every track, so any reset re-opens the case.
     reset(mode?: string) {
-      if (mode) this.tracks[mode] = {}
-      else this.tracks = {}
+      if (mode) {
+        this.tracks[mode] = {}
+        delete this.inProgress.tracks[mode]
+      } else {
+        this.tracks = {}
+        this.inProgress.tracks = {}
+      }
       this.reopenCase()
     },
 
-    // Every reset ends here: the case and the finale's result are cleared, then saved
+    // Every reset ends here: the case, the finale's result and its time are cleared, then saved
     reopenCase() {
       this.caseSolved = false
       this.finale = undefined
+      delete this.inProgress.finale
       save(this.$state)
     },
 
@@ -200,7 +271,9 @@ export const useProgressStore = defineStore('progress', {
         assisted: meta.assisted || false,
         hintsUsed: meta.hintsUsed ?? 0,
         solvedAt: meta.solvedAt || new Date().toISOString(),
+        ...(meta.timeMs !== undefined && { timeMs: Math.round(meta.timeMs) }),
       }
+      delete this.inProgress.finale
       save(this.$state)
     },
 

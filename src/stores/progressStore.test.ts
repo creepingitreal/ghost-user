@@ -166,3 +166,89 @@ describe('how tasks and the finale were solved', () => {
     expect(stored('ghost-user:progress:p').finale).toBeUndefined()
   })
 })
+
+describe('time spent', () => {
+  let store: ReturnType<typeof useProgressStore>
+  beforeEach(() => {
+    store = useProgressStore()
+    store.usePack('p')
+  })
+
+  it('keeps time on unsolved tasks until they are solved', () => {
+    store.saveTimeSpent('basic', 'first', 42_000)
+    expect(stored('ghost-user:progress:p').inProgress).toEqual({ tracks: { basic: { first: 42_000 } } })
+
+    useProgressStore().usePack('other')
+    useProgressStore().usePack('p')
+    expect(store.timeSpent('basic', 'first')).toBe(42_000)
+
+    store.markSolved('basic', 'first', { timeMs: 50_000 })
+    expect(store.timeSpent('basic', 'first')).toBe(0)
+    expect(stored('ghost-user:progress:p').tracks.basic.first.timeMs).toBe(50_000)
+    expect(stored('ghost-user:progress:p').inProgress).toBeUndefined()
+  })
+
+  it("doesn't change a solved task's time, and drops time under a second", () => {
+    store.markSolved('basic', 'first', { timeMs: 50_000 })
+    store.saveTimeSpent('basic', 'first', 90_000)
+    store.saveTimeSpent('basic', 'second', 400)
+    expect(store.timeSpent('basic', 'first')).toBe(0)
+    expect(store.timeSpent('basic', 'second')).toBe(0)
+    expect(stored('ghost-user:progress:p').inProgress).toBeUndefined()
+  })
+
+  it('totals the known solve times in a track', () => {
+    store.markSolved('basic', 'first', { timeMs: 50_000 })
+    store.markSolved('basic', 'second') // solved before times were recorded
+    store.markSolved('basic', 'third', { timeMs: 10_000 })
+    store.markSolved('advanced', 'x', { timeMs: 99_000 })
+    expect(store.trackTime('basic')).toBe(60_000)
+    expect(store.getSolvedData('basic', 'second')).not.toHaveProperty('timeMs')
+  })
+
+  it('clears the times of reset tasks only', () => {
+    store.markSolved('basic', 'first', { timeMs: 1000 })
+    store.saveTimeSpent('basic', 'second', 5000)
+    store.saveTimeSpent('basic', 'third', 5000)
+    store.saveTimeSpent('advanced', 'x', 5000)
+    store.resetTasks('basic', ['first', 'second'])
+    expect(store.trackTime('basic')).toBe(0)
+    expect(store.timeSpent('basic', 'second')).toBe(0)
+    expect(store.timeSpent('basic', 'third')).toBe(5000)
+
+    store.reset('basic')
+    expect(store.timeSpent('basic', 'third')).toBe(0)
+    expect(store.timeSpent('advanced', 'x')).toBe(5000)
+
+    store.reset()
+    expect(store.timeSpent('advanced', 'x')).toBe(0)
+  })
+
+  it("saves the finale's time with its result, and clears it on any reset", () => {
+    store.saveFinaleTimeSpent(30_000)
+    expect(store.finaleTimeSpent()).toBe(30_000)
+    store.markCaseSolved({ timeMs: 45_000 })
+    expect(store.finaleTimeSpent()).toBe(0)
+    expect(stored('ghost-user:progress:p').finale.timeMs).toBe(45_000)
+
+    store.saveFinaleTimeSpent(10_000)
+    expect(store.finaleTimeSpent()).toBe(0)
+
+    store.reset('basic')
+    store.saveFinaleTimeSpent(10_000)
+    store.reset('basic')
+    expect(store.finaleTimeSpent()).toBe(0)
+  })
+
+  it('upgrades a version 1 save without inventing times', () => {
+    const v1 = {
+      version: 1,
+      tracks: { basic: { first: { solved: true, clue: 'A', assisted: false, hintsUsed: 1, solvedAt: 'then' } } },
+      caseSolved: false,
+    }
+    localStorage.setItem('ghost-user:progress:v1', JSON.stringify(v1))
+    store.usePack('v1', { tracks: [{ id: 'basic', tasks: [{ id: 'first' }] }] })
+    expect(stored('ghost-user:progress:v1')).toEqual({ ...v1, version: 2 })
+    expect(store.trackTime('basic')).toBe(0)
+  })
+})

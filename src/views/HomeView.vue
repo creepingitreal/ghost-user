@@ -149,14 +149,12 @@
 import '../assets/home-view.css'
 import { ref, computed } from 'vue'
 import { useProgressStore } from '../stores/progressStore'
-import { useTimerStore } from '../stores/timerStore'
 import { usePackStore } from '../stores/packStore'
 import { resumeTask } from '../packs/packModel'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import type { PackStat } from '../packs/types'
 
 const progressStore = useProgressStore()
-const timerStore = useTimerStore()
 const packStore = usePackStore()
 
 const ui = computed(() => packStore.ui)
@@ -225,7 +223,6 @@ function confirmReset(scope: string) {
 function doReset() {
   if (pendingReset.value === 'all') {
     progressStore.reset()
-    timerStore.reset()
   } else {
     // The modal only confirms while a reset is pending
     progressStore.reset(pendingReset.value!)

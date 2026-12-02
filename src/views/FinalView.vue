@@ -195,6 +195,7 @@ import ClueText from '../components/ClueText.vue'
 import ResultsTable from '../components/ResultsTable.vue'
 import { useEvidence } from '../composables/useEvidence'
 import { useDb } from '../composables/useDb'
+import { useActiveTimer } from '../composables/useActiveTimer'
 import { routeParam } from '../router/params'
 import type { ResultSet } from '../engine/types'
 import type { Track } from '../packs/types'
@@ -216,6 +217,17 @@ const stage = ref<Stage>(stageFor(trackParam.value))
 watch(trackParam, (track) => {
   if (stage.value !== 'victory') stage.value = stageFor(track)
 })
+
+// The debrief is timed (no clock shown) until the case is solved; the time is saved with the result
+const finaleTimer = useActiveTimer()
+watch(
+  [stage, () => progressStore.caseSolved],
+  ([s, solved]) => {
+    if (s !== 'debrief' || solved) return finaleTimer.stop()
+    finaleTimer.begin(progressStore.finaleTimeSpent(), (ms) => progressStore.saveFinaleTimeSpent(ms))
+  },
+  { immediate: true },
+)
 
 const completedTrack = computed(() => (trackParam.value ? packStore.track(trackParam.value) : null))
 const trackDone = (t: Track) => t.tasks.every((task) => progressStore.isSolved(t.id, task.id))
@@ -316,9 +328,13 @@ function submit() {
 
 function solveCase() {
   resultMissing.value = false
+  const timeMs = finaleTimer.finish()
   stage.value = 'victory'
   soundStore.play('victory')
-  progressStore.markCaseSolved({ assisted: assisted.value, hintsUsed: hintsUsed.value })
+  // Replaying a solved case keeps its first result, like a solved task
+  if (!progressStore.caseSolved) {
+    progressStore.markCaseSolved({ assisted: assisted.value, hintsUsed: hintsUsed.value, timeMs })
+  }
   startMatrix()
 }
 
