@@ -17,7 +17,7 @@ Most SQL tutorials are dry, one-off exercises. Ghost User wraps progressively ha
   - **Advanced (10 tasks)** — `COUNT(DISTINCT)`, `LEFT JOIN`, `COALESCE`, aggregates, CTEs
 - **Final debrief** — once both tracks are done, combine the evidence board into one last query to find who really opened the door
 - **In-browser SQL engine** — no backend; write MySQL-style queries that run locally on SQLite (WebAssembly) against a read-only database
-- **Progressive hints and solutions** — tasks solved with help are marked _assisted_
+- **Progressive hints and solutions** — tasks solved after viewing the solution are marked _assisted_, and hints used are recorded
 - **Gamification** — clues and an evidence board, progress tracking, timer, synthesised sound effects
 - **Content packs** — the case (story, tasks, database) is plain JSON + SQL in `public/packs/`, validated against a JSON Schema
 - **Case picker + drag-and-drop** — choose a built-in case, or drop your own pack; it's validated and every solution is run before you play

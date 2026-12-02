@@ -350,6 +350,7 @@ const editorFocused = ref(false)
 const showSchema = ref(false)
 const storyCollapsed = ref(false)
 const attemptCount = ref(0)
+// The solution was shown (hints are counted separately)
 const wasAssisted = ref(false)
 const resultMissing = ref(false)
 const editorEl = ref<HTMLTextAreaElement | null>(null)
@@ -357,6 +358,8 @@ const editorEl = ref<HTMLTextAreaElement | null>(null)
 // Hints
 const hintOpen = ref(false)
 const hintIndex = ref(0)
+// How many hints have been revealed on this visit, saved with the solve
+const hintsUsed = ref(0)
 const currentHint = computed(() => task.value.hints?.[hintIndex.value] ?? '')
 
 // Solution
@@ -442,6 +445,7 @@ function solveTask() {
   progressStore.markSolved(mode.value, task.value.id, {
     clue: task.value.clue,
     assisted: wasAssisted.value,
+    hintsUsed: hintsUsed.value,
     solvedAt: new Date().toISOString(),
   })
   storyCollapsed.value = true
@@ -543,19 +547,20 @@ function navigateTo(index: number) {
   }
 }
 
+function revealHint() {
+  hintsUsed.value = Math.max(hintsUsed.value, hintIndex.value + 1)
+  soundStore.play('hint')
+}
+
 function toggleHint() {
   hintOpen.value = !hintOpen.value
-  if (hintOpen.value) {
-    wasAssisted.value = true
-    soundStore.play('hint')
-  }
+  if (hintOpen.value) revealHint()
 }
 
 function nextHint() {
   if (hintIndex.value < (task.value.hints?.length ?? 0) - 1) {
     hintIndex.value++
-    wasAssisted.value = true
-    soundStore.play('hint')
+    revealHint()
   }
 }
 
@@ -576,6 +581,7 @@ function resetLocalState() {
   wasAssisted.value = false
   hintOpen.value = false
   hintIndex.value = 0
+  hintsUsed.value = 0
   solutionOpen.value = false
   storyCollapsed.value = taskSolved.value // collapse if already solved
   showSchema.value = false

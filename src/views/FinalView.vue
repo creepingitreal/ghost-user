@@ -259,21 +259,24 @@ async function runQuery() {
 const hintOpen = ref(false)
 const hintIndex = ref(0)
 const solutionOpen = ref(false)
+// The solution was shown (hints are counted separately)
 const assisted = ref(false)
+const hintsUsed = ref(0)
 const currentHint = computed(() => finale.value.hints[hintIndex.value] ?? '')
 const isCode = (h: string) => h.includes('\n') || /^(SELECT|WITH|DESCRIBE|SHOW)\b/i.test(h.trim())
 
+function revealHint() {
+  hintsUsed.value = Math.max(hintsUsed.value, hintIndex.value + 1)
+  soundStore.play('hint')
+}
 function toggleHint() {
   hintOpen.value = !hintOpen.value
-  if (hintOpen.value) {
-    assisted.value = true
-    soundStore.play('hint')
-  }
+  if (hintOpen.value) revealHint()
 }
 function nextHint() {
   if (hintIndex.value < finale.value.hints.length - 1) {
     hintIndex.value++
-    soundStore.play('hint')
+    revealHint()
   }
 }
 function toggleSolution() {
@@ -315,7 +318,7 @@ function solveCase() {
   resultMissing.value = false
   stage.value = 'victory'
   soundStore.play('victory')
-  progressStore.markCaseSolved()
+  progressStore.markCaseSolved({ assisted: assisted.value, hintsUsed: hintsUsed.value })
   startMatrix()
 }
 

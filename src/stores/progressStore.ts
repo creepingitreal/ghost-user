@@ -2,25 +2,42 @@ import { defineStore } from 'pinia'
 /** The parts of a pack that progress needs: track and task ids, in order. */
 type PackOutline = { tracks: { id: string; tasks: { id: string }[] }[] }
 
-export interface SolvedData {
+/**
+ * Version of the saved-progress format. Bump it when the shape changes and add a
+ * step to `upgrade()`; saves from older versions are upgraded when loaded.
+ *   0 (no `version` field): tasks may be keyed by position; `assisted` meant a hint or the solution.
+ *   1: tasks keyed by slug; `assisted` means the solution was shown; adds `hintsUsed` and `finale`.
+ */
+export const PROGRESS_VERSION = 1
+
+/** How a task (or the finale) was solved. */
+export interface SolveStats {
+  /** ISO timestamp. */
+  solvedAt: string
+  /** The solution was shown before solving. */
+  assisted: boolean
+  /** How many hints were revealed. Absent in saves from before version 1. */
+  hintsUsed?: number
+}
+
+export interface SolvedData extends SolveStats {
   solved: boolean
   /** The clue word found. */
   clue: string
-  /** Solved after revealing the solution. */
-  assisted: boolean
-  /** ISO timestamp. */
-  solvedAt: string
 }
 
 /** trackId → taskSlug → solved data */
 export type TrackProgress = Record<string, Record<string, SolvedData>>
 
 export interface SavedProgress {
+  version: typeof PROGRESS_VERSION
   tracks: TrackProgress
   caseSolved: boolean
+  /** How the finale was solved; absent until it is (and in saves from before version 1). */
+  finale?: SolveStats
 }
 
-// Progress is saved per pack: { tracks: { [trackId]: { [taskSlug]: solvedData } }, caseSolved }
+// Progress is saved per pack: { version, tracks: { [trackId]: { [taskSlug]: solvedData } }, caseSolved, finale }
 const keyFor = (packId: string) => `ghost-user:progress:${packId}`
 
 // Before packs existed, progress lived in two global keys; it belongs to nexus-breach
@@ -28,7 +45,9 @@ const LEGACY_PACK = 'nexus-breach'
 const LEGACY_PROGRESS = 'sql_escape_progress_v1'
 const LEGACY_CASE = 'ghost-case-solved'
 
-function migrateLegacy(): SavedProgress | null {
+type StoredProgress = Partial<Omit<SavedProgress, 'version'>> & { version?: number }
+
+function migrateLegacy(): StoredProgress | null {
   const tracks = JSON.parse(localStorage.getItem(LEGACY_PROGRESS) || 'null')
   if (!tracks) return null
   const data = { tracks, caseSolved: localStorage.getItem(LEGACY_CASE) === 'true' }
@@ -38,13 +57,13 @@ function migrateLegacy(): SavedProgress | null {
   return data
 }
 
-export function loadProgress(packId: string): SavedProgress {
+function readStored(packId: string): StoredProgress | null {
   try {
-    const saved: Partial<SavedProgress> | null =
+    return (
       JSON.parse(localStorage.getItem(keyFor(packId)) || 'null') ?? (packId === LEGACY_PACK ? migrateLegacy() : null)
-    return { tracks: saved?.tracks ?? {}, caseSolved: !!saved?.caseSolved }
+    )
   } catch {
-    return { tracks: {}, caseSolved: false }
+    return null
   }
 }
 
@@ -70,38 +89,67 @@ export function slugKeys(tracks: TrackProgress, pack?: PackOutline | null): Trac
   return changed ? out : tracks
 }
 
+/**
+ * Bring a save up to the current version. Version 0 tasks may be keyed by position,
+ * which needs the pack to convert; without it they're left as they are.
+ */
+export function upgrade(stored: StoredProgress | null, pack?: PackOutline | null): SavedProgress {
+  const tracks = stored?.tracks ?? {}
+  const finale = stored?.finale
+  return {
+    version: PROGRESS_VERSION,
+    tracks: (stored?.version ?? 0) < 1 ? slugKeys(tracks, pack) : tracks,
+    caseSolved: !!stored?.caseSolved,
+    ...(finale && { finale }),
+  }
+}
+
+/** A pack's saved progress, upgraded to the current version (not written back). */
+export function loadProgress(packId: string): SavedProgress {
+  return upgrade(readStored(packId))
+}
+
 function save(state: ProgressState) {
   if (!state.packId) return
+  const data: SavedProgress = {
+    version: PROGRESS_VERSION,
+    tracks: state.tracks,
+    caseSolved: state.caseSolved,
+    ...(state.finale && { finale: state.finale }),
+  }
   try {
-    localStorage.setItem(keyFor(state.packId), JSON.stringify({ tracks: state.tracks, caseSolved: state.caseSolved }))
+    localStorage.setItem(keyFor(state.packId), JSON.stringify(data))
   } catch {}
 }
 
-interface ProgressState extends SavedProgress {
+interface ProgressState extends Omit<SavedProgress, 'version'> {
   packId: string | null
 }
 
 export const useProgressStore = defineStore('progress', {
-  state: (): ProgressState => ({ packId: null, tracks: {}, caseSolved: false }),
+  state: (): ProgressState => ({ packId: null, tracks: {}, caseSolved: false, finale: undefined }),
 
   actions: {
-    // ── Switch to a pack's saved progress (pass the pack to upgrade old position keys)
+    // ── Switch to a pack's saved progress. With the pack, an older save is
+    // upgraded (including position keys) and written back.
     usePack(packId: string, pack: PackOutline | null = null) {
-      const saved = loadProgress(packId)
-      const tracks = slugKeys(saved.tracks, pack)
+      const stored = readStored(packId)
+      const saved = upgrade(stored, pack)
       this.packId = packId
-      this.tracks = tracks
+      this.tracks = saved.tracks
       this.caseSolved = saved.caseSolved
-      if (tracks !== saved.tracks) save(this.$state)
+      this.finale = saved.finale
+      if (stored && pack && stored.version !== PROGRESS_VERSION) save(this.$state)
     },
 
-    // ── Mark a task solved — accepts optional meta { clue, assisted, solvedAt }
+    // ── Mark a task solved — accepts optional meta { clue, assisted, hintsUsed, solvedAt }
     markSolved(mode: string, id: string, meta: Partial<Omit<SolvedData, 'solved'>> = {}) {
       this.tracks[mode] ??= {}
       this.tracks[mode][id] = {
         solved: true,
         clue: meta.clue || '',
         assisted: meta.assisted || false,
+        hintsUsed: meta.hintsUsed ?? 0,
         solvedAt: meta.solvedAt || new Date().toISOString(),
       }
       save(this.$state)
@@ -128,8 +176,7 @@ export const useProgressStore = defineStore('progress', {
       this.tracks[mode] = Object.fromEntries(
         Object.entries(this.tracks[mode]).filter(([taskId]) => !taskIds.includes(taskId)),
       )
-      this.caseSolved = false
-      save(this.$state)
+      this.reopenCase()
     },
 
     // ── Reset one track, or every track when no mode is given.
@@ -137,17 +184,23 @@ export const useProgressStore = defineStore('progress', {
     reset(mode?: string) {
       if (mode) this.tracks[mode] = {}
       else this.tracks = {}
+      this.reopenCase()
+    },
+
+    // Every reset ends here: the case and the finale's result are cleared, then saved
+    reopenCase() {
       this.caseSolved = false
+      this.finale = undefined
       save(this.$state)
     },
 
-    clearCaseSolved() {
-      this.caseSolved = false
-      save(this.$state)
-    },
-
-    markCaseSolved() {
+    markCaseSolved(meta: Partial<SolveStats> = {}) {
       this.caseSolved = true
+      this.finale = {
+        assisted: meta.assisted || false,
+        hintsUsed: meta.hintsUsed ?? 0,
+        solvedAt: meta.solvedAt || new Date().toISOString(),
+      }
       save(this.$state)
     },
 

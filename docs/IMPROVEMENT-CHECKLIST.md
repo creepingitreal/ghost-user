@@ -21,10 +21,10 @@ When a section is finished, move it under **Completed** at the bottom.
   - [x] ESLint (`npm run lint`, recommended JS + Vue rules; layout rules left to Prettier).
   - [x] Prettier (`npm run format`, `npm run format:check`; 2-space, 120 wide, no semicolons, single quotes) with `eslint-config-prettier` so ESLint leaves layout alone.
 - [ ] Clean up [progressStore.ts](../src/stores/progressStore.ts):
-  - [ ] Single versioned storage key with a migration path.
-  - [ ] If hint-usage tracking is wanted beyond the `assisted` flag, add and persist it.
-  - [ ] Persist per-task solve times (needed for any future leaderboard).
-  - [ ] One reset path (RefreshModal currently clears keys by prefix separately).
+  - [x] Single versioned storage key with a migration path: a `version` in each save (same key); older saves are upgraded on load (`upgrade()`).
+  - [x] Hint usage: `hintsUsed` saved per task; `assisted` now means the solution was shown. The finale's result is saved the same way.
+  - [ ] Persist per-task solve times (needed for any future leaderboard). Done with the timer fixes below.
+  - [x] One reset path: every reset goes through the store and ends in `reopenCase()` (RefreshModal is long gone).
 - [ ] Fix [timerStore.ts](../src/stores/timerStore.ts): pause on leaving a task, scope per track, persist time on solve.
 - [ ] Replace sound name strings with a typed enum.
 - [ ] Bump `version` from `0.0.0` and start a `CHANGELOG.md`.
