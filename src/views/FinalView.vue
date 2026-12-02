@@ -191,8 +191,8 @@ import BackToHQ from '../components/BackToHQ.vue'
 import EvidenceList from '../components/EvidenceList.vue'
 import ClueText from '../components/ClueText.vue'
 import ResultsTable from '../components/ResultsTable.vue'
-import { useEvidence } from '../composables/useEvidence.js'
-import { useDb } from '../composables/useDb.js'
+import { useEvidence } from '../composables/useEvidence'
+import { useDb } from '../composables/useDb'
 
 const route = useRoute()
 const router = useRouter()

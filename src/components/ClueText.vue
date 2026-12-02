@@ -30,7 +30,7 @@
 import '../assets/clue-text.css'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { splitClueRefs } from '../packs/clueRefs'
-import { useEvidence } from '../composables/useEvidence.js'
+import { useEvidence } from '../composables/useEvidence'
 
 const props = defineProps({ text: { type: String, default: '' } })
 

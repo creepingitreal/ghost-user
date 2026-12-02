@@ -17,7 +17,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          // sql.js (SQLite WASM loader) — its own chunk, loaded lazily by useDb.js
+          // sql.js (SQLite WASM loader) — its own chunk, loaded lazily by useDb.ts
           if (id.includes('node_modules/sql.js')) {
             return 'vendor-sqljs'
           }

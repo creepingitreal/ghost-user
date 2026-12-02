@@ -62,8 +62,8 @@ src/
 │   ├── sqlEngine.ts         # SQLite database wrapper: seeding, read-only mode, execution
 │   └── mysqlCompat.ts       # MySQL compatibility layer (commands, functions, errors)
 ├── composables/
-│   ├── useDb.js             # Lazy-loads sql.js + WASM + the active pack's database
-│   └── useEvidence.js       # Evidence board: clues found so far
+│   ├── useDb.ts             # Lazy-loads sql.js + WASM + the active pack's database
+│   └── useEvidence.ts       # Evidence board: clues found so far
 ├── packs/
 │   ├── types.ts             # Pack, Track, Task… types (pack.json shapes + view models)
 │   ├── validatePack.ts      # Validates content packs (JSON Schema + extra rules)

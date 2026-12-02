@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { legacyHashRedirect } from './legacy.js'
+import { legacyHashRedirect } from './legacy'
 
-const tracks = { basic: { tasks: [{ id: 'count-user-columns' }, { id: 'count-shell-accounts' }] } }
-const find = (id) => tracks[id] ?? null
+const tracks: Record<string, { tasks: { id: string }[] }> = {
+  basic: { tasks: [{ id: 'count-user-columns' }, { id: 'count-shell-accounts' }] },
+}
+const find = (id: string) => tracks[id] ?? null
 
 describe('legacyHashRedirect', () => {
   it.each([

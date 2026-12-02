@@ -9,7 +9,7 @@ import {
   highlightJson,
   highlightSql,
   REPO_BLOB_URL,
-} from './renderGuide.js'
+} from './renderGuide'
 
 const BASE = '/ghost-user/'
 

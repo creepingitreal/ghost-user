@@ -41,7 +41,7 @@ import '../assets/drop-zone.css'
 import { ref } from 'vue'
 import { readDataTransfer, readFileList } from '../packs/readFiles'
 import { assemblePack, checkPack, toBundle } from '../packs/loadPack'
-import { buildEngine } from '../composables/useDb.js'
+import { buildEngine } from '../composables/useDb'
 
 const emit = defineEmits(['loaded'])
 

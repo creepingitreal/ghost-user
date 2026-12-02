@@ -2,11 +2,13 @@
 // Map them to the new routes; they always belonged to the nexus-breach pack.
 export const LEGACY_PACK = 'nexus-breach'
 
-/**
- * @param {string} hash  e.g. "#/basic/3"
- * @param {(trackId: string) => { tasks: { id: string }[] } | null} findTrack
- */
-export function legacyHashRedirect(hash, findTrack) {
+import type { RouteLocationRaw } from 'vue-router'
+
+/** @param hash  e.g. "#/basic/3" */
+export function legacyHashRedirect(
+  hash: string,
+  findTrack: (trackId: string) => { tasks: { id: string }[] } | null,
+): RouteLocationRaw | null {
   const m = hash.match(/^#\/(.*)$/)
   if (!m) return null
   const parts = m[1].split('/').filter(Boolean)

@@ -21,7 +21,7 @@ import '../assets/not-found.css'
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { usePackStore } from '../stores/packStore'
-import { notFound } from '../router/notFound.js'
+import { notFound } from '../router/notFound'
 
 const route = useRoute()
 const packStore = usePackStore()

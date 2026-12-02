@@ -291,7 +291,7 @@ import BackToHQ from '../components/BackToHQ.vue'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import ClueText from '../components/ClueText.vue'
 import EvidenceList from '../components/EvidenceList.vue'
-import { useEvidence } from '../composables/useEvidence.js'
+import { useEvidence } from '../composables/useEvidence'
 import { resultShowsAnswer } from '../packs/answers'
 
 const db = useDb()

@@ -15,7 +15,7 @@ When a section is finished, move it under **Completed** at the bottom.
   - [x] Shared model types ([types.ts](../src/packs/types.ts)) + `packs/`.
   - [x] `engine/`.
   - [x] `stores/`.
-  - [ ] Router, guide, composables, `main`.
+  - [x] Router, guide, composables, `main`.
   - [ ] Components and views (`<script setup lang="ts">`); then drop `allowJs` and JS script support in ESLint.
 - [x] Add ESLint + Prettier with `lint` and `format` scripts in [package.json](../package.json).
   - [x] ESLint (`npm run lint`, recommended JS + Vue rules; layout rules left to Prettier).

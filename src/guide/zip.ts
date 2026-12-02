@@ -7,14 +7,14 @@ const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
   return c >>> 0
 })
 
-export function crc32(bytes) {
+export function crc32(bytes: Uint8Array): number {
   let crc = 0xffffffff
   for (const b of bytes) crc = CRC_TABLE[(crc ^ b) & 0xff] ^ (crc >>> 8)
   return (crc ^ 0xffffffff) >>> 0
 }
 
 // MS-DOS date/time, as ZIP stores it
-function dosDateTime(date) {
+function dosDateTime(date: Date) {
   const time = (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1)
   const day = ((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate()
   return { time, day }
@@ -22,15 +22,13 @@ function dosDateTime(date) {
 
 /**
  * Build a .zip from text files.
- * @param {{ name: string, text: string }[]} files  names may include folders, e.g. "my-case/pack.json"
- * @param {Date} [date]
- * @returns {Uint8Array}
+ * @param files  names may include folders, e.g. "my-case/pack.json"
  */
-export function createZip(files, date = new Date()) {
+export function createZip(files: { name: string; text: string }[], date = new Date()): Uint8Array {
   const enc = new TextEncoder()
   const { time, day } = dosDateTime(date)
-  const locals = []
-  const centrals = []
+  const locals: Uint8Array[] = []
+  const centrals: Uint8Array[] = []
   let offset = 0
 
   for (const file of files) {

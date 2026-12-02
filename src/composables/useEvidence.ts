@@ -4,11 +4,25 @@ import { computed } from 'vue'
 import { useProgressStore } from '../stores/progressStore'
 import { usePackStore } from '../stores/packStore'
 
+export interface Clue {
+  word: string
+  evidence: string
+  /** Referenced by a later prompt. */
+  needed: boolean
+  /** Track id. */
+  mode: string
+  earned: boolean
+  /** Short label, e.g. "BAS 03". */
+  source: string
+  /** e.g. "Basic · task 3". */
+  location: string
+}
+
 export function useEvidence() {
   const progress = useProgressStore()
   const packs = usePackStore()
 
-  const clues = computed(() =>
+  const clues = computed((): Clue[] =>
     packs.tracks.flatMap((track) =>
       track.tasks.map((t, i) => ({
         word: t.clue,
@@ -26,8 +40,8 @@ export function useEvidence() {
 
   return {
     clues,
-    cluesFor: (mode) => computed(() => clues.value.filter((c) => c.mode === mode)),
-    findClue: (word) => byWord.value.get(word) ?? null,
+    cluesFor: (mode: string) => computed(() => clues.value.filter((c) => c.mode === mode)),
+    findClue: (word: string) => byWord.value.get(word) ?? null,
     earnedCount: computed(() => clues.value.filter((c) => c.earned).length),
   }
 }

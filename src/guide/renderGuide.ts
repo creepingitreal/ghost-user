@@ -5,15 +5,35 @@
 
 import { Marked } from 'marked'
 
+export interface ResolvedLink {
+  href: string
+  external: boolean
+  /** In-app page for files the guide shows itself. */
+  route?: string
+}
+
+export interface GuideOptions {
+  /** The site's base URL, e.g. "/ghost-user/". */
+  baseUrl: string
+  /** In-app pages for served files (see resolveLink). */
+  routes?: Record<string, string>
+}
+
+export interface TocEntry {
+  id: string
+  text: string
+  depth: number
+}
+
 export const REPO_BLOB_URL = 'https://github.com/creepingitreal/ghost-user/blob/master/'
 
-const escapeHtml = (s) =>
+const escapeHtml = (s: unknown) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-const stripTags = (s) => s.replace(/<[^>]+>/g, '')
+const stripTags = (s: string) => s.replace(/<[^>]+>/g, '')
 
 /** GitHub-style heading anchor, so README links like #packjson-reference keep working. */
-export function slugify(text) {
+export function slugify(text: string): string {
   return stripTags(String(text))
     .toLowerCase()
     .trim()
@@ -26,9 +46,8 @@ export function slugify(text) {
  * public/packs/: files the guide shows itself (`routes`, keyed by served path,
  * e.g. "packs/pack.schema.json") stay in the app; other files under public/ are
  * served (under `baseUrl`); anything else in the repo (e.g. src/…) opens on GitHub.
- * @returns {{ href: string, external: boolean, route?: string }}
  */
-export function resolveLink(href, baseUrl, routes = {}) {
+export function resolveLink(href: string, baseUrl: string, routes: Record<string, string> = {}): ResolvedLink {
   if (href.startsWith('#')) return { href, external: false }
   if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return { href, external: true }
   const repoPath = new URL(href, 'https://repo.invalid/public/packs/').pathname
@@ -42,18 +61,15 @@ export function resolveLink(href, baseUrl, routes = {}) {
 }
 
 // The page builds its own contents list, so the README's is left out
-const withoutContents = (md) => md.replace(/^## Contents\n[\s\S]*?(?=^## )/m, '')
+const withoutContents = (md: string) => md.replace(/^## Contents\n[\s\S]*?(?=^## )/m, '')
 
-/**
- * @param {string} markdown
- * @param {{ baseUrl: string, routes?: Record<string, string> }} options  the site's base URL
- *   (e.g. "/ghost-user/") and in-app pages for served files (see resolveLink)
- * @returns {{ title: string, html: string, toc: { id: string, text: string, depth: number }[] }}
- */
-export function renderGuide(markdown, { baseUrl, routes = {} }) {
+export function renderGuide(
+  markdown: string,
+  { baseUrl, routes = {} }: GuideOptions,
+): { title: string; html: string; toc: TocEntry[] } {
   let title = ''
-  const toc = []
-  const used = new Map()
+  const toc: TocEntry[] = []
+  const used = new Map<string, number>()
 
   const marked = new Marked({
     gfm: true,
@@ -92,7 +108,7 @@ export function renderGuide(markdown, { baseUrl, routes = {} }) {
 
   // Wide tables scroll sideways instead of stretching the page
   const html = marked
-    .parse(withoutContents(markdown))
+    .parse(withoutContents(markdown), { async: false })
     .replace(/<table>/g, '<div class="table-wrap"><table>')
     .replace(/<\/table>/g, '</table></div>')
   return { title, html, toc }
@@ -101,7 +117,7 @@ export function renderGuide(markdown, { baseUrl, routes = {} }) {
 const JSON_TOKEN = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g
 
 /** Escape JSON text and wrap keys, strings, numbers and literals in spans for colouring. */
-export function highlightJson(text) {
+export function highlightJson(text: string): string {
   let out = ''
   let last = 0
   for (const m of text.matchAll(JSON_TOKEN)) {
@@ -170,7 +186,7 @@ const SQL_TOKEN = new RegExp(
 )
 
 /** Escape SQL text and wrap comments, strings, numbers and keywords in spans for colouring. */
-export function highlightSql(text) {
+export function highlightSql(text: string): string {
   let out = ''
   let last = 0
   for (const m of text.matchAll(SQL_TOKEN)) {
@@ -182,11 +198,11 @@ export function highlightSql(text) {
   return out + escapeHtml(text.slice(last))
 }
 
-/**
- * Render a markdown file as separate pages, one per `##` section (used for the tips).
- * @returns {{ title: string, sections: { id: string, title: string, html: string }[] }}
- */
-export function renderSections(markdown, options) {
+/** Render a markdown file as separate pages, one per `##` section (used for the tips). */
+export function renderSections(
+  markdown: string,
+  options: GuideOptions,
+): { title: string; sections: { id: string; title: string; html: string }[] } {
   const [head, ...chunks] = markdown.split(/^(?=## )/m)
   const title = renderGuide(head, options).title
   const sections = chunks.map((chunk) => {

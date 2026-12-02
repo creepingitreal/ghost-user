@@ -197,7 +197,7 @@
 import '../assets/guide-view.css'
 import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { renderGuide, renderSections } from '../guide/renderGuide.js'
+import { renderGuide, renderSections } from '../guide/renderGuide'
 import CodePanel from '../components/CodePanel.vue'
 import { downloadText } from '../packs/readFiles'
 
@@ -331,7 +331,7 @@ async function loadFiles() {
 // One .zip holding a folder named after the pack: unzip it and drop the folder on the case picker
 async function downloadAll(id) {
   const set = files[id]
-  const { createZip } = await import('../guide/zip.js')
+  const { createZip } = await import('../guide/zip')
   const zip = createZip(set.list.map((f) => ({ name: `${set.pack.id}/${f.name}`, text: f.text })))
   downloadText(zip, `${set.pack.id}.zip`, 'application/zip')
 }

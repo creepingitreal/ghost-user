@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { notFound, notFoundRoute, setNotFound } from './notFound.js'
+import { notFound, notFoundRoute, setNotFound } from './notFound'
 
 describe('notFoundRoute', () => {
   it('keeps the requested address and records why it was not found', () => {
