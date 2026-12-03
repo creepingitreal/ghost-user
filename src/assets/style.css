@@ -290,6 +290,11 @@ button {
     cursor: pointer;
   }
 
+  /* Cases stack one per row */
+  .case-grid {
+    grid-template-columns: 1fr;
+  }
+
   /* ASCII art: shrink font until it fits, hide overflow cleanly */
   .ascii {
     font-size: 7px;

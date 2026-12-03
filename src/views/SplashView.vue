@@ -50,8 +50,6 @@
 
         <PackDropZone @loaded="onCustomLoaded" />
       </div>
-
-      <div class="footer-tag">SQL FORENSICS MODULE // MYSQL DIALECT</div>
     </div>
 
     <div class="corner tl" />

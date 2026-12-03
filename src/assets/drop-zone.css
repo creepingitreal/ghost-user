@@ -6,6 +6,10 @@
   text-align: left;
   white-space: normal;
   background: rgba(0, 0, 0, 0.35);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1.2rem;
+  align-items: center;
   transition:
     border-color 0.15s,
     background 0.15s;
@@ -20,6 +24,23 @@
   opacity: 0.8;
 }
 
+.dz-title,
+.dz-text,
+.dz-note {
+  grid-column: 1;
+}
+
+/* Button to the right of the text, so the picker fits short screens */
+.dz-browse {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
+
+.dz-status,
+.dz-errors {
+  grid-column: 1 / -1;
+}
+
 .dz-title {
   font-size: 0.6rem;
   letter-spacing: 0.18em;
@@ -28,7 +49,7 @@
 }
 
 .dz-text {
-  margin: 0 0 0.7rem;
+  margin: 0 0 0.4rem;
   font-size: 0.75rem;
   line-height: 1.6;
   color: rgba(184, 212, 184, 0.75);
@@ -46,6 +67,21 @@
   letter-spacing: 0.12em;
   padding: 0.4rem 0.9rem;
   cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .drop-zone {
+    display: block;
+  }
+
+  .dz-text {
+    margin-bottom: 0.7rem;
+  }
+
+  .dz-note {
+    margin-top: 0.6rem;
+  }
 }
 
 .dz-browse:hover {
@@ -60,7 +96,7 @@
 }
 
 .dz-note {
-  margin: 0.6rem 0 0;
+  margin: 0;
   font-size: 0.62rem;
   color: rgba(184, 212, 184, 0.45);
 }

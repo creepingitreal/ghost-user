@@ -6,6 +6,10 @@ All notable changes to Ghost User are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The case picker shows cases two per row (one per row on phones) and sits centred on the screen, fitting a 1280×720 laptop without scrolling. The "load your own case" button sits beside its text, and the repeated footer line is gone.
+
 ### Fixed
 
 - The case screen scrolls on short laptop windows instead of cutting off the track buttons and the Final Debrief note.
