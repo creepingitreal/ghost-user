@@ -346,15 +346,7 @@ button {
    ═══════════════════════════════════════════════ */
 
 @media (max-width: 800px) {
-  /* Allow home to scroll rather than clipping content */
-  .home {
-    max-height: none;
-    overflow: auto;
-  }
-
   .home-inner {
-    height: auto;
-    overflow: visible;
     gap: 0.7rem;
     padding: 0.8rem 1rem 1.2rem;
   }

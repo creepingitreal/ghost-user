@@ -1,8 +1,6 @@
 /* ── Base ── */
 .home {
   min-height: 100vh;
-  max-height: 100vh;
-  overflow: hidden;
   background: var(--bg);
   font-family: var(--font-mono);
   color: var(--text);
@@ -98,12 +96,11 @@
 .home-inner {
   position: relative;
   z-index: 1;
-  height: 100vh;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   padding: 1rem 1.4rem 0.8rem;
   gap: 0.8rem;
-  overflow: hidden;
 }
 
 /* ── Header ── */

@@ -6,6 +6,10 @@ All notable changes to Ghost User are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The case screen scrolls on short laptop windows instead of cutting off the track buttons and the Final Debrief note.
+
 ## [1.0.0] - 2026-12-02
 
 Code quality: the app is now strict TypeScript, consistently formatted, and saves richer progress.
