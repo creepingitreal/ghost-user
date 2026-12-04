@@ -16,7 +16,8 @@ import { notFoundRoute, setNotFound } from './notFound'
 // deep links are served by 404.html (a copy of index.html made at build time).
 const routes: RouteRecordRaw[] = [
   { path: '/', name: 'splash', component: SplashView },
-  // Before /:pack, so "guide" is never read as a pack id (the id is reserved)
+  // Before /:pack, so "guide" and "about" are never read as pack ids (the ids are reserved)
+  { path: '/about', name: 'about', component: () => import('../views/AboutView.vue') },
   { path: '/guide', name: 'guide', component: () => import('../views/GuideView.vue') },
   // Tips and pack files open alone in the guide's body
   { path: '/guide/tips/:tip?', name: 'guide-tips', component: () => import('../views/GuideView.vue') },

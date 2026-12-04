@@ -6,8 +6,14 @@ All notable changes to Ghost User are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- An About page (`/about`): what Ghost User is, who it's for, how to play, making your own case, privacy, which SQL, limitations and credits. Linked from the case picker; the case screen links to its How to play section.
+
 ### Changed
 
+- The case picker has a top bar: the logo on the left, ABOUT and GUIDE links on the right.
+- `about` is now a reserved pack id, like `guide`.
 - The case picker shows cases two per row (one per row on phones) and sits centred on the screen, fitting a 1280×720 laptop without scrolling. The "load your own case" button sits beside its text, and the repeated footer line is gone.
 
 ### Fixed

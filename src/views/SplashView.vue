@@ -3,10 +3,19 @@
     <canvas ref="canvas" class="rain" />
     <div class="scanline" />
 
-    <div class="body" :class="{ show: ready }">
-      <!-- ASCII logo -->
-      <pre class="ascii">{{ ascii }}</pre>
+    <header class="splash-top" :class="{ show: ready }">
+      <div class="brand">
+        <pre class="ascii" aria-label="Ghost User">{{ ascii }}</pre>
+        <div class="tagline">SQL FORENSICS // MYSQL DIALECT</div>
+      </div>
+      <nav class="top-links" aria-label="Site">
+        <router-link :to="{ name: 'about' }">ABOUT</router-link>
+        <span class="top-sep" aria-hidden="true">·</span>
+        <router-link :to="{ name: 'guide' }">GUIDE</router-link>
+      </nav>
+    </header>
 
+    <div class="body" :class="{ show: ready }">
       <div class="picker">
         <div class="picker-label">// SELECT A CASE FILE</div>
 
@@ -98,9 +107,6 @@ const ascii = [
   "| |  _| '_ \\ / _ \\/ __| __| | | / __|/ _ \\ '__|",
   '| |_| | | | | (_) \\__ \\ |_| |_| \\__ \\  __/ |   ',
   ' \\____|_| |_|\\___/|___/\\__|\\___/|___/\\___|_|   ',
-  '',
-  'S Q L   F O R E N S I C S   //   M Y S Q L   D I A L E C T',
-  '',
 ].join('\n')
 
 let raf = 0

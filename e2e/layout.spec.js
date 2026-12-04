@@ -1,7 +1,8 @@
 // Layouts on laptop screens. The case screen on a short window (a 2016
 // MacBook Pro's browser viewport) must scroll so the track buttons and the
 // Final Debrief note can be reached, with nothing overlapping. The case
-// picker must show its cases side by side and fit, centred, on a 720px screen.
+// picker must show its cases side by side and fit, centred below its top bar,
+// on a 720px screen.
 import { test, expect } from '@playwright/test'
 
 test.describe('the case screen on a 1280x544 window', () => {
@@ -42,10 +43,12 @@ test.describe('the case picker on a 1280x720 laptop', () => {
     expect(b.x).toBeGreaterThan(a.x + a.width)
 
     const content = await page.evaluate(() => {
-      const top = document.querySelector('.ascii').getBoundingClientRect().top
-      const bottom = document.querySelector('.drop-zone').getBoundingClientRect().bottom
+      // The cases are centred in the space below the top bar
+      const top = document.querySelector('.picker').getBoundingClientRect().top
+      const header = document.querySelector('.splash-top').getBoundingClientRect().bottom
+      const bottom = document.querySelector('.picker').getBoundingClientRect().bottom
       const splash = document.querySelector('.splash')
-      return { above: top, below: innerHeight - bottom, overflow: splash.scrollHeight - splash.clientHeight }
+      return { above: top - header, below: innerHeight - bottom, overflow: splash.scrollHeight - splash.clientHeight }
     })
     expect(content.overflow).toBe(0)
     expect(Math.abs(content.above - content.below)).toBeLessThanOrEqual(2)

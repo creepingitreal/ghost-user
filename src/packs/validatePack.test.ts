@@ -226,12 +226,12 @@ describe('validatePack — readable schema errors', () => {
 })
 
 describe('validatePack — rules beyond the schema', () => {
-  it('reserves pack ids used by app pages', () => {
+  it.each(['guide', 'about'])('reserves the pack id "%s", used by an app page', (id) => {
     expect(
       errorsFor((p) => {
-        p.id = 'guide'
+        p.id = id
       }),
-    ).toEqual(['pack: id "guide" is reserved (it\'s part of the app\'s URLs) — choose another'])
+    ).toEqual([`pack: id "${id}" is reserved (it's part of the app's URLs) — choose another`])
   })
 
   it('rejects a newer formatVersion with an upgrade message', () => {

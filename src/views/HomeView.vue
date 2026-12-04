@@ -8,7 +8,10 @@
         <div class="header-left">
           <span class="ascii">{{ ascii }}</span>
           <div class="logo-eyebrow">{{ ui.header.eyebrow }}</div>
-          <router-link :to="{ name: 'splash' }" class="change-case">◂ Change case</router-link>
+          <nav class="header-links">
+            <router-link :to="{ name: 'splash' }" class="change-case">◂ Change case</router-link>
+            <router-link :to="{ name: 'about', hash: '#how-to-play' }" class="change-case">? How to play</router-link>
+          </nav>
         </div>
         <div class="header-right">
           <span class="status-dot" :class="{ resolved: caseSolved }" />

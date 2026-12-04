@@ -73,7 +73,7 @@ src/
 │   ├── loadPack.ts          # Assembles and checks dropped packs (schema + solutions)
 │   └── readFiles.ts         # Reads dropped files/folders, downloads bundles
 ├── stores/                  # Pinia: pack, progress, timer, sound, theme
-├── views/                   # Splash, HQ (home), Task, Final
+├── views/                   # Splash, HQ (home), Task, Final, Guide, About
 ├── components/              # Results table, evidence list, modals, navigation
 ├── router/                  # Routes, pack loading from the URL, unlock guard, legacy #/ redirects
 └── test-utils/              # Helpers shared by the unit tests (in-memory storage)

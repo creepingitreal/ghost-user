@@ -562,6 +562,12 @@
 .ascii::-webkit-scrollbar {
   display: none;
 }
+.header-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2rem;
+}
+
 .change-case {
   display: inline-block;
   margin-top: 0.35rem;

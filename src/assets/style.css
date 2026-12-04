@@ -295,6 +295,19 @@ button {
     grid-template-columns: 1fr;
   }
 
+  .splash-top {
+    padding: 1.2rem 1.1rem 0;
+  }
+
+  .tagline {
+    letter-spacing: 0.12em;
+  }
+
+  .top-links {
+    gap: 0.4rem;
+    letter-spacing: 0.1em;
+  }
+
   /* ASCII art: shrink font until it fits, hide overflow cleanly */
   .ascii {
     font-size: 7px;
