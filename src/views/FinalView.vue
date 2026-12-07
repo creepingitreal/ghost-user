@@ -14,6 +14,13 @@
             <p class="db-sub">{{ completedTrack.completion.body }}</p>
           </div>
 
+          <ResultSummary
+            v-if="trackResult"
+            :label="`YOUR RESULTS — ${completedTrack.title.toUpperCase()}`"
+            row-header="Task"
+            v-bind="trackResult"
+          />
+
           <div class="evidence-block">
             <div class="evidence-label">EVIDENCE COLLECTED — {{ completedTrack.title.toUpperCase() }}</div>
             <EvidenceList :clues="trackClues" />
@@ -169,10 +176,23 @@
               <span class="vs-l">MARKERS</span>
             </div>
             <div class="vic-stat">
-              <span class="vs-n">{{ attempts }}</span>
+              <span class="vs-n">{{ formatTotalTime(caseResult.summary.time) }}</span>
+              <span class="vs-l">TIME</span>
+            </div>
+            <div class="vic-stat">
+              <span class="vs-n">{{ formatTotalCount(caseResult.summary.attempts) }}</span>
               <span class="vs-l">ATTEMPTS</span>
             </div>
           </div>
+          <ResultSummary
+            label="YOUR RESULTS — WHOLE CASE"
+            row-header="Track"
+            detail-header="Tasks"
+            :rows="caseResult.rows"
+            :total="caseResult.total"
+            :note="caseResult.note"
+            :share-text="caseResult.shareText"
+          />
           <BackToHQ btn-class="back-link-btn" />
         </div>
       </div>
@@ -191,6 +211,7 @@ import { DEFAULT_FEEDBACK, resumeTask } from '../packs/packModel'
 import { checkAnswer, resultShowsAnswer } from '../packs/answers'
 import BackToHQ from '../components/BackToHQ.vue'
 import EvidenceList from '../components/EvidenceList.vue'
+import ResultSummary, { type SummaryRow } from '../components/ResultSummary.vue'
 import ClueText from '../components/ClueText.vue'
 import ResultsTable from '../components/ResultsTable.vue'
 import { useEvidence } from '../composables/useEvidence'
@@ -199,6 +220,17 @@ import { useActiveTimer } from '../composables/useActiveTimer'
 import { routeParam } from '../router/params'
 import type { ResultSet } from '../engine/types'
 import type { Track } from '../packs/types'
+import {
+  caseShareText,
+  caseSummary,
+  formatTotalCount,
+  formatTotalTime,
+  partialNote,
+  solveCells,
+  totalCells,
+  trackShareText,
+  trackSummary,
+} from '../packs/summary'
 
 const route = useRoute()
 const router = useRouter()
@@ -238,6 +270,47 @@ function goTrack(track: Track) {
   const resume = resumeTask(track, progressStore.isSolved)
   router.push({ name: 'task', params: { pack: route.params.pack, track: track.id, task: resume.id } })
 }
+
+// ── Results summaries ─────────────────────────────────────────────────────────
+// Shared results link to the case (or to the picker for a dropped case, which isn't online)
+const shareUrl = computed(
+  () => `${window.location.origin}${import.meta.env.BASE_URL}${packStore.isCustom ? '' : packStore.pack!.id}`,
+)
+
+const trackResult = computed(() => {
+  if (!completedTrack.value) return null
+  const summary = trackSummary(completedTrack.value, progressStore.tracks[completedTrack.value.id])
+  return {
+    rows: summary.tasks.map((t): SummaryRow => ({ label: `Task ${t.number}`, cells: solveCells(t.stats) })),
+    total: { label: 'Total', cells: totalCells(summary) },
+    note: partialNote(summary),
+    shareText: trackShareText(packStore.meta.title, summary, shareUrl.value),
+  }
+})
+
+const caseResult = computed(() => {
+  const summary = caseSummary(packStore.tracks, progressStore.tracks, progressStore.finale)
+  const rows = summary.tracks.map((t): SummaryRow => ({
+    label: t.title,
+    detail: `${t.solved}/${t.total}`,
+    cells: totalCells(t),
+  }))
+  if (summary.finale) {
+    const cells = solveCells(summary.finale)
+    rows.push({
+      label: 'Final Debrief',
+      detail: '',
+      cells: { ...cells, assisted: summary.finale.assisted ? '1' : '0' },
+    })
+  }
+  return {
+    summary,
+    rows,
+    total: { label: 'Total', detail: `${summary.solved}/${summary.total}`, cells: totalCells(summary) },
+    note: partialNote(summary),
+    shareText: caseShareText(packStore.meta.title, summary, shareUrl.value),
+  }
+})
 
 // ── Evidence ──────────────────────────────────────────────────────────────────
 const { clues, earnedCount } = useEvidence()
@@ -300,7 +373,6 @@ function toggleSolution() {
 const answer = ref('')
 const wrongMsg = ref('')
 const shaking = ref(false)
-const attempts = ref(0)
 const resultMissing = ref(false)
 // Continue must only ever apply to the answer that was checked
 watch(answer, () => {
@@ -308,7 +380,7 @@ watch(answer, () => {
 })
 
 function submit() {
-  attempts.value++
+  progressStore.addFinaleAttempt()
   if (checkAnswer(answer.value, finale.value.check)) {
     wrongMsg.value = ''
     // A right answer always lets the learner through; if their query result
@@ -333,7 +405,12 @@ function solveCase() {
   soundStore.play('victory')
   // Replaying a solved case keeps its first result, like a solved task
   if (!progressStore.caseSolved) {
-    progressStore.markCaseSolved({ assisted: assisted.value, hintsUsed: hintsUsed.value, timeMs })
+    progressStore.markCaseSolved({
+      assisted: assisted.value,
+      hintsUsed: hintsUsed.value,
+      timeMs,
+      attempts: progressStore.finaleAttemptsSoFar(),
+    })
   }
   startMatrix()
 }

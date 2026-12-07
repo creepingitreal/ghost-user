@@ -288,8 +288,10 @@
   inset: 0;
   z-index: 10;
   display: flex;
-  align-items: center;
   justify-content: center;
+  overflow-y: auto; /* the results table can make the box taller than a short screen */
+  padding: 1.5rem 0;
+  box-sizing: border-box;
 }
 
 .vic-box {
@@ -299,8 +301,10 @@
   border: 1px solid rgba(0, 255, 65, 0.35);
   border-left: 3px solid var(--green);
   padding: 2.5rem;
-  max-width: 520px;
+  max-width: 620px;
   width: 90%;
+  box-sizing: border-box;
+  margin: auto 0; /* centred when it fits, scrolls from the top when it doesn't */
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -360,7 +364,11 @@
 
 .vic-stats {
   display: flex;
-  gap: 3rem;
+  gap: 2.5rem;
+}
+
+.vic-box .summary {
+  align-self: stretch;
 }
 
 .vic-stat {

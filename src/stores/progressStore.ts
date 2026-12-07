@@ -8,8 +8,9 @@ type PackOutline = { tracks: { id: string; tasks: { id: string }[] }[] }
  *   0 (no `version` field): tasks may be keyed by position; `assisted` meant a hint or the solution.
  *   1: tasks keyed by slug; `assisted` means the solution was shown; adds `hintsUsed` and `finale`.
  *   2: adds `timeMs` to solves and `inProgress` (time spent on unsolved tasks and the finale).
+ *   3: adds `attempts` to solves, and `inProgress.attempts` (answers submitted so far on unsolved things).
  */
-export const PROGRESS_VERSION = 2
+export const PROGRESS_VERSION = 3
 
 /** How a task (or the finale) was solved. */
 export interface SolveStats {
@@ -21,6 +22,8 @@ export interface SolveStats {
   hintsUsed?: number
   /** Active time spent before solving, in ms. Absent (unknown) in saves from before version 2. */
   timeMs?: number
+  /** Answers submitted until the right one, including it. Absent (unknown) in saves from before version 3. */
+  attempts?: number
 }
 
 export interface SolvedData extends SolveStats {
@@ -32,11 +35,18 @@ export interface SolvedData extends SolveStats {
 /** trackId → taskSlug → solved data */
 export type TrackProgress = Record<string, Record<string, SolvedData>>
 
-/** Active time (ms) spent so far on things not solved yet. Cleared when they're solved or reset. */
-export interface InProgress {
-  /** trackId → taskSlug → ms */
+/** A number for each unsolved task (trackId → taskSlug → n) and for the finale. */
+export interface Pending {
   tracks: Record<string, Record<string, number>>
   finale?: number
+}
+
+/**
+ * Progress on things not solved yet, cleared when they're solved or reset: active
+ * time in ms at the top level, and answers submitted so far under `attempts`.
+ */
+export interface InProgress extends Pending {
+  attempts?: Pending
 }
 
 export interface SavedProgress {
@@ -108,7 +118,7 @@ export function slugKeys(tracks: TrackProgress, pack?: PackOutline | null): Trac
 export function upgrade(stored: StoredProgress | null, pack?: PackOutline | null): SavedProgress {
   const tracks = stored?.tracks ?? {}
   const { finale, inProgress } = stored ?? {}
-  // Version 1 → 2 only added fields, so there's nothing to convert
+  // Versions 2 and 3 only added fields, so there's nothing to convert
   return {
     version: PROGRESS_VERSION,
     tracks: (stored?.version ?? 0) < 1 ? slugKeys(tracks, pack) : tracks,
@@ -121,7 +131,21 @@ export function upgrade(stored: StoredProgress | null, pack?: PackOutline | null
 /** Time on something unsolved is only kept from one second up. */
 const MIN_SAVED_MS = 1000
 
-const hasTimes = (p: InProgress) => p.finale !== undefined || Object.values(p.tracks).some((t) => Object.keys(t).length)
+const isEmpty = (p?: Pending) =>
+  !p || (p.finale === undefined && !Object.values(p.tracks).some((t) => Object.keys(t).length))
+
+// What's saved of in-progress work: nothing at all, or only the parts that hold something
+function inProgressToSave({ attempts, ...times }: InProgress): InProgress | null {
+  if (isEmpty(times) && isEmpty(attempts)) return null
+  return { ...times, ...(!isEmpty(attempts) && { attempts }) }
+}
+
+function dropTasks(p: Pending | undefined, mode: string, ids: string[]) {
+  const tasks = p?.tracks[mode]
+  if (!tasks) return
+  ids.forEach((id) => delete tasks[id])
+  if (!Object.keys(tasks).length) delete p.tracks[mode]
+}
 
 /** A pack's saved progress, upgraded to the current version (not written back). */
 export function loadProgress(packId: string): SavedProgress {
@@ -130,12 +154,13 @@ export function loadProgress(packId: string): SavedProgress {
 
 function save(state: ProgressState) {
   if (!state.packId) return
+  const inProgress = inProgressToSave(state.inProgress)
   const data: SavedProgress = {
     version: PROGRESS_VERSION,
     tracks: state.tracks,
     caseSolved: state.caseSolved,
     ...(state.finale && { finale: state.finale }),
-    ...(hasTimes(state.inProgress) && { inProgress: state.inProgress }),
+    ...(inProgress && { inProgress }),
   }
   try {
     localStorage.setItem(keyFor(state.packId), JSON.stringify(data))
@@ -170,7 +195,7 @@ export const useProgressStore = defineStore('progress', {
       if (stored && pack && stored.version !== PROGRESS_VERSION) save(this.$state)
     },
 
-    // ── Mark a task solved — accepts optional meta { clue, assisted, hintsUsed, solvedAt, timeMs }
+    // ── Mark a task solved — accepts optional meta { clue, assisted, hintsUsed, solvedAt, timeMs, attempts }
     markSolved(mode: string, id: string, meta: Partial<Omit<SolvedData, 'solved'>> = {}) {
       this.tracks[mode] ??= {}
       this.tracks[mode][id] = {
@@ -180,9 +205,37 @@ export const useProgressStore = defineStore('progress', {
         hintsUsed: meta.hintsUsed ?? 0,
         solvedAt: meta.solvedAt || new Date().toISOString(),
         ...(meta.timeMs !== undefined && { timeMs: Math.round(meta.timeMs) }),
+        ...(meta.attempts !== undefined && { attempts: meta.attempts }),
       }
-      delete this.inProgress.tracks[mode]?.[id]
+      dropTasks(this.inProgress, mode, [id])
+      dropTasks(this.inProgress.attempts, mode, [id])
       save(this.$state)
+    },
+
+    // ── Answers submitted so far on an unsolved task (0 if none)
+    attemptsSoFar(mode: string, id: string): number {
+      return this.inProgress.attempts?.tracks[mode]?.[id] ?? 0
+    },
+
+    // ── Count an answer submitted on an unsolved task, saved so it survives leaving; returns the count
+    addAttempt(mode: string, id: string): number {
+      if (this.isSolved(mode, id)) return 0
+      const tasks = ((this.inProgress.attempts ??= { tracks: {} }).tracks[mode] ??= {})
+      tasks[id] = (tasks[id] ?? 0) + 1
+      save(this.$state)
+      return tasks[id]
+    },
+
+    finaleAttemptsSoFar(): number {
+      return this.inProgress.attempts?.finale ?? 0
+    },
+
+    addFinaleAttempt(): number {
+      if (this.caseSolved) return 0
+      const attempts = (this.inProgress.attempts ??= { tracks: {} })
+      attempts.finale = (attempts.finale ?? 0) + 1
+      save(this.$state)
+      return attempts.finale
     },
 
     // ── Time spent so far on an unsolved task (0 if none saved)
@@ -235,12 +288,13 @@ export const useProgressStore = defineStore('progress', {
     // ── Clear the given tasks (e.g. "reset progress to here": a task and every
     // later one). The finale needs every track, so the case re-opens.
     resetTasks(mode: string, taskIds: string[]) {
-      if (!this.tracks[mode]) return
-      this.tracks[mode] = Object.fromEntries(
-        Object.entries(this.tracks[mode]).filter(([taskId]) => !taskIds.includes(taskId)),
-      )
-      const times = this.inProgress.tracks[mode]
-      if (times) taskIds.forEach((id) => delete times[id])
+      if (this.tracks[mode]) {
+        this.tracks[mode] = Object.fromEntries(
+          Object.entries(this.tracks[mode]).filter(([taskId]) => !taskIds.includes(taskId)),
+        )
+      }
+      dropTasks(this.inProgress, mode, taskIds)
+      dropTasks(this.inProgress.attempts, mode, taskIds)
       this.reopenCase()
     },
 
@@ -250,18 +304,21 @@ export const useProgressStore = defineStore('progress', {
       if (mode) {
         this.tracks[mode] = {}
         delete this.inProgress.tracks[mode]
+        delete this.inProgress.attempts?.tracks[mode]
       } else {
         this.tracks = {}
         this.inProgress.tracks = {}
+        if (this.inProgress.attempts) this.inProgress.attempts.tracks = {}
       }
       this.reopenCase()
     },
 
-    // Every reset ends here: the case, the finale's result and its time are cleared, then saved
+    // Every reset ends here: the case, the finale's result, time and attempts are cleared, then saved
     reopenCase() {
       this.caseSolved = false
       this.finale = undefined
       delete this.inProgress.finale
+      delete this.inProgress.attempts?.finale
       save(this.$state)
     },
 
@@ -272,8 +329,10 @@ export const useProgressStore = defineStore('progress', {
         hintsUsed: meta.hintsUsed ?? 0,
         solvedAt: meta.solvedAt || new Date().toISOString(),
         ...(meta.timeMs !== undefined && { timeMs: Math.round(meta.timeMs) }),
+        ...(meta.attempts !== undefined && { attempts: meta.attempts }),
       }
       delete this.inProgress.finale
+      delete this.inProgress.attempts?.finale
       save(this.$state)
     },
 

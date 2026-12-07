@@ -365,7 +365,8 @@ const running = ref(false)
 const editorFocused = ref(false)
 const showSchema = ref(false)
 const storyCollapsed = ref(false)
-const attemptCount = ref(0)
+// Answers submitted on this task so far, kept across visits until it's solved
+const attemptCount = computed(() => progressStore.attemptsSoFar(mode.value, task.value?.id))
 // The solution was shown (hints are counted separately)
 const wasAssisted = ref(false)
 const resultMissing = ref(false)
@@ -440,7 +441,7 @@ async function runQuery() {
 function submitAnswer() {
   queryError.value = null
   if (!userAnswer.value.trim()) return
-  attemptCount.value++
+  progressStore.addAttempt(mode.value, task.value.id)
   const validation = task.value.validate(userAnswer.value)
   if (validation === true) {
     wrongFeedback.value = ''
@@ -464,6 +465,7 @@ function solveTask() {
     hintsUsed: hintsUsed.value,
     solvedAt: new Date().toISOString(),
     timeMs: taskTimer.finish(),
+    attempts: attemptCount.value,
   })
   storyCollapsed.value = true
 }
@@ -589,7 +591,6 @@ function resetLocalState() {
   queryError.value = null
   wrongFeedback.value = ''
   resultMissing.value = false
-  attemptCount.value = 0
   wasAssisted.value = false
   hintOpen.value = false
   hintIndex.value = 0

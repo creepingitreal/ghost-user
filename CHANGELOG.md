@@ -8,16 +8,21 @@ All notable changes to Ghost User are recorded here. The format follows
 
 ### Added
 
+- Results summaries: the track-complete screen shows time, attempts, hints and assisted for each task, and the victory screen shows them for every track and the finale. **SHARE RESULT** copies a spoiler-free line to paste anywhere (the share sheet on phones).
+- Saved progress records attempts: every answer submitted until the right one, kept across visits until the task is solved, and cleared by resets (saved progress version 3). Saves from before show "—" and totals show a "+".
 - An About page (`/about`): what Ghost User is, who it's for, how to play, making your own case, privacy, which SQL, limitations and credits. Linked from the case picker; the case screen links to its How to play section.
 
 ### Changed
 
+- The victory screen shows the case's total TIME, and ATTEMPTS is now the saved total for the whole case (it counted only the finale, on that visit).
 - The case picker has a top bar: the logo on the left, ABOUT and GUIDE links on the right.
 - `about` is now a reserved pack id, like `guide`.
 - The case picker shows cases two per row (one per row on phones) and sits centred on the screen, fitting a 1280×720 laptop without scrolling. The "load your own case" button sits beside its text, and the repeated footer line is gone.
 
 ### Fixed
 
+- "Reset progress to here" now also clears the saved time on unsolved tasks in a track with nothing solved yet.
+- The victory screen scrolls on short screens instead of cutting off.
 - The case screen scrolls on short laptop windows instead of cutting off the track buttons and the Final Debrief note.
 
 ## [1.0.0] - 2026-12-02

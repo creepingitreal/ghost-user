@@ -19,9 +19,11 @@ Most SQL tutorials are dry, one-off exercises. Ghost User wraps progressively ha
 - **In-browser SQL engine** — no backend; write MySQL-style queries that run locally on SQLite (WebAssembly) against a read-only database
 - **Progressive hints and solutions** — tasks solved after viewing the solution are marked _assisted_, and hints used are recorded
 - **Gamification** — clues and an evidence board, progress tracking, timer, synthesised sound effects
+- **Results summaries** — after each track and the case: time, attempts, hints and assisted per task, with a spoiler-free result to copy or share
 - **Content packs** — the case (story, tasks, database) is plain JSON + SQL in `public/packs/`, validated against a JSON Schema
 - **Case picker + drag-and-drop** — choose a built-in case, or drop your own pack; it's validated and every solution is run before you play
 - **Persistent progress** via `localStorage`, light/dark theme, mobile layout
+- **About page** — what the game is, how to play, privacy and limitations, at `/about`
 
 ## Tech stack
 

@@ -39,6 +39,10 @@ export async function playFromHQ(page, pack) {
 
     await expect(page).toHaveURL(new RegExp(`/${id}/final/${track.id}$`))
     await expect(page.getByRole('heading', { name: track.completion.title })).toBeVisible()
+    // Every task solved first time with no hints: one attempt each
+    const summary = page.getByRole('region', { name: `YOUR RESULTS — ${track.title.toUpperCase()}` })
+    await expect(summary.locator('tbody tr')).toHaveCount(track.tasks.length)
+    await expect(summary.locator('tfoot td')).toHaveText([/^\d+:\d\d$/, String(track.tasks.length), '0', '0'])
 
     const next = pack.tracks[t + 1]
     await page
@@ -60,4 +64,8 @@ export async function playFromHQ(page, pack) {
 
   await expect(page.locator('.vic-label')).toHaveText(finale.victory.title)
   await expect(page.locator('.vic-assisted')).toHaveCount(0)
+  const tasks = pack.tracks.reduce((n, t) => n + t.tasks.length, 0)
+  const summary = page.getByRole('region', { name: 'YOUR RESULTS — WHOLE CASE' })
+  await expect(summary.locator('tbody tr')).toHaveCount(pack.tracks.length + 1)
+  await expect(summary.locator('tfoot td')).toHaveText([`${tasks}/${tasks}`, /^\d+:\d\d$/, String(tasks + 1), '0', '0'])
 }

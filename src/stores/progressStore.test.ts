@@ -248,7 +248,89 @@ describe('time spent', () => {
     }
     localStorage.setItem('ghost-user:progress:v1', JSON.stringify(v1))
     store.usePack('v1', { tracks: [{ id: 'basic', tasks: [{ id: 'first' }] }] })
-    expect(stored('ghost-user:progress:v1')).toEqual({ ...v1, version: 2 })
+    expect(stored('ghost-user:progress:v1')).toEqual({ ...v1, version: PROGRESS_VERSION })
     expect(store.trackTime('basic')).toBe(0)
+  })
+})
+
+describe('attempts', () => {
+  let store: ReturnType<typeof useProgressStore>
+  beforeEach(() => {
+    store = useProgressStore()
+    store.usePack('p')
+  })
+
+  it('keeps the count on an unsolved task across visits, and saves it with the solve', () => {
+    expect(store.addAttempt('basic', 'first')).toBe(1)
+    expect(store.addAttempt('basic', 'first')).toBe(2)
+    useProgressStore().usePack('other')
+    useProgressStore().usePack('p')
+    expect(store.attemptsSoFar('basic', 'first')).toBe(2)
+
+    expect(store.addAttempt('basic', 'first')).toBe(3)
+    store.markSolved('basic', 'first', { attempts: store.attemptsSoFar('basic', 'first') })
+    expect(store.getSolvedData('basic', 'first')?.attempts).toBe(3)
+    expect(store.attemptsSoFar('basic', 'first')).toBe(0)
+    expect(stored('ghost-user:progress:p').inProgress).toBeUndefined()
+  })
+
+  it("doesn't count answers on a solved task", () => {
+    store.markSolved('basic', 'first', { attempts: 1 })
+    expect(store.addAttempt('basic', 'first')).toBe(0)
+    expect(store.getSolvedData('basic', 'first')?.attempts).toBe(1)
+  })
+
+  it('saves attempts on their own, without times', () => {
+    store.addAttempt('basic', 'first')
+    expect(stored('ghost-user:progress:p').inProgress).toEqual({
+      tracks: {},
+      attempts: { tracks: { basic: { first: 1 } } },
+    })
+  })
+
+  it('clears the attempts of reset tasks only', () => {
+    store.addAttempt('basic', 'first')
+    store.addAttempt('basic', 'second')
+    store.addAttempt('advanced', 'x')
+    store.resetTasks('basic', ['first'])
+    expect(store.attemptsSoFar('basic', 'first')).toBe(0)
+    expect(store.attemptsSoFar('basic', 'second')).toBe(1)
+
+    store.reset('basic')
+    expect(store.attemptsSoFar('basic', 'second')).toBe(0)
+    expect(store.attemptsSoFar('advanced', 'x')).toBe(1)
+
+    store.reset()
+    expect(store.attemptsSoFar('advanced', 'x')).toBe(0)
+    expect(stored('ghost-user:progress:p').inProgress).toBeUndefined()
+  })
+
+  it("saves the finale's attempts with its result, and clears them on any reset", () => {
+    store.addFinaleAttempt()
+    expect(store.addFinaleAttempt()).toBe(2)
+    store.markCaseSolved({ attempts: store.finaleAttemptsSoFar() })
+    expect(stored('ghost-user:progress:p').finale.attempts).toBe(2)
+    expect(store.finaleAttemptsSoFar()).toBe(0)
+    expect(store.addFinaleAttempt()).toBe(0)
+
+    store.reset('basic')
+    store.addFinaleAttempt()
+    store.reset('basic')
+    expect(store.finaleAttemptsSoFar()).toBe(0)
+  })
+
+  it('upgrades a version 2 save without inventing attempts', () => {
+    const v2 = {
+      version: 2,
+      tracks: {
+        basic: { first: { solved: true, clue: 'A', assisted: false, hintsUsed: 0, solvedAt: 'then', timeMs: 5 } },
+      },
+      caseSolved: false,
+      inProgress: { tracks: { basic: { second: 3000 } } },
+    }
+    localStorage.setItem('ghost-user:progress:v2', JSON.stringify(v2))
+    store.usePack('v2', { tracks: [{ id: 'basic', tasks: [{ id: 'first' }, { id: 'second' }] }] })
+    expect(stored('ghost-user:progress:v2')).toEqual({ ...v2, version: 3 })
+    expect(store.getSolvedData('basic', 'first')).not.toHaveProperty('attempts')
   })
 })
