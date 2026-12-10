@@ -10,16 +10,30 @@ const menuPages = [
 ]
 
 for (const { route, label } of menuPages) {
-  test(`${label} labels its page and Back always returns to the case picker`, async ({ page }) => {
+  test(`${label} labels its page and Back returns to the page it was opened from`, async ({ page }) => {
     await page.goto('./nexus-breach')
     await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: label, exact: true }).click()
     await expect(page).toHaveURL(new RegExp(`/${route}$`))
     const top = page.locator('.page-bar')
     await expect(top.locator('.page-bar-eyebrow')).toHaveText(`// ${label}`)
     await top.getByRole('link', { name: '◂ Back', exact: true }).click()
+    await expect(page).toHaveURL(/\/nexus-breach$/)
+  })
+
+  test(`${label} opened directly goes Back to the case picker`, async ({ page }) => {
+    await page.goto(`./${route}`)
+    await page.locator('.page-bar').getByRole('link', { name: '◂ Back', exact: true }).click()
     await expect(page).toHaveURL(/\/ghost-user\/$/)
   })
 }
+
+test('moving between menu pages does not trap Back in a loop', async ({ page }) => {
+  await page.goto('./nexus-breach/basic/count-shell-accounts')
+  const menu = page.getByRole('navigation', { name: 'Site' })
+  for (const { label } of menuPages) await menu.getByRole('link', { name: label, exact: true }).click()
+  await page.locator('.page-bar').getByRole('link', { name: '◂ Back', exact: true }).click()
+  await expect(page).toHaveURL(/\/nexus-breach\/basic\/count-shell-accounts$/)
+})
 
 for (const width of [350, 1200]) {
   test(`every page with a Back shares one bar, so Back lines up at ${width}px`, async ({ page }) => {

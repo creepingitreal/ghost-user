@@ -13,7 +13,7 @@ test('the case picker links to the About page', async ({ page }) => {
   await expect(page.getByRole('link', { name: '◂ Back', exact: true })).toBeVisible()
 })
 
-test('How to play is reached from the shared menu and Back returns to the cases', async ({ page }) => {
+test('How to play is reached from the shared menu and Back returns to the case', async ({ page }) => {
   await page.goto('./nexus-breach')
   await expect(page.locator('.page-bar').getByRole('link')).toHaveText(['◂ Back'])
   const help = page.getByRole('link', { name: /how to play/i })
@@ -25,7 +25,7 @@ test('How to play is reached from the shared menu and Back returns to the cases'
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(5)
 
   await page.getByRole('link', { name: '◂ Back', exact: true }).click()
-  await expect(page).toHaveURL(/\/ghost-user\/$/)
+  await expect(page).toHaveURL(/\/nexus-breach$/)
 })
 
 test('the old About anchor redirects to How to play', async ({ page }) => {

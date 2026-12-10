@@ -13,11 +13,16 @@
 
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
+import { computed } from 'vue'
+import { menuReturn } from '../router/menuReturn'
 import '../assets/page-bar.css'
 
-withDefaults(defineProps<{ label?: string; marker?: string; to?: RouteLocationRaw }>(), {
+const props = withDefaults(defineProps<{ label?: string; marker?: string; to?: RouteLocationRaw | null }>(), {
   label: '',
   marker: '// ',
-  to: () => ({ name: 'splash' }),
+  to: null,
 })
+
+// Menu pages pass no destination: Back returns to the page they were opened from
+const to = computed(() => props.to ?? menuReturn())
 </script>

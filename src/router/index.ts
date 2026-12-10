@@ -11,6 +11,7 @@ import FinalView from '../views/FinalView.vue'
 import SplashView from '../views/SplashView.vue'
 import NotFoundView from '../views/NotFoundView.vue'
 import { notFoundRoute, setNotFound } from './notFound'
+import { rememberPage } from './menuReturn'
 
 // Clean URLs, e.g. /ghost-user/nexus-breach/basic/count-user-columns. On GitHub Pages,
 // deep links are served by 404.html (a copy of index.html made at build time).
@@ -84,5 +85,7 @@ router.beforeEach(async (to) => {
   // Locked task: send the player to where they left off in one redirect
   return { name: 'task', params: { pack, track: track.id, task: resumeTask(track, isSolved).id } }
 })
+
+router.afterEach((to) => rememberPage(to))
 
 export default router

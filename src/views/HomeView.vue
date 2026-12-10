@@ -1,7 +1,7 @@
 <template>
   <div class="home">
     <div class="home-inner">
-      <PageBar :label="ui.header.eyebrow" marker="">
+      <PageBar :label="ui.header.eyebrow" marker="" :to="{ name: 'splash' }">
         <span class="case-status">
           <span class="status-dot" :class="{ resolved: caseSolved }" />
           <span class="status-text" :class="{ resolved: caseSolved }">
