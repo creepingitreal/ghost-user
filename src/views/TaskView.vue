@@ -23,35 +23,40 @@
     <h1 class="case-heading">{{ packStore.meta.title }}</h1>
     <div class="progress-bar-wrap">
       <!-- nodes first in DOM so bar renders behind via z-index -->
-      <div class="progress-nodes">
+      <div class="progress-nodes" role="group" aria-label="Task progress">
         <div v-for="(t, i) in tasks" :key="t.id" class="progress-node-wrap">
-          <div
+          <button
+            type="button"
             class="progress-node"
             :class="{
               done: progressStore.isSolved(mode, t.id),
               active: i === currentIndex,
               locked: i > currentIndex && !progressStore.isSolved(mode, t.id),
             }"
-            :aria-haspopup="progressStore.isSolved(mode, t.id) ? 'menu' : undefined"
-            :aria-expanded="nodeMenu === i"
+            :disabled="i > currentIndex && !progressStore.isSolved(mode, t.id)"
+            :aria-label="`Task ${i + 1}${progressStore.isSolved(mode, t.id) ? ', solved' : ''}${i === currentIndex ? ', current task' : ''}`"
+            :aria-current="i === currentIndex ? 'step' : undefined"
+            :aria-expanded="progressStore.isSolved(mode, t.id) ? nodeMenu === i : undefined"
             :title="`Task ${i + 1}${progressStore.isSolved(mode, t.id) ? ' ✓' : ''}`"
             @click.stop="onNodeClick(i)"
           >
             <span v-if="progressStore.isSolved(mode, t.id)">✓</span>
             <span v-else>{{ i + 1 }}</span>
-          </div>
+          </button>
 
           <!-- Solved node: view it, or replay the track from here -->
           <div
             v-if="nodeMenu === i"
+            :id="`task-menu-${i}`"
             class="node-menu"
             :class="{ 'align-right': i >= tasks.length / 2 }"
-            role="menu"
+            role="group"
+            :aria-label="`Task ${i + 1} options`"
             @click.stop
           >
             <div class="node-menu-title">TASK {{ i + 1 }} ✓</div>
-            <button class="node-menu-item" role="menuitem" @click="viewTask(i)">▶ View task</button>
-            <button class="node-menu-item danger" role="menuitem" @click="askResetFrom(i)">
+            <button class="node-menu-item" type="button" @click="viewTask(i)">▶ View task</button>
+            <button class="node-menu-item danger" type="button" @click="askResetFrom(i)">
               ↺ Reset progress to here
             </button>
           </div>
@@ -72,13 +77,19 @@
 
     <!-- ── Story panel ── -->
     <div class="story-panel" :class="{ collapsed: storyCollapsed }">
-      <div class="story-header" @click="storyCollapsed = !storyCollapsed">
+      <button
+        type="button"
+        class="story-header"
+        :aria-expanded="!storyCollapsed"
+        aria-controls="mission-briefing"
+        @click="storyCollapsed = !storyCollapsed"
+      >
         <span class="story-icon">{{ storyCollapsed ? '▶' : '▼' }}</span>
         <span class="story-title">Mission Briefing — Task {{ currentIndex + 1 }}</span>
         <span class="story-hint">{{ storyCollapsed ? 'expand' : 'collapse' }}</span>
-      </div>
+      </button>
       <transition name="story-slide">
-        <div v-if="!storyCollapsed" class="story-body">
+        <div v-show="!storyCollapsed" id="mission-briefing" class="story-body">
           <pre class="story-text"><ClueText :text="task.story" /></pre>
         </div>
       </transition>

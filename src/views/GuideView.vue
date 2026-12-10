@@ -157,15 +157,14 @@
                 :language="shownFile(src.key).language"
               >
                 <template #label>
-                  <div class="file-tabs" role="tablist">
+                  <div class="file-tabs" role="group" :aria-label="`${src.key} files`">
                     <button
                       v-for="f in loaded(src.key).list"
                       :key="f.name"
                       type="button"
-                      role="tab"
                       class="file-tab"
                       :class="{ active: f === shownFile(src.key) }"
-                      :aria-selected="f === shownFile(src.key)"
+                      :aria-pressed="f === shownFile(src.key)"
                       @click="selected[src.key] = f.name"
                     >
                       {{ f.name }}

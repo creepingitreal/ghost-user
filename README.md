@@ -18,6 +18,7 @@ Most SQL tutorials are dry, one-off exercises. Ghost User wraps progressively ha
 - **Final debrief** — once both tracks are done, combine the evidence board into one last query to find who really opened the door
 - **Smart SQL editor** — SQL colouring and suggestions from the case's own tables and columns; switch it off for a plain text box
 - **Schema panel** — every table and column with its type, primary keys and likely joins (`user_id` → `users.id`); click a name to add it to your query
+- **Keyboard navigation** — navigate links and controls with Tab / Shift+Tab, activate with Enter / Space, and follow a visible focus indicator throughout the app
 - **In-browser SQL engine** — no backend; write MySQL-style queries that run locally on SQLite (WebAssembly) against a read-only database
 - **Progressive hints and solutions** — tasks solved after viewing the solution are marked _assisted_, and hints used are recorded
 - **Gamification** — clues and an evidence board, progress tracking, timer, synthesised sound effects

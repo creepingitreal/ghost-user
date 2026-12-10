@@ -16,7 +16,7 @@ When a section is finished, move it under **Completed** at the bottom.
 - [x] Schema panel generated from the active pack. A table list rather than an ER diagram (quick to scan, works on phones), replacing **Show Database Schema** on task screens and added to the finale. Each column shows its type, `PK`, and a likely join guessed only from `x_id` names (`user_id` → `users.id`); other matches such as shared IP columns are left for the player. Clicking a name inserts it at the cursor in either editor.
 - [x] End-of-track summary: time, attempts, hints used, assisted tasks, shareable result. The track-complete screen shows that track's results per task; the victory screen shows the whole case (each track plus the finale). Attempts (every answer submitted until right) are now saved per task and for the finale, kept across visits, cleared by resets (saved progress version 3). Totals from older saves show a "+" with a note. SHARE RESULT copies a spoiler-free line (the share sheet on touch devices).
 - [ ] Accessibility:
-  - [ ] Keyboard navigation.
+  - [x] Keyboard navigation across the case picker, gameplay, guide, About and dialogs, using native Tab / Shift+Tab, Enter and Space rather than new shortcuts. Focus is visibly indicated; the task roadmap and mission briefing are keyboard-operable controls.
   - [ ] ARIA labels and focus trapping on modals.
   - [ ] Respect `prefers-reduced-motion` for the matrix animation in [FinalView.vue](../src/views/FinalView.vue).
   - [ ] Colour contrast audit (light and dark themes).

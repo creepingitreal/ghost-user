@@ -196,7 +196,6 @@
   flex: 1;
   background: rgba(0, 0, 0, 0.5);
   border: 1px solid var(--border);
-  outline: none;
   font-family: var(--font-mono);
   font-size: 0.85rem;
   color: var(--green);
@@ -508,7 +507,6 @@
   font-size: 0.8rem;
   line-height: 1.5;
   resize: vertical;
-  outline: none;
 }
 
 .fin-editor-footer {

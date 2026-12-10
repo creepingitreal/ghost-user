@@ -88,6 +88,11 @@
   background: rgba(0, 255, 65, 0.07);
 }
 
+.dz-browse:focus-within {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
 .dz-browse input {
   position: absolute;
   width: 1px;

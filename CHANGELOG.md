@@ -17,6 +17,7 @@ All notable changes to Ghost User are recorded here. The format follows
 
 ### Changed
 
+- Keyboard navigation throughout the app uses native controls and browser keys; focused controls have a visible indicator.
 - **Show Database Schema** on task screens opens the schema panel instead of a row of `DESCRIBE` shortcuts that replaced the query.
 - The victory screen shows the case's total TIME, and ATTEMPTS is now the saved total for the whole case (it counted only the finale, on that visit).
 - The case picker has a top bar: the logo on the left, ABOUT and GUIDE links on the right.
