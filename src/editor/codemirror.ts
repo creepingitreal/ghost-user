@@ -17,6 +17,7 @@ import {
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import { sql, MySQL } from '@codemirror/lang-sql'
 import { tags } from '@lezer/highlight'
+import { insertText } from './insertText'
 
 /** The MySQL functions the engine supports (see registerMysqlFunctions), offered as suggestions. */
 export const MYSQL_FUNCTIONS = [
@@ -151,6 +152,16 @@ export function createSqlEditor(o: EditorOptions): EditorView {
 export function setDoc(view: EditorView, doc: string) {
   if (view.state.doc.toString() === doc) return
   view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: doc }, selection: { anchor: doc.length } })
+}
+
+/** Insert text at the cursor (or over the selection), spaced from neighbouring words. */
+export function insertAtCursor(view: EditorView, text: string) {
+  const { from, to } = view.state.selection.main
+  const doc = view.state.doc.toString()
+  const next = insertText(doc, from, to, text)
+  const inserted = next.doc.slice(from, next.doc.length - (doc.length - to))
+  view.dispatch({ changes: { from, to, insert: inserted }, selection: { anchor: next.cursor }, scrollIntoView: true })
+  view.focus()
 }
 
 /** Suggest a new set of tables and columns. */

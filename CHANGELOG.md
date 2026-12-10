@@ -8,6 +8,7 @@ All notable changes to Ghost User are recorded here. The format follows
 
 ### Added
 
+- A schema panel on task screens and the finale (**Show Database Schema**): every table and column with its type, primary keys, and likely joins guessed only from `x_id` names (`user_id` → `users.id`). Clicking a table or column name adds it to the query at the cursor, in either editor.
 - A smart SQL editor (CodeMirror 6) on task screens and the finale: SQL colouring, and suggestions as you type from the case's own tables and columns, SQL keywords and the supported MySQL functions. Tab accepts a suggestion; Ctrl+Enter (Cmd+Enter on a Mac) runs.
 - A **Smart SQL editor** checkbox on the case screen, and beside each editor, to switch to a plain text box instead. On by default and remembered in this browser; with it off, the editor isn't downloaded.
 - Results summaries: the track-complete screen shows time, attempts, hints and assisted for each task, and the victory screen shows them for every track and the finale. **SHARE RESULT** copies a spoiler-free line to paste anywhere (the share sheet on phones).
@@ -16,6 +17,7 @@ All notable changes to Ghost User are recorded here. The format follows
 
 ### Changed
 
+- **Show Database Schema** on task screens opens the schema panel instead of a row of `DESCRIBE` shortcuts that replaced the query.
 - The victory screen shows the case's total TIME, and ATTEMPTS is now the saved total for the whole case (it counted only the finale, on that visit).
 - The case picker has a top bar: the logo on the left, ABOUT and GUIDE links on the right.
 - `about` is now a reserved pack id, like `guide`.

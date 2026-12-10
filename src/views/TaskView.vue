@@ -98,16 +98,11 @@
 
     <!-- ── Schema ── -->
     <div v-if="!taskSolved" class="schema-row">
-      <button class="btn secondary small" @click="showSchema = !showSchema">
+      <button class="btn secondary small" :aria-expanded="showSchema" @click="showSchema = !showSchema">
         {{ showSchema ? '▼ Hide' : '▶ Show' }} Database Schema
       </button>
       <transition name="fade">
-        <div v-if="showSchema" class="schema-panel">
-          <div class="schema-chips">
-            <code v-for="q in schemaQueries" :key="q" class="schema-chip" @click="injectQuery(q)">{{ q }}</code>
-          </div>
-          <span class="schema-note">↑ click to insert into editor</span>
-        </div>
+        <SchemaPanel v-if="showSchema" @insert="editorEl?.insert($event)" />
       </transition>
     </div>
 
@@ -291,6 +286,7 @@ import ConfirmModal from '../components/ConfirmModal.vue'
 import ClueText from '../components/ClueText.vue'
 import EvidenceList from '../components/EvidenceList.vue'
 import SqlEditor from '../components/SqlEditor.vue'
+import SchemaPanel from '../components/SchemaPanel.vue'
 import SmartEditorToggle from '../components/SmartEditorToggle.vue'
 import { useEvidence } from '../composables/useEvidence'
 import { useActiveTimer } from '../composables/useActiveTimer'
@@ -387,15 +383,6 @@ const solutionOpen = ref(false)
 const resetModalOpen = ref(false)
 const showEvidence = ref(false)
 const { clues, earnedCount } = useEvidence()
-// Schema shortcuts built from the pack's real tables
-const schemaQueries = ref(['SHOW TABLES;'])
-db.exec('SHOW TABLES')
-  .then((res) => {
-    const tables = (res[0]?.values ?? []).map((r) => String(r[0]))
-    schemaQueries.value = [...tables.map((t) => `DESCRIBE ${t};`), 'SHOW TABLES;']
-  })
-  .catch(() => {})
-
 // "13 rows" for one statement; each set shows its own count when there are several
 const resultSummary = computed(() => {
   const sets = queryResult.value ?? []
@@ -411,7 +398,6 @@ function isCode(h: string) {
 // ── Actions ───────────────────────────────────────────────────────────────────
 function injectQuery(q: string) {
   sqlInput.value = q
-  showSchema.value = false
   hintOpen.value = false
 }
 

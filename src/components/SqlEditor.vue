@@ -33,6 +33,7 @@ import { nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import type { EditorView } from '@codemirror/view'
 import { useEditorStore } from '../stores/editorStore'
 import { useSchema } from '../composables/useSchema'
+import { insertText } from '../editor/insertText'
 
 const props = withDefaults(
   defineProps<{ modelValue: string; inputClass: string; placeholder: string; label?: string; rows?: number }>(),
@@ -83,7 +84,20 @@ watch(
 watch(schema, (s) => view.value && editor?.setSchema(view.value, s))
 onBeforeUnmount(unmountSmart)
 
+/** Insert text at the cursor, e.g. a table or column name from the schema panel. */
+async function insert(text: string) {
+  if (view.value && editor) return editor.insertAtCursor(view.value, text)
+  const el = area.value
+  if (!el) return
+  const next = insertText(props.modelValue, el.selectionStart, el.selectionEnd, text)
+  emit('update:modelValue', next.doc)
+  await nextTick()
+  el.focus()
+  el.setSelectionRange(next.cursor, next.cursor)
+}
+
 defineExpose({
   focus: () => (view.value ? view.value.focus() : area.value?.focus()),
+  insert,
 })
 </script>

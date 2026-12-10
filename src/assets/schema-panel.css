@@ -1,0 +1,88 @@
+/* ── Schema panel: every table with its columns (task and finale screens) ── */
+.schema-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.schema-note {
+  margin: 0;
+  font-size: 0.65rem;
+  color: var(--muted);
+}
+
+.schema-tables {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 10px;
+}
+
+.schema-table {
+  border: 1px solid var(--border);
+  padding: 6px 8px;
+  min-width: 0;
+}
+
+.schema-table-name,
+.schema-col-name {
+  background: none;
+  border: 0;
+  padding: 1px 3px;
+  margin: 0 -3px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  text-align: left;
+}
+
+.schema-table-name {
+  color: var(--amber);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.schema-col-name {
+  color: var(--green);
+  font-size: 0.7rem;
+}
+
+.schema-table-name:hover,
+.schema-col-name:hover,
+.schema-table-name:focus-visible,
+.schema-col-name:focus-visible {
+  background: var(--green-faint);
+}
+
+.schema-cols {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.schema-col {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  line-height: 1.5;
+}
+
+.schema-col-type,
+.schema-link {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--muted);
+}
+
+.schema-key {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--amber);
+  border: 1px solid currentColor;
+  padding: 0 3px;
+}

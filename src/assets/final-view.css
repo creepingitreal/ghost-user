@@ -446,6 +446,10 @@
   color: #ff8080;
 }
 
+.fin-assist-toggle.schema {
+  color: var(--green);
+}
+
 .fin-assist-panel {
   border: 1px solid var(--border);
   background: rgba(0, 0, 0, 0.3);

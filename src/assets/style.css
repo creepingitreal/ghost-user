@@ -496,12 +496,6 @@ button {
     justify-content: center;
   }
 
-  /* Schema chips: smaller */
-  .schema-chip {
-    font-size: 0.62rem;
-    padding: 3px 6px;
-  }
-
   /* Result table: horizontal scroll */
   .result-panel {
     overflow-x: auto;

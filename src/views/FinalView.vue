@@ -77,6 +77,12 @@
         </div>
 
         <!-- Hints / solution -->
+        <div class="fin-assist-col">
+          <button class="fin-assist-toggle schema" :aria-expanded="showSchema" @click="showSchema = !showSchema">
+            {{ showSchema ? '▼ Hide Database Schema' : '▸ Show Database Schema' }}
+          </button>
+          <SchemaPanel v-if="showSchema" @insert="editorEl?.insert($event)" />
+        </div>
         <div class="fin-assist">
           <div class="fin-assist-col">
             <button class="fin-assist-toggle" @click="toggleHint">
@@ -212,6 +218,7 @@ import { checkAnswer, resultShowsAnswer } from '../packs/answers'
 import BackToHQ from '../components/BackToHQ.vue'
 import EvidenceList from '../components/EvidenceList.vue'
 import SqlEditor from '../components/SqlEditor.vue'
+import SchemaPanel from '../components/SchemaPanel.vue'
 import SmartEditorToggle from '../components/SmartEditorToggle.vue'
 import ResultSummary, { type SummaryRow } from '../components/ResultSummary.vue'
 import ClueText from '../components/ClueText.vue'
@@ -344,6 +351,7 @@ async function runQuery() {
 }
 
 // ── Hints / solution ──────────────────────────────────────────────────────────
+const showSchema = ref(false)
 const hintOpen = ref(false)
 const hintIndex = ref(0)
 const solutionOpen = ref(false)
