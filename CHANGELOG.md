@@ -19,6 +19,7 @@ All notable changes to Ghost User are recorded here. The format follows
 
 - A centered-width header holds the logo on the left and ABOUT / GUIDE / HOW TO PLAY on the right. The victory splash hides the header, but the scanline overlay stays on every screen. The case screen, task screens, Final Debrief and menu pages share one top bar: Back on the left, page label or status on the right, in exactly the same spot on every page. The scanline overlay adds a faint green line, so it shows on the dark background of every screen, not only over text.
 - About, How to play and all Guide views fit narrow phones: long text wraps, file tabs and copy/download controls wrap, and wide reference tables scroll within their own panel.
+- The case picker's CRT corner brackets now frame every screen, including the victory splash.
 - Back links and buttons share the same style. About, Guide and How to play use matching page labels, and their Back returns to the page you opened them from (skipping other menu pages, so it never loops), or the case picker if opened directly. Every back control is labelled ◂ Back; task and Final Debrief go to the case, and the case screen to the case picker. The Final Debrief uses the same Show Solution control as the tasks.
 - Keyboard navigation throughout the app uses native controls and browser keys; focused controls have a visible indicator.
 - **Show Database Schema** on task screens opens the schema panel instead of a row of `DESCRIBE` shortcuts that replaced the query.
@@ -27,6 +28,8 @@ All notable changes to Ghost User are recorded here. The format follows
 - The case picker shows cases two per row (one per row on phones) and sits centred on the screen, fitting a 1280×720 laptop without scrolling. The "load your own case" button sits beside its text, and the repeated footer line is gone.
 
 ### Fixed
+
+- Pages no longer add a full viewport of height below the shared header, so they scroll only when the content needs more room.
 
 - "Reset progress to here" now also clears the saved time on unsolved tasks in a track with nothing solved yet.
 - The victory screen opens at the top and scrolls on short screens instead of cutting off.

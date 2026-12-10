@@ -113,6 +113,10 @@ test('regular pages share a centered header and a viewport scanline overlay', as
     await expect(overlay).toHaveCSS('pointer-events', 'none')
     await expect(overlay).toHaveCSS('z-index', '100')
     await expect(overlay).toHaveCSS('background-image', /repeating-linear-gradient/)
+
+    const corners = page.locator('.app-corners')
+    await expect(corners).toHaveCount(1)
+    await expect(corners.locator('.app-corner')).toHaveCount(4)
   }
 })
 
@@ -141,6 +145,7 @@ test('only the victory splash hides the header and keeps the scanline', async ({
   await expect(header).toBeHidden()
   await expect(page.getByRole('banner')).toHaveCount(0)
   await expect(page.locator('.app-scanline')).toBeVisible()
+  await expect(page.locator('.app-corners .app-corner')).toHaveCount(4)
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
 
   await page.goBack()

@@ -1,6 +1,5 @@
 /* ── Base ── */
 .home {
-  min-height: 100vh;
   background: var(--bg);
   font-family: var(--font-mono);
   color: var(--text);

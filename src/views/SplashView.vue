@@ -46,11 +46,6 @@
         <PackDropZone @loaded="onCustomLoaded" />
       </div>
     </div>
-
-    <div class="corner tl" />
-    <div class="corner tr" />
-    <div class="corner bl" />
-    <div class="corner br" />
   </div>
 </template>
 

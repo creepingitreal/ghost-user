@@ -20,41 +20,6 @@
   pointer-events: none;
 }
 
-/* ── corners ── */
-.corner {
-  position: fixed;
-  z-index: 3;
-  pointer-events: none;
-  width: 22px;
-  height: 22px;
-  border-color: rgba(0, 255, 65, 0.45);
-  border-style: solid;
-}
-
-.tl {
-  top: 18px;
-  left: 18px;
-  border-width: 2px 0 0 2px;
-}
-
-.tr {
-  top: 18px;
-  right: 18px;
-  border-width: 2px 2px 0 0;
-}
-
-.bl {
-  bottom: 18px;
-  left: 18px;
-  border-width: 0 0 2px 2px;
-}
-
-.br {
-  bottom: 18px;
-  right: 18px;
-  border-width: 0 2px 2px 0;
-}
-
 /* ── body ── */
 .body {
   position: relative;

@@ -5,6 +5,22 @@
 // on a 720px screen.
 import { test, expect } from '@playwright/test'
 
+test('pages that fit below the shared header do not scroll on a tall desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1100 })
+  for (const route of ['./', './nexus-breach', './not/a/real/page']) {
+    await page.goto(route)
+    if (route === './') await expect(page.locator('.body')).toHaveCSS('transform', 'none')
+    else await expect(page.locator('.page-content > *')).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+      await page.evaluate(() => innerHeight),
+    )
+    await page.mouse.move(640, 300)
+    await page.mouse.wheel(0, 2000)
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+  }
+})
+
 test.describe('the case screen on a 1280x544 window', () => {
   test.use({ viewport: { width: 1280, height: 544 } })
 
