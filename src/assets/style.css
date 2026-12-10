@@ -374,6 +374,10 @@ button {
     grid-template-columns: 1fr;
   }
 
+  .paths-toggle-note {
+    text-align: left;
+  }
+
   .track-card {
     max-height: none;
   }

@@ -103,18 +103,18 @@
 
         <!-- SQL editor -->
         <div class="fin-editor">
-          <textarea
+          <SqlEditor
             ref="editorEl"
             v-model="sqlInput"
-            class="fin-sql"
-            rows="6"
-            placeholder="-- Write your SQL query here...&#10;-- Ctrl+Enter to run"
-            spellcheck="false"
-            @keydown.ctrl.enter.prevent="runQuery"
-            @keydown.meta.enter.prevent="runQuery"
+            input-class="fin-sql"
+            :placeholder="EDITOR_PLACEHOLDER"
+            @run="runQuery"
           />
           <div class="fin-editor-footer">
-            <span class="fin-editor-hint">Ctrl+Enter to run</span>
+            <div class="fin-editor-footer-left">
+              <span class="fin-editor-hint">Ctrl+Enter to run</span>
+              <SmartEditorToggle compact />
+            </div>
             <button class="sub-btn" :disabled="running || !sqlInput.trim()" @click="runQuery">
               {{ running ? '[ RUNNING… ]' : '[ RUN QUERY ]' }}
             </button>
@@ -211,6 +211,8 @@ import { DEFAULT_FEEDBACK, resumeTask } from '../packs/packModel'
 import { checkAnswer, resultShowsAnswer } from '../packs/answers'
 import BackToHQ from '../components/BackToHQ.vue'
 import EvidenceList from '../components/EvidenceList.vue'
+import SqlEditor from '../components/SqlEditor.vue'
+import SmartEditorToggle from '../components/SmartEditorToggle.vue'
 import ResultSummary, { type SummaryRow } from '../components/ResultSummary.vue'
 import ClueText from '../components/ClueText.vue'
 import ResultsTable from '../components/ResultsTable.vue'
@@ -322,7 +324,8 @@ const sqlInput = ref('')
 const queryResult = ref<ResultSet[] | null>(null)
 const queryError = ref<string | null>(null)
 const running = ref(false)
-const editorEl = ref<HTMLTextAreaElement | null>(null)
+const editorEl = ref<InstanceType<typeof SqlEditor> | null>(null)
+const EDITOR_PLACEHOLDER = '-- Write your SQL query here...\n-- Ctrl+Enter to run'
 
 async function runQuery() {
   if (!sqlInput.value.trim() || running.value) return

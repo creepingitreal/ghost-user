@@ -8,6 +8,8 @@ All notable changes to Ghost User are recorded here. The format follows
 
 ### Added
 
+- A smart SQL editor (CodeMirror 6) on task screens and the finale: SQL colouring, and suggestions as you type from the case's own tables and columns, SQL keywords and the supported MySQL functions. Tab accepts a suggestion; Ctrl+Enter (Cmd+Enter on a Mac) runs.
+- A **Smart SQL editor** checkbox on the case screen, and beside each editor, to switch to a plain text box instead. On by default and remembered in this browser; with it off, the editor isn't downloaded.
 - Results summaries: the track-complete screen shows time, attempts, hints and assisted for each task, and the victory screen shows them for every track and the finale. **SHARE RESULT** copies a spoiler-free line to paste anywhere (the share sheet on phones).
 - Saved progress records attempts: every answer submitted until the right one, kept across visits until the task is solved, and cleared by resets (saved progress version 3). Saves from before show "—" and totals show a "+".
 - An About page (`/about`): what Ghost User is, who it's for, how to play, making your own case, privacy, which SQL, limitations and credits. Linked from the case picker; the case screen links to its How to play section.

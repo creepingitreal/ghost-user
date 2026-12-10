@@ -49,7 +49,9 @@
       <!-- Section label -->
       <div class="paths-header-row">
         <span class="paths-header">YOUR INVESTIGATION PATHS</span>
+        <SmartEditorToggle compact class="paths-toggle" />
       </div>
+      <p class="smart-toggle-note paths-toggle-note">{{ SMART_EDITOR_NOTE }}</p>
 
       <!-- Track cards: one per track in the pack; colours alternate by position -->
       <div class="tracks">
@@ -155,6 +157,8 @@ import { useProgressStore } from '../stores/progressStore'
 import { usePackStore } from '../stores/packStore'
 import { resumeTask } from '../packs/packModel'
 import ConfirmModal from '../components/ConfirmModal.vue'
+import SmartEditorToggle from '../components/SmartEditorToggle.vue'
+import { SMART_EDITOR_NOTE } from '../stores/editorStore'
 import type { PackStat } from '../packs/types'
 
 const progressStore = useProgressStore()

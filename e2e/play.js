@@ -11,10 +11,19 @@ export const readText = (rel) => fs.readFileSync(path.join(PUBLIC_DIR, rel), 'ut
 /** The picker card for a case, found by its title. */
 export const caseCard = (page, title) => page.locator('.case-card', { has: page.getByRole('heading', { name: title }) })
 
+/** Type a query into whichever editor is showing: the smart editor or the plain box. */
+async function fillSql(page, sql, smart) {
+  if (!smart) return page.locator('textarea:visible').fill(sql)
+  const editor = page.locator('.cm-content')
+  await editor.fill(sql)
+  await editor.press('Escape') // close any suggestions
+}
+
 /** Play every track and the finale, starting on the case's HQ; ends on the victory screen. */
 export async function playFromHQ(page, pack) {
   const { id } = pack
   await expect(page).toHaveURL(new RegExp(`/${id}$`))
+  const smart = await page.getByLabel('Smart SQL editor').isChecked()
 
   const [firstTrack] = pack.tracks
   await page.locator(`a[href$="/${id}/${firstTrack.id}/${firstTrack.tasks[0].id}"]`).click()
@@ -23,7 +32,7 @@ export async function playFromHQ(page, pack) {
     for (const task of track.tasks) {
       await expect(page).toHaveURL(new RegExp(`/${id}/${track.id}/${task.id}$`))
 
-      await page.locator('textarea').fill(task.solution)
+      await fillSql(page, task.solution, smart)
       await page.getByRole('button', { name: '▶ Run Query' }).click()
       await expect(page.locator('.result-panel, .error-panel').first()).toBeVisible()
       await expect(page.locator('.error-panel')).toHaveCount(0)
@@ -54,7 +63,7 @@ export async function playFromHQ(page, pack) {
 
   const { finale } = pack
   await expect(page).toHaveURL(new RegExp(`/${id}/final$`))
-  await page.locator('textarea.fin-sql').fill(finale.solution)
+  await fillSql(page, finale.solution, smart)
   await page.getByRole('button', { name: '[ RUN QUERY ]' }).click()
   await expect(page.locator('.fin-results')).toBeVisible()
   await expect(page.locator('.fin-error')).toHaveCount(0)

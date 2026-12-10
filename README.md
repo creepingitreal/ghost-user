@@ -16,6 +16,7 @@ Most SQL tutorials are dry, one-off exercises. Ghost User wraps progressively ha
   - **Basic (5 tasks)** — `SHOW TABLES`, `DESCRIBE`, `IS NULL`, `SUM`, `GROUP BY`, `LIKE`
   - **Advanced (10 tasks)** — `COUNT(DISTINCT)`, `LEFT JOIN`, `COALESCE`, aggregates, CTEs
 - **Final debrief** — once both tracks are done, combine the evidence board into one last query to find who really opened the door
+- **Smart SQL editor** — SQL colouring and suggestions from the case's own tables and columns; switch it off for a plain text box
 - **In-browser SQL engine** — no backend; write MySQL-style queries that run locally on SQLite (WebAssembly) against a read-only database
 - **Progressive hints and solutions** — tasks solved after viewing the solution are marked _assisted_, and hints used are recorded
 - **Gamification** — clues and an evidence board, progress tracking, timer, synthesised sound effects
@@ -33,6 +34,7 @@ Most SQL tutorials are dry, one-off exercises. Ghost User wraps progressively ha
 | State   | Pinia                                                                                                        |
 | Routing | Vue Router, clean URLs (`404.html` fallback on GitHub Pages)                                                 |
 | SQL     | [sql.js](https://github.com/sql-js/sql.js) (SQLite → WebAssembly) + a MySQL compatibility layer, lazy-loaded |
+| Editor  | [CodeMirror 6](https://codemirror.net/) with MySQL SQL, lazy-loaded; a plain text box when switched off      |
 | Build   | Vite                                                                                                         |
 | Tests   | Vitest (unit), Playwright (end-to-end)                                                                       |
 | Linting | ESLint (`eslint-plugin-vue`), Prettier                                                                       |

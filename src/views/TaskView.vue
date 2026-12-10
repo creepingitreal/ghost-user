@@ -150,20 +150,19 @@
       </div>
 
       <div class="editor-wrap" :class="{ focused: editorFocused }">
-        <textarea
+        <SqlEditor
           ref="editorEl"
           v-model="sqlInput"
-          class="sql-editor"
-          rows="6"
-          placeholder="-- Write your SQL query here...&#10;-- Ctrl+Enter to run"
-          spellcheck="false"
-          @keydown.ctrl.enter.prevent="runQuery"
-          @keydown.meta.enter.prevent="runQuery"
-          @focus="editorFocused = true"
-          @blur="editorFocused = false"
+          input-class="sql-editor"
+          :placeholder="EDITOR_PLACEHOLDER"
+          @run="runQuery"
+          @focus="editorFocused = $event"
         />
         <div class="editor-footer">
-          <span class="editor-hint">Ctrl+Enter to run</span>
+          <div class="editor-footer-left">
+            <span class="editor-hint">Ctrl+Enter to run</span>
+            <SmartEditorToggle compact />
+          </div>
           <div class="editor-actions">
             <button class="btn secondary small" :disabled="!sqlInput" @click="clearEditor">✕ Clear</button>
             <button class="btn" :disabled="running || !sqlInput.trim()" @click="runQuery">
@@ -291,6 +290,8 @@ import BackToHQ from '../components/BackToHQ.vue'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import ClueText from '../components/ClueText.vue'
 import EvidenceList from '../components/EvidenceList.vue'
+import SqlEditor from '../components/SqlEditor.vue'
+import SmartEditorToggle from '../components/SmartEditorToggle.vue'
 import { useEvidence } from '../composables/useEvidence'
 import { useActiveTimer } from '../composables/useActiveTimer'
 import { resultShowsAnswer } from '../packs/answers'
@@ -370,7 +371,8 @@ const attemptCount = computed(() => progressStore.attemptsSoFar(mode.value, task
 // The solution was shown (hints are counted separately)
 const wasAssisted = ref(false)
 const resultMissing = ref(false)
-const editorEl = ref<HTMLTextAreaElement | null>(null)
+const editorEl = ref<InstanceType<typeof SqlEditor> | null>(null)
+const EDITOR_PLACEHOLDER = '-- Write your SQL query here...\n-- Ctrl+Enter to run'
 
 // Hints
 const hintOpen = ref(false)

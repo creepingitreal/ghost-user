@@ -1,0 +1,51 @@
+/* Beats the screens' own editor classes (.sql-editor, .fin-sql), which set display: block */
+.sql-input > .cm-host {
+  display: flex;
+  box-sizing: border-box;
+  cursor: text;
+}
+
+/* The whole box is the editor, so a click anywhere in it puts the cursor in */
+.sql-input > .cm-host .cm-editor {
+  flex: 1;
+  min-width: 0;
+}
+
+.smart-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.smart-toggle input {
+  accent-color: var(--green);
+  margin: 0;
+  cursor: pointer;
+}
+
+.smart-toggle strong {
+  color: var(--green);
+  font-weight: normal;
+}
+
+.smart-toggle-note {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.editor-footer-left,
+.fin-editor-footer-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1rem;
+}

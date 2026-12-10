@@ -81,9 +81,20 @@
 
 .paths-header-row::after {
   content: '';
+  order: 1;
   flex: 1;
   height: 1px;
   background: var(--border);
+}
+
+.paths-toggle {
+  order: 2;
+}
+
+/* Sits under the header row, its right edge lined up with the checkbox */
+.paths-toggle-note {
+  margin: -0.5rem 0 0;
+  text-align: right;
 }
 
 .paths-header {
