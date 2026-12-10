@@ -20,7 +20,7 @@ When a section is finished, move it under **Completed** at the bottom.
 - [ ] Accessibility:
   - [x] Keyboard navigation across the case picker, gameplay, guide, About and dialogs, using native Tab / Shift+Tab, Enter and Space rather than new shortcuts. Focus is visibly indicated; the task roadmap and mission briefing are keyboard-operable controls.
   - [x] Labelled reset and leave-task dialogs trap focus, start on the safe action, restore focus when closed, and use consistent Escape/backdrop dismissal. Clue evidence popovers are labelled non-modal disclosures; Escape closes them and returns focus.
-  - [ ] Respect `prefers-reduced-motion` for the matrix animation in [FinalView.vue](../src/views/FinalView.vue).
+  - [x] Respect `prefers-reduced-motion` for the matrix animation in [FinalView.vue](../src/views/FinalView.vue): hide the decorative canvas and stop its animation loop, including when the preference changes while the victory screen is open.
   - [ ] Colour contrast audit (light and dark themes).
 - [ ] Fix the light-theme colours across the app so text, controls, borders and surfaces remain readable and consistent; verify all pages in light mode.
 

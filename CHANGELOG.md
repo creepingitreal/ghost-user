@@ -23,6 +23,7 @@ All notable changes to Ghost User are recorded here. The format follows
 - Back links and buttons share the same style. About, Guide and How to play use matching page labels, and their Back returns to the page you opened them from (skipping other menu pages, so it never loops), or the case picker if opened directly. Every back control is labelled ◂ Back; task and Final Debrief go to the case, and the case screen to the case picker. The Final Debrief uses the same Show Solution control as the tasks.
 - Keyboard navigation throughout the app uses native controls and browser keys; focused controls have a visible indicator.
 - Reset and leave-task dialogs announce their purpose, keep keyboard focus inside, and return focus when closed. Escape and backdrop clicks cancel resets or keep the learner on the task; clue evidence remains a labelled, non-modal disclosure.
+- The victory screen hides its decorative matrix animation when reduced motion is preferred, and responds if the system preference changes while it is open.
 - **Show Database Schema** on task screens opens the schema panel instead of a row of `DESCRIBE` shortcuts that replaced the query.
 - The victory screen shows the case's total TIME, and ATTEMPTS is now the saved total for the whole case (it counted only the finale, on that visit).
 - `about` and `how-to-play` are reserved pack ids, like `guide`.

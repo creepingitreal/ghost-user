@@ -1,6 +1,11 @@
 <template>
   <div class="final" :data-stage="stage">
-    <canvas ref="matrixCanvas" class="matrix" :class="{ active: stage === 'victory' }" />
+    <canvas
+      ref="matrixCanvas"
+      class="matrix"
+      :class="{ active: stage === 'victory' && !prefersReducedMotion }"
+      aria-hidden="true"
+    />
 
     <!-- One transition for all stages so screens fade out before the next fades in -->
     <transition name="stage" mode="out-in" @enter="scrollToVictory">
@@ -207,7 +212,7 @@
 
 <script setup lang="ts">
 import '../assets/final-view.css'
-import { ref, computed, watch, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useProgressStore } from '../stores/progressStore'
 import { useSoundStore } from '../stores/soundStore'
@@ -443,6 +448,8 @@ function backToEditor() {
 
 // ── Matrix rain ───────────────────────────────────────────────────────────────
 const matrixCanvas = ref<HTMLCanvasElement | null>(null)
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+const prefersReducedMotion = ref(motionPreference.matches)
 let raf = 0
 
 function startMatrix() {
@@ -474,9 +481,19 @@ function startMatrix() {
   draw()
 }
 
-watch(stage, (currentStage) => {
-  if (currentStage === 'victory') startMatrix()
-  else cancelAnimationFrame(raf)
+function syncMatrix() {
+  cancelAnimationFrame(raf)
+  if (stage.value === 'victory' && !prefersReducedMotion.value) startMatrix()
+}
+
+function onMotionPreferenceChange(event: MediaQueryListEvent) {
+  prefersReducedMotion.value = event.matches
+}
+
+watch([stage, prefersReducedMotion], syncMatrix)
+onMounted(() => motionPreference.addEventListener('change', onMotionPreferenceChange))
+onUnmounted(() => {
+  motionPreference.removeEventListener('change', onMotionPreferenceChange)
+  cancelAnimationFrame(raf)
 })
-onUnmounted(() => cancelAnimationFrame(raf))
 </script>

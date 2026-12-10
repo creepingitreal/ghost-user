@@ -22,6 +22,12 @@
   opacity: 1;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .matrix {
+    transition: none;
+  }
+}
+
 /* Debrief stages start at the top like every other page; only victory is centred */
 .final:not([data-stage='victory']) {
   align-items: flex-start;
