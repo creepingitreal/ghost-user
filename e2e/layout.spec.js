@@ -45,12 +45,34 @@ test.describe('the case picker on a 1280x720 laptop', () => {
     const content = await page.evaluate(() => {
       // The cases are centred in the space below the top bar
       const top = document.querySelector('.picker').getBoundingClientRect().top
-      const header = document.querySelector('.splash-top').getBoundingClientRect().bottom
+      const header = document.querySelector('.app-header').getBoundingClientRect().bottom
       const bottom = document.querySelector('.picker').getBoundingClientRect().bottom
-      const splash = document.querySelector('.splash')
-      return { above: top - header, below: innerHeight - bottom, overflow: splash.scrollHeight - splash.clientHeight }
+      return {
+        above: top - header,
+        below: innerHeight - bottom,
+        overflow: document.documentElement.scrollHeight - innerHeight,
+      }
     })
     expect(content.overflow).toBe(0)
     expect(Math.abs(content.above - content.below)).toBeLessThanOrEqual(2)
   })
+})
+
+test('the mobile task fills its briefing header and stacks equal-width editor actions', async ({ page }) => {
+  await page.setViewportSize({ width: 350, height: 875 })
+  await page.goto('./nexus-breach/basic/count-user-columns')
+
+  const panel = page.locator('.story-panel')
+  const briefing = panel.getByRole('button', { name: /Mission Briefing/ })
+  await briefing.click()
+  await expect(briefing).toHaveAttribute('aria-expanded', 'false')
+  const innerWidth = await panel.evaluate((el) => el.clientWidth)
+  expect((await briefing.boundingBox()).width).toBeCloseTo(innerWidth, 0)
+
+  const actions = page.locator('.editor-actions')
+  const clear = await actions.getByRole('button', { name: /Clear/ }).boundingBox()
+  const run = await actions.getByRole('button', { name: /Run Query/ }).boundingBox()
+  expect(clear.x).toBeCloseTo(run.x)
+  expect(clear.width).toBeCloseTo(run.width)
+  expect(clear.y + clear.height).toBeLessThan(run.y)
 })

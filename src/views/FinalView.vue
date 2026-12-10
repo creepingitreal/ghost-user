@@ -1,12 +1,12 @@
 <template>
-  <div class="final">
-    <div class="scanline" />
+  <div class="final" :data-stage="stage">
     <canvas ref="matrixCanvas" class="matrix" :class="{ active: stage === 'victory' }" />
 
     <!-- One transition for all stages so screens fade out before the next fades in -->
-    <transition name="stage" mode="out-in">
+    <transition name="stage" mode="out-in" @enter="scrollToVictory">
       <!-- ── TRACK COMPLETE — intermediate screen ── -->
       <div v-if="stage === 'track-complete'" key="track-complete" class="debrief">
+        <PageBar :to="caseRoute" />
         <template v-if="completedTrack">
           <div class="db-header">
             <div class="eyebrow">{{ caseTitle }} // {{ completedTrack.title.toUpperCase() }} TRACK COMPLETE</div>
@@ -49,13 +49,12 @@
               [ {{ nextTrackStarted ? 'CONTINUE' : 'BEGIN' }} {{ nextTrack.title.toUpperCase() }} TRACK → ]
             </button>
           </div>
-
-          <BackToHQ btn-class="back-link-btn" />
         </template>
       </div>
 
       <!-- ── FINAL DEBRIEF — find the insider ── -->
       <div v-else-if="stage === 'debrief'" key="debrief" class="debrief">
+        <PageBar :to="caseRoute" />
         <div class="db-header">
           <div class="eyebrow">{{ caseTitle }} // FINAL DEBRIEF</div>
           <h1 class="db-title">ONE QUESTION REMAINS</h1>
@@ -76,35 +75,39 @@
           <strong><ClueText :text="finale.prompt" /></strong>
         </div>
 
-        <!-- Hints / solution -->
-        <div class="fin-assist-col">
-          <button class="fin-assist-toggle schema" :aria-expanded="showSchema" @click="showSchema = !showSchema">
+        <div class="fin-schema">
+          <button type="button" class="fin-schema-toggle" :aria-expanded="showSchema" @click="showSchema = !showSchema">
             {{ showSchema ? '▼ Hide Database Schema' : '▸ Show Database Schema' }}
           </button>
           <SchemaPanel v-if="showSchema" @insert="editorEl?.insert($event)" />
         </div>
-        <div class="fin-assist">
-          <div class="fin-assist-col">
-            <button class="fin-assist-toggle" @click="toggleHint">
+        <div class="assist-row">
+          <div class="assist-col">
+            <button type="button" class="assist-toggle hint-toggle" :aria-expanded="hintOpen" @click="toggleHint">
               {{ hintOpen ? '▼ Hide Hint' : '▸ Show Hint' }}
-              <span v-if="hintIndex > 0">({{ hintIndex + 1 }}/{{ finale.hints.length }})</span>
+              <span v-if="hintIndex > 0" class="hint-cnt">({{ hintIndex + 1 }}/{{ finale.hints.length }})</span>
             </button>
-            <div v-if="hintOpen" class="fin-assist-panel">
-              <pre v-if="isCode(currentHint)" class="fin-code"><ClueText :text="currentHint" /></pre>
-              <p v-else class="fin-prose"><ClueText :text="currentHint" /></p>
-              <button v-if="hintIndex < finale.hints.length - 1" class="fin-link" @click="nextHint">Next hint →</button>
+            <div v-if="hintOpen" class="assist-panel hint-panel">
+              <pre v-if="isCode(currentHint)" class="hint-code"><ClueText :text="currentHint" /></pre>
+              <p v-else class="hint-prose"><ClueText :text="currentHint" /></p>
+              <div class="assist-actions">
+                <button v-if="hintIndex < finale.hints.length - 1" class="assist-link" @click="nextHint">
+                  Next hint →
+                </button>
+                <button v-if="isCode(currentHint)" class="assist-link green" @click="injectQuery(currentHint)">
+                  ↑ Insert into editor
+                </button>
+              </div>
             </div>
           </div>
-          <div class="fin-assist-col">
-            <button class="fin-assist-toggle sol" @click="toggleSolution">
-              {{ solutionOpen ? '▼ Hide Solution' : '▸ Show Solution' }}
-            </button>
-            <div v-if="solutionOpen" class="fin-assist-panel">
-              <pre class="fin-code">{{ finale.solution }}</pre>
-              <button class="fin-link" @click="sqlInput = finale.solution">↑ Insert into editor</button>
-              <p class="fin-warn">⚠ Solution used — the case will be marked assisted</p>
-            </div>
-          </div>
+
+          <SolutionPanel
+            :open="solutionOpen"
+            :sql="finale.solution"
+            target="case"
+            @toggle="toggleSolution"
+            @insert="injectQuery"
+          />
         </div>
 
         <!-- SQL editor -->
@@ -158,10 +161,6 @@
             </div>
           </div>
         </div>
-
-        <router-link :to="{ name: 'home', params: { pack: route.params.pack } }" class="back-link"
-          >← Return to {{ packStore.meta.title }}</router-link
-        >
       </div>
 
       <!-- ── VICTORY ── -->
@@ -199,7 +198,7 @@
             :note="caseResult.note"
             :share-text="caseResult.shareText"
           />
-          <BackToHQ btn-class="back-link-btn" />
+          <BackToHQ />
         </div>
       </div>
     </transition>
@@ -216,10 +215,12 @@ import { usePackStore } from '../stores/packStore'
 import { DEFAULT_FEEDBACK, resumeTask } from '../packs/packModel'
 import { checkAnswer, resultShowsAnswer } from '../packs/answers'
 import BackToHQ from '../components/BackToHQ.vue'
+import PageBar from '../components/PageBar.vue'
 import EvidenceList from '../components/EvidenceList.vue'
 import SqlEditor from '../components/SqlEditor.vue'
 import SchemaPanel from '../components/SchemaPanel.vue'
 import SmartEditorToggle from '../components/SmartEditorToggle.vue'
+import SolutionPanel from '../components/SolutionPanel.vue'
 import ResultSummary, { type SummaryRow } from '../components/ResultSummary.vue'
 import ClueText from '../components/ClueText.vue'
 import ResultsTable from '../components/ResultsTable.vue'
@@ -243,6 +244,7 @@ import {
 
 const route = useRoute()
 const router = useRouter()
+const caseRoute = computed(() => ({ name: 'home', params: { pack: route.params.pack } }))
 const progressStore = useProgressStore()
 const soundStore = useSoundStore()
 
@@ -256,7 +258,7 @@ const trackParam = computed(() => routeParam(route.params.track))
 const stageFor = (mode?: string): Stage => (mode ? 'track-complete' : 'debrief')
 const stage = ref<Stage>(stageFor(trackParam.value))
 watch(trackParam, (track) => {
-  if (stage.value !== 'victory') stage.value = stageFor(track)
+  stage.value = stageFor(track)
 })
 
 // The debrief is timed (no clock shown) until the case is solved; the time is saved with the result
@@ -361,6 +363,11 @@ const hintsUsed = ref(0)
 const currentHint = computed(() => finale.value.hints[hintIndex.value] ?? '')
 const isCode = (h: string) => h.includes('\n') || /^(SELECT|WITH|DESCRIBE|SHOW)\b/i.test(h.trim())
 
+function injectQuery(query: string) {
+  sqlInput.value = query
+  hintOpen.value = false
+}
+
 function revealHint() {
   hintsUsed.value = Math.max(hintsUsed.value, hintIndex.value + 1)
   soundStore.play('hint')
@@ -423,7 +430,10 @@ function solveCase() {
       attempts: progressStore.finaleAttemptsSoFar(),
     })
   }
-  startMatrix()
+}
+
+function scrollToVictory() {
+  if (stage.value === 'victory') window.scrollTo(0, 0)
 }
 
 function backToEditor() {
@@ -464,5 +474,9 @@ function startMatrix() {
   draw()
 }
 
+watch(stage, (currentStage) => {
+  if (currentStage === 'victory') startMatrix()
+  else cancelAnimationFrame(raf)
+})
 onUnmounted(() => cancelAnimationFrame(raf))
 </script>

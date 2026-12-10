@@ -1,25 +1,14 @@
 <template>
   <div class="home">
-    <div class="scanline" />
-
     <div class="home-inner">
-      <!-- Header -->
-      <header class="site-header">
-        <div class="header-left">
-          <span class="ascii">{{ ascii }}</span>
-          <div class="logo-eyebrow">{{ ui.header.eyebrow }}</div>
-          <nav class="header-links">
-            <router-link :to="{ name: 'splash' }" class="change-case">◂ Change case</router-link>
-            <router-link :to="{ name: 'about', hash: '#how-to-play' }" class="change-case">? How to play</router-link>
-          </nav>
-        </div>
-        <div class="header-right">
+      <PageBar :label="ui.header.eyebrow" marker="">
+        <span class="case-status">
           <span class="status-dot" :class="{ resolved: caseSolved }" />
           <span class="status-text" :class="{ resolved: caseSolved }">
             {{ caseSolved ? ui.status.resolved : ui.status.active }}
           </span>
-        </div>
-      </header>
+        </span>
+      </PageBar>
 
       <!-- Incident strip -->
       <div v-if="ui.stats?.length" class="briefing-strip">
@@ -41,7 +30,7 @@
             {{ caseSolved ? ui.briefing.resolvedTitle : ui.briefing.title }}
           </h1>
         </div>
-        <div class="inc-panel-body">
+        <div class="inc-panel-body" tabindex="0" role="region" aria-label="Incident briefing">
           <p v-for="(para, i) in briefingParagraphs" :key="i" class="inc-text">{{ para }}</p>
         </div>
       </div>
@@ -151,6 +140,7 @@
 </template>
 
 <script setup lang="ts">
+import PageBar from '../components/PageBar.vue'
 import '../assets/home-view.css'
 import { ref, computed } from 'vue'
 import { useProgressStore } from '../stores/progressStore'
@@ -165,17 +155,6 @@ const progressStore = useProgressStore()
 const packStore = usePackStore()
 
 const ui = computed(() => packStore.ui)
-
-const ascii = [
-  '  ____ _               _   _   _               ',
-  ' / ___| |__   ___  ___| |_| | | |___  ___ _ __ ',
-  "| |  _| '_ \\ / _ \\/ __| __| | | / __|/ _ \\ '__|",
-  '| |_| | | | | (_) \\__ \\ |_| |_| \\__ \\  __/ |   ',
-  ' \\____|_| |_|\\___/|___/\\__|\\___/|___/\\___|_|   ',
-  '',
-  'S Q L   F O R E N S I C S   //   M Y S Q L   D I A L E C T',
-  '',
-].join('\n')
 
 const descOpen = ref<Record<string, boolean>>({})
 function toggleDesc(id: string) {

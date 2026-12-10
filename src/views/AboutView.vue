@@ -1,16 +1,10 @@
 <template>
-  <div class="about">
-    <div class="scanline" />
+  <div class="info-page">
+    <PageBar label="ABOUT" />
 
-    <header class="about-top">
-      <a v-if="canGoBack" href="#" class="about-back" @click.prevent="router.back()">◂ Back</a>
-      <router-link v-else :to="{ name: 'splash' }" class="about-back">◂ Back to cases</router-link>
-      <span class="about-eyebrow">// ABOUT</span>
-    </header>
-
-    <section class="about-hero">
-      <h1 class="about-title">About Ghost User</h1>
-      <p class="about-lede">
+    <section class="info-hero">
+      <h1 class="info-title">About Ghost User</h1>
+      <p class="info-lede">
         A detective game that teaches SQL. Every clue is hidden in a database, and the only way to find it is to write
         the query.
       </p>
@@ -21,7 +15,7 @@
       </nav>
     </section>
 
-    <article class="about-body">
+    <article class="info-body">
       <section id="what" class="about-section">
         <h2>What it is</h2>
         <p>
@@ -38,30 +32,6 @@
           occasionally needs to dig into data. Cases start with <code>SELECT</code> and build up to joins, aggregates
           and subqueries, against realistic, messy data.
         </p>
-      </section>
-
-      <section id="how-to-play" class="about-section">
-        <h2>How to play</h2>
-        <ol class="about-steps">
-          <li><strong>Open a case</strong> from the case picker.</li>
-          <li><strong>Pick a track.</strong> Each track is a series of tasks that unlock in order.</li>
-          <li>
-            <strong>Write a query</strong> in the editor and run it with <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (or
-            <strong>▶ Run Query</strong>). Explore the tables with <code>SHOW TABLES</code> and
-            <code>DESCRIBE &lt;table&gt;</code>.
-          </li>
-          <li><strong>Submit your answer</strong>, read from your results. A right answer reveals a clue.</li>
-          <li>
-            <strong>Finish every track</strong> to unlock the <strong>Final Debrief</strong>, where one last query names
-            the culprit.
-          </li>
-        </ol>
-        <p>
-          <strong>Stuck?</strong> Each task has up to three hints, from a gentle nudge to nearly the answer. You can
-          also show the solution; the task then counts as <em>assisted</em>. Clues marked <strong>★</strong> are needed
-          later, so keep an eye on them.
-        </p>
-        <p>Your progress and time save automatically as you go.</p>
       </section>
 
       <section id="own" class="about-section">
@@ -120,16 +90,16 @@
 </template>
 
 <script setup lang="ts">
-import '../assets/about-view.css'
+import PageBar from '../components/PageBar.vue'
+import '../assets/info-page.css'
 import { nextTick, onMounted, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 const REPO = 'https://github.com/creepingitreal/ghost-user'
 
 const SECTIONS = [
   { id: 'what', title: 'What it is' },
   { id: 'who', title: "Who it's for" },
-  { id: 'how-to-play', title: 'How to play' },
   { id: 'own', title: 'Make your own case' },
   { id: 'privacy', title: 'Privacy' },
   { id: 'sql', title: 'Which SQL' },
@@ -138,11 +108,8 @@ const SECTIONS = [
 ]
 
 const route = useRoute()
-const router = useRouter()
-// Came from another page in the app: go back there rather than to the picker
-const canGoBack = Boolean(window.history.state?.back)
 
-// The router doesn't scroll to #sections, so the page does it (e.g. /about#how-to-play)
+// The router doesn't scroll to #sections, so the page does it.
 async function scrollToHash(hash: string) {
   await nextTick()
   if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()

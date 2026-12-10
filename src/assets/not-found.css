@@ -8,19 +8,6 @@
   font-family: var(--font-mono);
 }
 
-.nf .scanline {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 3px,
-    rgba(0, 0, 0, 0.08) 3px,
-    rgba(0, 0, 0, 0.08) 4px
-  );
-}
-
 .nf-box {
   position: relative;
   max-width: 560px;

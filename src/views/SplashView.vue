@@ -1,20 +1,6 @@
 <template>
   <div class="splash" :class="{ leaving }">
     <canvas ref="canvas" class="rain" />
-    <div class="scanline" />
-
-    <header class="splash-top" :class="{ show: ready }">
-      <div class="brand">
-        <pre class="ascii" aria-label="Ghost User">{{ ascii }}</pre>
-        <div class="tagline">SQL FORENSICS // MYSQL DIALECT</div>
-      </div>
-      <nav class="top-links" aria-label="Site">
-        <router-link :to="{ name: 'about' }">ABOUT</router-link>
-        <span class="top-sep" aria-hidden="true">·</span>
-        <router-link :to="{ name: 'guide' }">GUIDE</router-link>
-      </nav>
-    </header>
-
     <div class="body" :class="{ show: ready }">
       <div class="picker">
         <div class="picker-label">// SELECT A CASE FILE</div>
@@ -100,14 +86,6 @@ const loadError = ref('')
 const canvas = ref<HTMLCanvasElement | null>(null)
 const ready = ref(false)
 const leaving = ref(false)
-
-const ascii = [
-  '  ____ _               _   _   _               ',
-  ' / ___| |__   ___  ___| |_| | | |___  ___ _ __ ',
-  "| |  _| '_ \\ / _ \\/ __| __| | | / __|/ _ \\ '__|",
-  '| |_| | | | | (_) \\__ \\ |_| |_| \\__ \\  __/ |   ',
-  ' \\____|_| |_|\\___/|___/\\__|\\___/|___/\\___|_|   ',
-].join('\n')
 
 let raf = 0
 function initRain() {

@@ -7,20 +7,6 @@
   position: relative;
 }
 
-.scanline {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 3px,
-    rgba(0, 0, 0, 0.07) 3px,
-    rgba(0, 0, 0, 0.07) 4px
-  );
-}
-
 .inc-panel {
   border: 1px solid var(--border);
   border-left: 2px solid var(--green-d);
@@ -44,7 +30,8 @@
 
 .inc-panel-body {
   max-height: 200px;
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   transition: max-height 0.3s ease;
 }
 
@@ -107,25 +94,11 @@
 .home-inner {
   position: relative;
   z-index: 1;
-  min-height: 100vh;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 1rem 1.4rem 0.8rem;
+  padding: 1.4rem 1.4rem 0.8rem; /* top and sides match the menu pages, so Back sits in the same place */
   gap: 0.8rem;
-}
-
-/* ── Header ── */
-.site-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-}
-
-.logo-eyebrow {
-  font-size: 0.58rem;
-  letter-spacing: 0.18em;
-  color: var(--muted);
-  margin-bottom: 0.1rem;
 }
 
 .logo {
@@ -139,7 +112,7 @@
   color: var(--green);
 }
 
-.header-right {
+.case-status {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -550,44 +523,4 @@
   50% {
     opacity: 0.2;
   }
-}
-
-.ascii {
-  font-family: 'Share Tech Mono', 'Courier New', monospace;
-  font-size: 11px;
-  line-height: 1.2;
-  color: #00ff41;
-  text-shadow: 0 0 18px rgba(0, 255, 65, 0.35);
-  white-space: pre;
-  letter-spacing: 0;
-  margin-bottom: 1.4rem;
-
-  /* Prevent any ancestor from wrapping or clipping the art */
-  display: block;
-  width: max-content; /* expand to exactly fit the longest line */
-  max-width: 100%; /* but don't overflow the viewport */
-  overflow-x: auto; /* scroll on very small screens instead of breaking */
-  scrollbar-width: none; /* hide scrollbar — it's a fallback, not a feature */
-}
-
-.ascii::-webkit-scrollbar {
-  display: none;
-}
-.header-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.2rem;
-}
-
-.change-case {
-  display: inline-block;
-  margin-top: 0.35rem;
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
-  color: rgba(0, 255, 65, 0.55);
-  text-decoration: none;
-}
-
-.change-case:hover {
-  color: var(--green);
 }

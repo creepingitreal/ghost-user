@@ -19,7 +19,7 @@ export const SUPPORTED_FORMAT_VERSION = 1
 // Used in URLs: /<pack>/final, and old /<pack>/hq links redirect to HQ (/<pack>)
 const RESERVED_TRACK_IDS = ['hq', 'final']
 // Top-level app pages share the URL space with pack ids (/guide vs /<pack>)
-export const RESERVED_PACK_IDS = ['guide', 'about']
+export const RESERVED_PACK_IDS = ['guide', 'about', 'how-to-play']
 
 let _validate: ValidateFunction | null = null
 function getValidator(): ValidateFunction {

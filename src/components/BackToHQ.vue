@@ -1,8 +1,8 @@
 <template>
   <!-- Vue 3 fragment — button + teleported modal as siblings under one root -->
   <span class="back-hq-root">
-    <button class="hq-btn" :class="btnClass" @click="onClick">
-      {{ label ?? `← Return to ${caseTitle}` }}
+    <button type="button" class="back-link" :class="btnClass" @click="onClick">
+      {{ label ?? '◂ Back' }}
     </button>
 
     <Teleport to="body">
@@ -21,7 +21,7 @@
                 <span class="action-icon">←</span>
                 <span class="action-text">
                   <span class="action-label">LEAVE</span>
-                  <span class="action-sub">Return to {{ caseTitle }}</span>
+                  <span class="action-sub">Back to {{ caseTitle }}</span>
                 </span>
               </button>
 

@@ -10,20 +10,6 @@
   overflow: hidden;
 }
 
-.scanline {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 3px,
-    rgba(0, 0, 0, 0.07) 3px,
-    rgba(0, 0, 0, 0.07) 4px
-  );
-}
-
 .matrix {
   position: fixed;
   inset: 0;
@@ -37,13 +23,18 @@
   opacity: 1;
 }
 
+/* Debrief stages start at the top like every other page; only victory is centred */
+.final:not([data-stage='victory']) {
+  align-items: flex-start;
+}
+
 /* ── debrief layout ── */
 .debrief {
   position: relative;
   z-index: 2;
   max-width: 1024px;
   width: 100%;
-  padding: 2rem 1.5rem;
+  padding: 1.4rem 1.4rem 2rem; /* top and sides match the other pages, so Back lines up */
   display: flex;
   flex-direction: column;
   gap: 1.4rem;
@@ -268,23 +259,10 @@
   color: rgba(255, 204, 0, 0.55);
 }
 
-.back-link {
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  text-decoration: none;
-  transition: color 0.15s;
-  align-self: flex-start;
-}
-
-.back-link:hover {
-  color: var(--green);
-}
-
 /* ── victory ── */
 .victory {
-  position: fixed;
-  inset: 0;
+  position: relative;
+  width: 100%;
   z-index: 10;
   display: flex;
   justify-content: center;
@@ -416,79 +394,23 @@
   opacity: 0;
 }
 
-/* ── finale: hints, solution, SQL editor ── */
-.fin-assist {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.8rem;
-}
-
-.fin-assist-col {
+/* ── finale: schema and SQL editor ── */
+.fin-schema {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
   min-width: 0;
 }
 
-.fin-assist-toggle {
+.fin-schema-toggle {
   align-self: flex-start;
   background: none;
   border: none;
   padding: 0;
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: var(--amber);
-  cursor: pointer;
-}
-
-.fin-assist-toggle.sol {
-  color: #ff8080;
-}
-
-.fin-assist-toggle.schema {
-  color: var(--green);
-}
-
-.fin-assist-panel {
-  border: 1px solid var(--border);
-  background: rgba(0, 0, 0, 0.3);
-  padding: 0.6rem 0.8rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  font-size: 0.75rem;
-}
-
-.fin-prose {
-  margin: 0;
-  line-height: 1.55;
-  color: var(--text);
-}
-
-.fin-code {
-  margin: 0;
-  white-space: pre-wrap;
-  word-break: break-word;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--green);
-}
-
-.fin-link {
-  align-self: flex-start;
-  background: none;
-  border: none;
-  padding: 0;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
   color: var(--green);
   cursor: pointer;
-}
-
-.fin-warn {
-  margin: 0;
-  font-size: 0.65rem;
-  color: var(--amber);
 }
 
 .fin-editor {
@@ -536,26 +458,4 @@
   font-size: 0.7rem;
   letter-spacing: 0.15em;
   color: var(--amber);
-}
-
-@media (max-width: 600px) {
-  .fin-assist {
-    grid-template-columns: 1fr;
-  }
-}
-
-.back-link-btn {
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  text-decoration: none;
-  transition: color 0.15s;
-}
-.back-link-btn:hover {
-  color: var(--green);
 }

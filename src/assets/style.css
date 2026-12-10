@@ -44,19 +44,28 @@ body {
   outline-offset: 3px;
 }
 
-.back-link-btn {
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  color: var(--muted);
+/* One look for every back link/button in the app: "◂ Back" */
+.back-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.35rem 0;
   border: none;
-  padding: 0;
   background: none;
-  cursor: pointer;
-  text-decoration: none;
-}
-.back-link-btn:hover {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.6; /* buttons default to "normal"; keep link and button Backs the same height */
+  letter-spacing: 0.08em;
+  text-align: left;
   color: var(--green);
+  text-decoration: none;
+  cursor: pointer;
+}
+.back-link:hover {
   border: none;
+  text-decoration: underline;
 }
 
 .hq-overlay {
@@ -300,29 +309,6 @@ button {
     grid-template-columns: 1fr;
   }
 
-  .splash-top {
-    padding: 1.2rem 1.1rem 0;
-  }
-
-  .tagline {
-    letter-spacing: 0.12em;
-  }
-
-  .top-links {
-    gap: 0.4rem;
-    letter-spacing: 0.1em;
-  }
-
-  /* ASCII art: shrink font until it fits, hide overflow cleanly */
-  .ascii {
-    font-size: 7px;
-    line-height: 1.1;
-    overflow-x: auto;
-    max-width: calc(100vw - 2rem);
-    margin-left: auto;
-    margin-right: auto;
-  }
-
   .body {
     padding: 1rem 0.75rem;
     width: 100%;
@@ -371,7 +357,7 @@ button {
 @media (max-width: 800px) {
   .home-inner {
     gap: 0.7rem;
-    padding: 0.8rem 1rem 1.2rem;
+    padding-bottom: 1.2rem;
   }
 
   /* Stack tracks vertically */
@@ -392,8 +378,8 @@ button {
   .logo {
     font-size: 1rem;
   }
-  .logo-eyebrow {
-    font-size: 0.5rem;
+  .home-inner {
+    padding: 1rem 1rem 1.2rem;
   }
 
   /* Briefing strip: 2×2 grid on very small screens */
@@ -421,7 +407,7 @@ button {
 
 @media (max-width: 800px) {
   .terminal {
-    padding: 0.75rem 0.9rem 2rem;
+    padding-bottom: 2rem;
     gap: 0.7rem;
     /* Remove fixed max-width so it fills the screen */
     max-width: 100%;
@@ -429,17 +415,17 @@ button {
 }
 
 @media (max-width: 600px) {
-  /* Nav: stack mode badge + counter below the back button */
-  .task-nav {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding-bottom: 0.5rem;
+  .terminal,
+  .debrief {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: 1rem;
   }
 
   .task-nav-right {
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 0.4rem;
-    width: 100%;
   }
 
   .mode-badge {
@@ -474,10 +460,20 @@ button {
     font-size: 0.75rem;
   }
 
-  /* Hints/solution: stack vertically instead of side-by-side */
-  .assist-row {
+  /* Editor footer: hint row on top, then Clear and Run stacked at full width */
+  .editor-footer {
     flex-direction: column;
+    align-items: stretch;
     gap: 0.5rem;
+  }
+  .editor-actions {
+    flex-direction: column;
+  }
+  .editor-actions .btn {
+    width: 100%;
+    max-width: none;
+    justify-content: center;
+    text-align: center;
   }
 
   /* Editor: shorter default height on mobile */
@@ -513,7 +509,7 @@ button {
 
 @media (max-width: 800px) {
   .debrief {
-    padding: 1.5rem 1rem;
+    padding-bottom: 1.5rem;
     gap: 1.1rem;
   }
 

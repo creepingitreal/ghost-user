@@ -1,6 +1,5 @@
 <template>
   <div class="nf">
-    <div class="scanline" />
     <div class="nf-box" role="alert">
       <div class="nf-eyebrow">// ERROR 404</div>
       <h1 class="nf-title">CASE FILE NOT FOUND</h1>

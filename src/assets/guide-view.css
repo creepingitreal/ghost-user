@@ -8,44 +8,6 @@
   color: var(--text);
 }
 
-.guide .scanline {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 3px,
-    rgba(0, 0, 0, 0.06) 3px,
-    rgba(0, 0, 0, 0.06) 4px
-  );
-}
-
-/* ── Top bar ── */
-.guide-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 0.8rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.guide-back {
-  font-size: 0.75rem;
-  color: var(--green);
-  text-decoration: none;
-}
-
-.guide-back:hover {
-  text-decoration: underline;
-}
-
-.guide-eyebrow {
-  font-size: 0.62rem;
-  letter-spacing: 0.2em;
-  color: var(--muted);
-}
-
 /* ── Hero ── */
 .guide-hero {
   padding: 2rem 0 1.6rem;
@@ -216,6 +178,8 @@
 
 /* ── Rendered README ── */
 .guide-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family:
     system-ui,
     -apple-system,
@@ -507,6 +471,7 @@
 
 .code-toolbar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 0.6rem;
@@ -523,6 +488,7 @@
 
 .code-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
 }
 
@@ -704,5 +670,30 @@
 
   .guide-foot {
     flex-direction: column;
+  }
+}
+
+@media (max-width: 600px) {
+  .guide {
+    padding: 1rem 1rem 2.4rem;
+  }
+
+  .guide-title {
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+  }
+
+  .guide-btn {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .file-tab {
+    padding: 0.6rem;
+    overflow-wrap: anywhere;
+  }
+
+  .tip-nav {
+    flex-wrap: wrap;
   }
 }

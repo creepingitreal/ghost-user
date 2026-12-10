@@ -1,0 +1,124 @@
+/* Hint / solution panels, shared by the task view and the finale */
+.assist-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.assist-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.assist-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  padding: 0;
+  transition: color 0.15s;
+}
+
+.hint-toggle {
+  color: rgba(255, 204, 0, 0.5);
+}
+
+.hint-toggle:hover {
+  color: var(--amber);
+}
+
+.sol-toggle {
+  color: rgba(255, 100, 100, 0.45);
+}
+
+.sol-toggle:hover {
+  color: #ff6666;
+}
+
+.hint-cnt {
+  color: rgba(255, 204, 0, 0.3);
+  margin-left: 0.4rem;
+  font-size: 0.62rem;
+}
+
+.assist-panel {
+  margin-top: 0.35rem;
+  border: 1px solid;
+  padding: 0.55rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.hint-panel {
+  border-color: rgba(255, 204, 0, 0.2);
+  background: rgba(255, 204, 0, 0.03);
+}
+
+.sol-panel {
+  border-color: rgba(255, 80, 80, 0.18);
+  background: rgba(255, 50, 50, 0.03);
+}
+
+.hint-prose {
+  font-size: 0.76rem;
+  color: rgba(184, 212, 184, 0.7);
+  line-height: 1.55;
+}
+
+.hint-code {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--green);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.sol-code {
+  color: rgba(255, 180, 180, 0.8);
+}
+
+.assist-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.assist-link {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  padding: 0;
+  transition: color 0.15s;
+}
+
+.assist-link:hover {
+  color: var(--text);
+}
+
+.assist-link.green {
+  color: rgba(0, 255, 65, 0.45);
+}
+
+.assist-link.green:hover {
+  color: var(--green);
+}
+
+.sol-warn {
+  font-size: 0.63rem;
+  color: rgba(255, 100, 100, 0.5);
+}
+
+@media (max-width: 600px) {
+  .assist-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+}

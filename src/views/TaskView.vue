@@ -1,8 +1,10 @@
 <template>
   <div class="terminal">
     <!-- ── Nav ── -->
-    <div class="task-nav">
-      <BackToHQ :unsaved="hasUnsavedWork" btn-class="back-link-btn" />
+    <PageBar>
+      <template #back>
+        <BackToHQ :unsaved="hasUnsavedWork" />
+      </template>
       <div class="task-nav-right">
         <span class="mode-badge" :class="track.variant">
           {{ track.variant === 'primary' ? '▶' : '⚡' }} {{ track.level }}
@@ -17,7 +19,7 @@
           {{ theme.mode === 'light' ? '🌙' : '☀️' }}
         </button>
       </div>
-    </div>
+    </PageBar>
 
     <!-- ── Progress bar ── -->
     <h1 class="case-heading">{{ packStore.meta.title }}</h1>
@@ -123,7 +125,7 @@
       <!-- ── Hint / Solution (hidden once solved) ── -->
       <div class="assist-row">
         <div class="assist-col">
-          <button class="assist-toggle hint-toggle" @click="toggleHint">
+          <button type="button" class="assist-toggle hint-toggle" :aria-expanded="hintOpen" @click="toggleHint">
             {{ hintOpen ? '▼ Hide Hint' : '▸ Show Hint' }}
             <span v-if="hintIndex > 0" class="hint-cnt">({{ hintIndex + 1 }}/{{ task.hints.length }})</span>
           </button>
@@ -141,18 +143,13 @@
           </div>
         </div>
 
-        <div class="assist-col">
-          <button class="assist-toggle sol-toggle" @click="toggleSolution">
-            {{ solutionOpen ? '▼ Hide Solution' : '▸ Show Solution' }}
-          </button>
-          <div v-if="solutionOpen" class="assist-panel sol-panel">
-            <pre class="hint-code sol-code">{{ task.solution }}</pre>
-            <div class="assist-actions">
-              <button class="assist-link green" @click="injectQuery(task.solution)">↑ Insert into editor</button>
-            </div>
-            <p class="sol-warn">⚠ Solution used — clue will be marked assisted</p>
-          </div>
-        </div>
+        <SolutionPanel
+          :open="solutionOpen"
+          :sql="task.solution"
+          target="clue"
+          @toggle="toggleSolution"
+          @insert="injectQuery"
+        />
       </div>
 
       <div class="editor-wrap" :class="{ focused: editorFocused }">
@@ -293,12 +290,14 @@ import { useTimerStore, formatTime } from '../stores/timerStore'
 import { usePackStore } from '../stores/packStore'
 import { useThemeStore } from '../stores/themeStore'
 import BackToHQ from '../components/BackToHQ.vue'
+import PageBar from '../components/PageBar.vue'
 import ConfirmModal from '../components/ConfirmModal.vue'
 import ClueText from '../components/ClueText.vue'
 import EvidenceList from '../components/EvidenceList.vue'
 import SqlEditor from '../components/SqlEditor.vue'
 import SchemaPanel from '../components/SchemaPanel.vue'
 import SmartEditorToggle from '../components/SmartEditorToggle.vue'
+import SolutionPanel from '../components/SolutionPanel.vue'
 import { useEvidence } from '../composables/useEvidence'
 import { useActiveTimer } from '../composables/useActiveTimer'
 import { resultShowsAnswer } from '../packs/answers'

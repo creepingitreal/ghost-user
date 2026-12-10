@@ -13,22 +13,25 @@ All notable changes to Ghost User are recorded here. The format follows
 - A **Smart SQL editor** checkbox on the case screen, and beside each editor, to switch to a plain text box instead. On by default and remembered in this browser; with it off, the editor isn't downloaded.
 - Results summaries: the track-complete screen shows time, attempts, hints and assisted for each task, and the victory screen shows them for every track and the finale. **SHARE RESULT** copies a spoiler-free line to paste anywhere (the share sheet on phones).
 - Saved progress records attempts: every answer submitted until the right one, kept across visits until the task is solved, and cleared by resets (saved progress version 3). Saves from before show "—" and totals show a "+".
-- An About page (`/about`): what Ghost User is, who it's for, how to play, making your own case, privacy, which SQL, limitations and credits. Linked from the case picker; the case screen links to its How to play section.
+- An About page (`/about`): what Ghost User is, who it's for, making your own case, privacy, which SQL, limitations and credits. The shared menu links to a separate How to play page (`/how-to-play`) with the gameplay instructions; Guide is for writing cases.
 
 ### Changed
 
+- A centered-width header holds the logo on the left and ABOUT / GUIDE / HOW TO PLAY on the right. The victory splash hides the header, but the scanline overlay stays on every screen. The case screen, task screens, Final Debrief and menu pages share one top bar: Back on the left, page label or status on the right, in exactly the same spot on every page. The scanline overlay is a little stronger so it reads on every screen.
+- About, How to play and all Guide views fit narrow phones: long text wraps, file tabs and copy/download controls wrap, and wide reference tables scroll within their own panel.
+- Back links and buttons share the same style. About, Guide and How to play use matching page labels, and their Back link opens the case picker. Every back control is labelled ◂ Back and goes to its parent page: task and Final Debrief → the case, case and menu pages → the case picker. The Final Debrief uses the same Show Solution control as the tasks.
 - Keyboard navigation throughout the app uses native controls and browser keys; focused controls have a visible indicator.
 - **Show Database Schema** on task screens opens the schema panel instead of a row of `DESCRIBE` shortcuts that replaced the query.
 - The victory screen shows the case's total TIME, and ATTEMPTS is now the saved total for the whole case (it counted only the finale, on that visit).
-- The case picker has a top bar: the logo on the left, ABOUT and GUIDE links on the right.
-- `about` is now a reserved pack id, like `guide`.
+- `about` and `how-to-play` are reserved pack ids, like `guide`.
 - The case picker shows cases two per row (one per row on phones) and sits centred on the screen, fitting a 1280×720 laptop without scrolling. The "load your own case" button sits beside its text, and the repeated footer line is gone.
 
 ### Fixed
 
 - "Reset progress to here" now also clears the saved time on unsolved tasks in a track with nothing solved yet.
-- The victory screen scrolls on short screens instead of cutting off.
+- The victory screen opens at the top and scrolls on short screens instead of cutting off.
 - The case screen scrolls on short laptop windows instead of cutting off the track buttons and the Final Debrief note.
+- On phones, the case briefing scrolls, progress numbers keep their circles, and the collapsed task briefing fills its panel. Clear and Run Query stack at equal widths.
 
 ## [1.0.0] - 2026-12-02
 

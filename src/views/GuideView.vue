@@ -1,11 +1,6 @@
 <template>
   <div class="guide">
-    <div class="scanline" />
-
-    <header class="guide-top">
-      <router-link :to="{ name: 'splash' }" class="guide-back">◂ Back to cases</router-link>
-      <span class="guide-eyebrow">// FIELD MANUAL</span>
-    </header>
+    <PageBar label="GUIDE" />
 
     <!-- ── Guide intro ── -->
     <section class="guide-hero">
@@ -200,6 +195,7 @@ import { renderGuide, renderSections, type TocEntry } from '../guide/renderGuide
 import { routeParam } from '../router/params'
 import type { Pack } from '../packs/types'
 import CodePanel from '../components/CodePanel.vue'
+import PageBar from '../components/PageBar.vue'
 import { downloadText } from '../packs/readFiles'
 
 interface FileEntry {

@@ -28,7 +28,7 @@ test('briefing and solved-task options work with native keyboard input', async (
 
   await page.goto('./nexus-breach/basic/count-shell-accounts')
 
-  const backToHQ = page.getByRole('button', { name: /Return to The Nexus Breach/ })
+  const backToHQ = page.getByRole('button', { name: '◂ Back', exact: true })
   await backToHQ.focus()
   await page.keyboard.press('Tab')
   const focused = page.locator(':focus')

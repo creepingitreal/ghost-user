@@ -226,7 +226,7 @@ describe('validatePack — readable schema errors', () => {
 })
 
 describe('validatePack — rules beyond the schema', () => {
-  it.each(['guide', 'about'])('reserves the pack id "%s", used by an app page', (id) => {
+  it.each(['guide', 'about', 'how-to-play'])('reserves the pack id "%s", used by an app page', (id) => {
     expect(
       errorsFor((p) => {
         p.id = id
