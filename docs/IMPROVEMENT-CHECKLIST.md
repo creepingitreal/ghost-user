@@ -22,6 +22,7 @@ When a section is finished, move it under **Completed** at the bottom.
   - [ ] ARIA labels and focus trapping on modals.
   - [ ] Respect `prefers-reduced-motion` for the matrix animation in [FinalView.vue](../src/views/FinalView.vue).
   - [ ] Colour contrast audit (light and dark themes).
+- [ ] Fix the light-theme colours across the app so text, controls, borders and surfaces remain readable and consistent; verify all pages in light mode.
 
 ---
 

@@ -9,12 +9,15 @@
   inset: 0;
   z-index: 100;
   pointer-events: none;
+  /* A faint green line plus a dark one, so the lines show on the near-black background, not just over text */
   background: repeating-linear-gradient(
     to bottom,
-    transparent 0,
+    rgba(0, 255, 65, 0.045) 0,
+    rgba(0, 255, 65, 0.045) 1px,
+    transparent 1px,
     transparent 3px,
-    rgba(0, 0, 0, 0.14) 3px,
-    rgba(0, 0, 0, 0.14) 4px
+    rgba(0, 0, 0, 0.22) 3px,
+    rgba(0, 0, 0, 0.22) 4px
   );
 }
 
