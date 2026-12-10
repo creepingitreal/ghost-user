@@ -2,16 +2,24 @@
   <Teleport to="body">
     <Transition name="modal-fade">
       <div v-if="open" class="cm-overlay" @click.self="emit('cancel')">
-        <div class="cm-box" role="alertdialog" aria-modal="true" aria-labelledby="cm-title" aria-describedby="cm-body">
+        <div
+          ref="dialog"
+          class="cm-box"
+          role="alertdialog"
+          aria-modal="true"
+          :aria-labelledby="`${id}-title`"
+          :aria-describedby="`${id}-body`"
+          tabindex="-1"
+        >
           <div class="cm-eyebrow">// SYSTEM WARNING</div>
-          <div id="cm-title" class="cm-title">{{ title }}</div>
-          <div id="cm-body" class="cm-body">
+          <div :id="`${id}-title`" class="cm-title">{{ title }}</div>
+          <div :id="`${id}-body`" class="cm-body">
             <p>{{ message }}</p>
             <p v-if="detail" class="cm-sub">{{ detail }}</p>
           </div>
           <div class="cm-actions">
-            <button ref="cancelBtn" class="cm-btn cm-cancel" @click="emit('cancel')">[ CANCEL ]</button>
-            <button class="cm-btn cm-confirm" @click="emit('confirm')">[ {{ confirmLabel }} ]</button>
+            <button ref="cancelBtn" type="button" class="cm-btn cm-cancel" @click="emit('cancel')">[ CANCEL ]</button>
+            <button type="button" class="cm-btn cm-confirm" @click="emit('confirm')">[ {{ confirmLabel }} ]</button>
           </div>
         </div>
       </div>
@@ -21,7 +29,8 @@
 
 <script setup lang="ts">
 import '../assets/confirm-modal.css'
-import { ref, watch, nextTick, onUnmounted } from 'vue'
+import { ref, toRef, useId } from 'vue'
+import { useFocusTrap } from '../composables/useFocusTrap'
 
 const props = withDefaults(
   defineProps<{
@@ -42,25 +51,9 @@ const props = withDefaults(
 
 const emit = defineEmits<{ confirm: []; cancel: [] }>()
 
+const id = useId()
+const dialog = ref<HTMLDivElement | null>(null)
 const cancelBtn = ref<HTMLButtonElement | null>(null)
 
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') emit('cancel')
-}
-
-// Default focus to the safe action and allow Escape to dismiss
-watch(
-  () => props.open,
-  async (isOpen) => {
-    if (isOpen) {
-      window.addEventListener('keydown', onKeydown)
-      await nextTick()
-      cancelBtn.value?.focus()
-    } else {
-      window.removeEventListener('keydown', onKeydown)
-    }
-  },
-)
-
-onUnmounted(() => window.removeEventListener('keydown', onKeydown))
+useFocusTrap(toRef(props, 'open'), dialog, cancelBtn, () => emit('cancel'))
 </script>
