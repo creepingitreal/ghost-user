@@ -26,7 +26,8 @@ Most SQL tutorials are dry, one-off exercises. Ghost User wraps progressively ha
 - **Content packs** — the case (story, tasks, database) is plain JSON + SQL in `public/packs/`, validated against a JSON Schema
 - **Case picker + drag-and-drop** — choose a built-in case, or drop your own pack; it's validated and every solution is run before you play
 - **Persistent progress** via `localStorage`, light/dark theme, mobile layout
-- **About page** — what the game is, how to play, privacy and limitations, at `/about`
+- **About and How to play** — what the game is, privacy and limitations at `/about`; gameplay instructions at `/how-to-play`; both, plus the guide, in the shared header menu
+- **Shared page shell** — one header, scanline overlay and CRT corner frame on every screen; one top bar so ◂ Back sits in the same place everywhere
 
 ## Tech stack
 
@@ -79,9 +80,9 @@ src/
 │   ├── loadPack.ts          # Assembles and checks dropped packs (schema + solutions)
 │   └── readFiles.ts         # Reads dropped files/folders, downloads bundles
 ├── stores/                  # Pinia: pack, progress, timer, sound, theme
-├── views/                   # Splash, HQ (home), Task, Final, Guide, About
-├── components/              # Results table, evidence list, modals, navigation
-├── router/                  # Routes, pack loading from the URL, unlock guard, legacy #/ redirects
+├── views/                   # Splash, HQ (home), Task, Final, Guide, About, How to play
+├── components/              # Site header, page bar, results table, evidence list, modals
+├── router/                  # Routes, pack loading from the URL, unlock guard, menu-page Back target, legacy #/ redirects
 └── test-utils/              # Helpers shared by the unit tests (in-memory storage)
 
 vite-plugins/
@@ -121,7 +122,7 @@ Not supported: `USE`, `SHOW DATABASES`, stored procedures, user variables and `i
 
 Cases are **content packs**: a `pack.json` (story, tracks, tasks, finale) plus a `database.sql`, in `public/packs/<id>/`. No code changes are needed to rewrite the story, add tasks or change the data.
 
-- **Authoring guide:** [public/packs/README.md](public/packs/README.md), also shown in the app at `/guide` (linked from the case picker)
+- **Authoring guide:** [public/packs/README.md](public/packs/README.md), also shown in the app at `/guide` (in the header menu and linked from the case picker)
 - **Schema:** [public/packs/pack.schema.json](public/packs/pack.schema.json) — point `$schema` at it for autocomplete in VS Code
 - `npm test` validates every pack and runs every reference solution against its database.
 
