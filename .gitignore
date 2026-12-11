@@ -32,4 +32,5 @@ playwright-report/
 
 # Portfolio case study and session handoffs (kept locally, not published)
 docs/case-study.md
+docs/portfolio-case-study.md
 docs/handoff-*.md
