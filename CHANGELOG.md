@@ -8,7 +8,7 @@ All notable changes to Ghost User are recorded here. The format follows
 
 ### Added
 
-- Light-theme contrast checks for representative routes, task panels, the reset dialog and victory view.
+- Expanded WCAG AA browser checks for visible text and interactive boundaries on representative routes and states in both themes.
 - A schema panel on task screens and the finale (**Show Database Schema**): every table and column with its type, primary keys, and likely joins guessed only from `x_id` names (`user_id` → `users.id`). Clicking a table or column name adds it to the query at the cursor, in either editor.
 - A smart SQL editor (CodeMirror 6) on task screens and the finale: SQL colouring, and suggestions as you type from the case's own tables and columns, SQL keywords and the supported MySQL functions. Tab accepts a suggestion; Ctrl+Enter (Cmd+Enter on a Mac) runs.
 - A **Smart SQL editor** checkbox on the case screen, and beside each editor, to switch to a plain text box instead. On by default and remembered in this browser; with it off, the editor isn't downloaded.
@@ -20,6 +20,7 @@ All notable changes to Ghost User are recorded here. The format follows
 
 - The accessible, persistent light/dark theme switch is now in the shared header on every regular page.
 - Light-theme text, controls, borders and surfaces use contrast-safe colours while retaining the green/amber identity. The page background and matrix effect adapt to light mode, the corner frames and matrix glyphs use dark green, scanlines are softened, and the confirmation modal uses a solid light surface.
+- Dark-theme muted and status text now meet WCAG AA; meaningful control, assistance-panel and dialog boundaries use stronger contrast while decorative separators stay subdued.
 - Basic/intermediate track indicators, acquired clues, and hint/solution panels have stronger light-mode font weights, borders, and tinted backgrounds.
 - A centered-width header holds the logo on the left and ABOUT / GUIDE / HOW TO PLAY on the right. The victory splash hides the header, but the scanline overlay stays on every screen. The case screen, task screens, Final Debrief and menu pages share one top bar: Back on the left, page label or status on the right, in exactly the same spot on every page. The scanline overlay adds a faint green line, so it shows on the dark background of every screen, not only over text.
 - About, How to play and all Guide views fit narrow phones: long text wraps, file tabs and copy/download controls wrap, and wide reference tables scroll within their own panel.

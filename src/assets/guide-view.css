@@ -112,7 +112,7 @@
 
 .guide-btn.secondary {
   color: var(--muted);
-  border-color: var(--border);
+  border-color: var(--control-border);
 }
 
 .guide-loading,
@@ -154,7 +154,7 @@
 
 .toc-link {
   padding: 0.3rem 0 0.3rem 0.7rem;
-  border-left: 2px solid var(--border);
+  border-left: 2px solid var(--control-border);
   font-size: 0.74rem;
   line-height: 1.35;
   color: var(--muted);
@@ -318,13 +318,18 @@
   font-size: 0.62rem;
   color: var(--muted);
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   cursor: pointer;
 }
 
 .copy-btn:hover {
   color: var(--green);
   border-color: var(--border-hi);
+}
+
+.light .guide-btn,
+.light .copy-btn {
+  border-color: var(--control-border);
 }
 
 /* Tables */
@@ -437,6 +442,7 @@
   transition:
     color 0.15s,
     background 0.15s;
+  border-color: var(--control-border);
 }
 
 .file-tab:hover {
@@ -447,7 +453,7 @@
 .file-tab.active {
   color: var(--green);
   background: var(--bg);
-  border-color: var(--border);
+  border-color: var(--control-border);
   /* Hide the toolbar border beneath the open tab */
   box-shadow: 0 1px 0 var(--bg);
 }
@@ -497,7 +503,7 @@
   font-size: 0.66rem;
   color: var(--text);
   background: transparent;
-  border: 1px solid var(--border-hi);
+  border: 1px solid var(--control-border);
   cursor: pointer;
 }
 

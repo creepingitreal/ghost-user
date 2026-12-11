@@ -53,12 +53,12 @@
 }
 
 .hint-panel {
-  border-color: rgba(255, 204, 0, 0.2);
+  border-color: var(--amber);
   background: rgba(255, 204, 0, 0.03);
 }
 
 .sol-panel {
-  border-color: rgba(255, 80, 80, 0.18);
+  border-color: var(--red);
   background: rgba(255, 50, 50, 0.03);
 }
 

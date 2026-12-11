@@ -437,7 +437,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.45rem 0.7rem;
-  border: 1px solid rgba(0, 255, 65, 0.3);
+  border: 1px solid var(--control-border);
   color: var(--green);
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -453,7 +453,7 @@
 }
 
 .adv-btn {
-  border-color: rgba(255, 204, 0, 0.3);
+  border-color: var(--amber);
   color: var(--amber);
 }
 

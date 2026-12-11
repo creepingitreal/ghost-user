@@ -93,6 +93,80 @@ async function contrastFailures(page, scope = 'body') {
   }, scope)
 }
 
+async function boundaryContrastFailures(page, scope = 'body') {
+  return page.evaluate((scopeSelector) => {
+    const root = document.querySelector(scopeSelector)
+    if (!root) throw new Error(`Boundary audit scope not found: ${scopeSelector}`)
+
+    const parseColor = (value) => {
+      const [r, g, b, a = 1] = value.match(/[\d.]+/g).map(Number)
+      return [r, g, b, a]
+    }
+    const composite = (foreground, background) => {
+      const alpha = foreground[3] + background[3] * (1 - foreground[3])
+      if (!alpha) return [0, 0, 0, 0]
+      return [
+        (foreground[0] * foreground[3] + background[0] * background[3] * (1 - foreground[3])) / alpha,
+        (foreground[1] * foreground[3] + background[1] * background[3] * (1 - foreground[3])) / alpha,
+        (foreground[2] * foreground[3] + background[2] * background[3] * (1 - foreground[3])) / alpha,
+        alpha,
+      ]
+    }
+    const luminance = ([r, g, b]) => {
+      const linear = [r, g, b].map((value) => {
+        const channel = value / 255
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    }
+    const contrast = (foreground, background) => {
+      const [lighter, darker] = [luminance(foreground), luminance(background)].sort((a, b) => b - a)
+      return (lighter + 0.05) / (darker + 0.05)
+    }
+    const backgroundFor = (element) => {
+      let background = [0, 0, 0, 0]
+      const layers = []
+      for (let current = element; current; current = current.parentElement) {
+        layers.push(parseColor(getComputedStyle(current).backgroundColor))
+      }
+      for (const color of layers.reverse()) {
+        if (color[3]) background = composite(color, background)
+      }
+      return background
+    }
+
+    const failures = []
+    const selector =
+      'button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [role="button"], [role="checkbox"], [role="radio"], [role="tab"], [role="alertdialog"], .cm-box, .hint-panel, .sol-panel'
+    const controls = [...(root.matches(selector) ? [root] : []), ...root.querySelectorAll(selector)]
+    for (const element of controls) {
+      if (!element.getClientRects().length || element.closest('[aria-hidden="true"], [aria-disabled="true"]')) {
+        continue
+      }
+
+      const style = getComputedStyle(element)
+      const background = backgroundFor(element)
+      for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+        if (style[`border${side}Style`] === 'none' || parseFloat(style[`border${side}Width`]) === 0) continue
+
+        const color = parseColor(style[`border${side}Color`])
+        const foreground = composite(color, background)
+        const ratio = contrast(foreground, background)
+        if (ratio < 3) {
+          failures.push({
+            selector: `${element.tagName.toLowerCase()}${element.className ? `.${String(element.className).trim().replace(/\s+/g, '.')}` : ''}`,
+            side: side.toLowerCase(),
+            ratio: Number(ratio.toFixed(2)),
+            foreground: style[`border${side}Color`],
+            background: `rgba(${background.join(',')})`,
+          })
+        }
+      }
+    }
+    return failures
+  }, scope)
+}
+
 async function setLightTheme(page) {
   await page.addInitScript(() => localStorage.setItem('theme_pref_v1', 'light'))
 }
@@ -145,7 +219,94 @@ test('visible text on representative pages meets WCAG AA in light mode', async (
 
     const audit = await contrastFailures(page)
     expect(audit, `Contrast failures on ${route}: ${JSON.stringify(audit)}`).toEqual([])
+    const boundaries = await boundaryContrastFailures(page)
+    expect(boundaries, `Boundary contrast failures on ${route}: ${JSON.stringify(boundaries)}`).toEqual([])
   }
+})
+
+test('visible text on representative pages meets WCAG AA in dark mode', async ({ page }) => {
+  for (const route of routes) {
+    await page.goto(route)
+    await expect(page.locator('body')).not.toHaveClass(/light/)
+
+    if (route === './nexus-breach') {
+      await page.locator('.brief-toggle').first().click()
+      await expect(page.locator('.track-desc.open').first()).toBeVisible()
+    }
+    if (route === taskRoute) {
+      await page.locator('.hint-toggle').click()
+      await page.locator('.sol-toggle').click()
+      await expect(page.locator('.hint-panel')).toBeVisible()
+      await expect(page.locator('.sol-panel')).toBeVisible()
+    }
+
+    const audit = await contrastFailures(page)
+    expect(audit, `Contrast failures on ${route}: ${JSON.stringify(audit)}`).toEqual([])
+    const boundaries = await boundaryContrastFailures(page)
+    expect(boundaries, `Boundary contrast failures on ${route}: ${JSON.stringify(boundaries)}`).toEqual([])
+  }
+
+  await page.goto(taskRoute)
+  await page.locator('button[title="Reset track progress"]').click()
+  await expect(page.getByRole('alertdialog')).toBeVisible()
+  const dialogText = await contrastFailures(page, '.cm-box')
+  expect(dialogText, `Contrast failures in dark reset dialog: ${JSON.stringify(dialogText)}`).toEqual([])
+  const dialogBoundaries = await boundaryContrastFailures(page, '.cm-box')
+  expect(
+    dialogBoundaries,
+    `Boundary contrast failures in dark reset dialog: ${JSON.stringify(dialogBoundaries)}`,
+  ).toEqual([])
+
+  const savedTracks = Object.fromEntries(
+    nexus.tracks.map((track) => [
+      track.id,
+      Object.fromEntries(
+        track.tasks.map((task) => [
+          task.id,
+          {
+            solved: true,
+            solvedAt: '2026-01-01T00:00:00.000Z',
+            clue: task.clue.word,
+            assisted: false,
+            hintsUsed: 0,
+            timeMs: 1000,
+            attempts: 1,
+          },
+        ]),
+      ),
+    ]),
+  )
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript((tracks) => {
+    localStorage.setItem('theme_pref_v1', 'dark')
+    localStorage.setItem(
+      'ghost-user:progress:nexus-breach',
+      JSON.stringify({ version: 3, tracks, caseSolved: false, inProgress: { tracks: {} } }),
+    )
+  }, savedTracks)
+  await page.goto('./nexus-breach/final')
+  await expect(page.locator('body')).not.toHaveClass(/light/)
+  await page.locator('.hint-toggle').click()
+  await page.locator('.sol-toggle').click()
+  const finaleText = await contrastFailures(page)
+  expect(finaleText, `Contrast failures on dark finale: ${JSON.stringify(finaleText)}`).toEqual([])
+  const finaleBoundaries = await boundaryContrastFailures(page)
+  expect(finaleBoundaries, `Boundary contrast failures on dark finale: ${JSON.stringify(finaleBoundaries)}`).toEqual([])
+
+  await page.getByRole('textbox', { name: 'SQL query' }).fill(nexus.finale.solution)
+  await page.getByRole('button', { name: '[ RUN QUERY ]' }).click()
+  await expect(page.locator('.fin-results')).toBeVisible()
+  await page.locator('.sus-input').fill(String(nexus.finale.check.answer))
+  await page.getByRole('button', { name: '[ SUBMIT ]' }).click()
+  await expect(page.locator('.vic-box')).toBeVisible()
+  const victoryText = await contrastFailures(page, '.vic-box')
+  expect(victoryText, `Contrast failures on dark victory screen: ${JSON.stringify(victoryText)}`).toEqual([])
+  const victoryBoundaries = await boundaryContrastFailures(page, '.vic-box')
+  expect(
+    victoryBoundaries,
+    `Boundary contrast failures on dark victory screen: ${JSON.stringify(victoryBoundaries)}`,
+  ).toEqual([])
 })
 
 test('track and assistance indicators are clear in light mode', async ({ page }) => {
@@ -221,6 +382,8 @@ test('confirmation dialog text meets WCAG AA in light mode', async ({ page }) =>
 
   const audit = await contrastFailures(page, '.cm-box')
   expect(audit, `Contrast failures in reset dialog: ${JSON.stringify(audit)}`).toEqual([])
+  const boundaries = await boundaryContrastFailures(page, '.cm-box')
+  expect(boundaries, `Boundary contrast failures in reset dialog: ${JSON.stringify(boundaries)}`).toEqual([])
 })
 
 test('victory text meets WCAG AA in light mode', async ({ page }) => {
@@ -263,4 +426,6 @@ test('victory text meets WCAG AA in light mode', async ({ page }) => {
 
   const audit = await contrastFailures(page, '.vic-box')
   expect(audit, `Contrast failures on victory screen: ${JSON.stringify(audit)}`).toEqual([])
+  const boundaries = await boundaryContrastFailures(page, '.vic-box')
+  expect(boundaries, `Boundary contrast failures on victory screen: ${JSON.stringify(boundaries)}`).toEqual([])
 })

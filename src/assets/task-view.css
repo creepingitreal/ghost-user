@@ -611,7 +611,7 @@
 }
 
 .btn.secondary {
-  border-color: var(--border);
+  border-color: var(--control-border);
   color: var(--muted);
 }
 
