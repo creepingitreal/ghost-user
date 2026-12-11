@@ -4,7 +4,7 @@ A browser-based detective game that teaches SQL to engineers who don't use it da
 
 **▶ [Play Ghost User in your browser](https://creepingitreal.github.io/ghost-user/)**: no install or sign-up, and your progress is saved in your browser.
 
-<!-- TODO: add gameplay GIF (docs/media/gameplay.gif) -->
+![Gameplay: open a case, investigate with SQL, inspect query results, and uncover a clue](docs/media/gameplay.gif)
 
 ## Why
 

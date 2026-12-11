@@ -117,7 +117,7 @@ When a section is finished, move it under **Completed** at the bottom.
   - Delete `.vite/` and `styling-solution-dd.patch`; add `.vite/` to [.gitignore](../.gitignore).
   - Done when: `git ls-files | grep -E '^\.vite|\.patch$'` returns nothing.
 
-- [x] **Rewrite README** _(gameplay GIF still to record — placeholder in README)_
+- [x] **Rewrite README**
   - Replace Vite boilerplate in [README.md](../README.md) with: problem statement, live demo link, GIF, tech stack, setup, how to add assignments.
   - Done when: a new visitor can understand, run, and extend the project from the README alone.
 
