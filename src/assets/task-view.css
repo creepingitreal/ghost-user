@@ -344,7 +344,7 @@
 }
 
 .sql-editor::placeholder {
-  color: rgba(0, 255, 65, 0.22);
+  color: var(--green-text-faint);
 }
 
 .editor-footer {
@@ -415,7 +415,7 @@
 }
 
 .error-body strong {
-  color: #ff6666;
+  color: var(--error-text);
 }
 
 .error-body span {
@@ -569,7 +569,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  color: #ff6666;
+  color: var(--error-text);
   font-size: 0.8rem;
 }
 
@@ -634,6 +634,65 @@
 .btn.large {
   padding: 9px 20px;
   font-size: 0.85rem;
+}
+
+.light .evidence-panel,
+.light .sql-editor,
+.light .editor-footer,
+.light .result-header,
+.light .answer-panel,
+.light .answer-input {
+  background: var(--bg-panel);
+}
+
+.light .mode-badge {
+  border-width: 2px;
+  font-weight: 700;
+}
+
+.light .mode-badge.primary {
+  border-color: #006f1c;
+  color: #005918;
+  background: #e6f3e8;
+}
+
+.light .mode-badge.secondary {
+  border-color: #765000;
+  color: #704e00;
+  background: #fff1cc;
+}
+
+.light .clues-strip {
+  border-color: #819281;
+  background: #edf6ee;
+}
+
+.light .clues-label {
+  color: #344a34;
+  font-weight: 700;
+}
+
+.light .clue-chip:not(.empty) {
+  border: 2px solid #006f1c;
+  color: #005918;
+  background: #e2f1e4;
+  font-weight: 700;
+}
+
+.light .clue-chip.empty {
+  border: 1px dashed #748674;
+  color: #526852;
+  background: #f1f5f1;
+}
+
+.light .editor-wrap,
+.light .answer-input,
+.light .btn.secondary {
+  border-color: var(--control-border);
+}
+
+.light .progress-node:not(.done):not(.active) {
+  border-color: var(--control-border);
 }
 
 .spinner {

@@ -124,7 +124,7 @@
 }
 
 .locked .cw {
-  color: rgba(184, 212, 184, 0.1);
+  color: var(--text-ghost);
 }
 
 .cs {
@@ -166,7 +166,7 @@
   display: block;
   font-size: 0.55rem;
   letter-spacing: 0.18em;
-  color: rgba(0, 255, 65, 0.35);
+  color: var(--green-text-muted);
   margin-bottom: 0.4rem;
 }
 
@@ -261,7 +261,7 @@
 
 .missing-note {
   font-size: 0.68rem;
-  color: rgba(255, 204, 0, 0.55);
+  color: var(--amber-text-strong);
 }
 
 /* ── victory ── */
@@ -304,7 +304,7 @@
 .vic-label {
   font-size: 0.62rem;
   letter-spacing: 0.18em;
-  color: rgba(0, 255, 65, 0.45);
+  color: var(--green-text-muted);
 }
 
 .vic-name {
@@ -341,7 +341,7 @@
 }
 
 .vic-sub {
-  color: rgba(184, 212, 184, 0.35);
+  color: var(--text-faint);
 }
 
 .vic-stats {
@@ -463,4 +463,31 @@
   font-size: 0.7rem;
   letter-spacing: 0.15em;
   color: var(--amber);
+}
+
+.light .vic-box {
+  background: var(--bg-panel);
+  border-color: var(--control-border);
+}
+
+.light .vic-btn {
+  border-color: var(--control-border);
+}
+
+.light .fin-editor {
+  border-color: var(--control-border);
+}
+
+.light .sus-input {
+  background: var(--bg-panel);
+  border-color: var(--control-border);
+}
+
+.light .fin-sql {
+  background: var(--bg-panel);
+}
+
+.light .locked {
+  background: var(--bg-panel);
+  border-color: var(--control-border);
 }

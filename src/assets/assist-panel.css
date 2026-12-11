@@ -22,7 +22,7 @@
 }
 
 .hint-toggle {
-  color: rgba(255, 204, 0, 0.5);
+  color: var(--amber-text-strong);
 }
 
 .hint-toggle:hover {
@@ -30,15 +30,15 @@
 }
 
 .sol-toggle {
-  color: rgba(255, 100, 100, 0.45);
+  color: var(--error-text-muted);
 }
 
 .sol-toggle:hover {
-  color: #ff6666;
+  color: var(--error-text);
 }
 
 .hint-cnt {
-  color: rgba(255, 204, 0, 0.3);
+  color: var(--amber-text-faint);
   margin-left: 0.4rem;
   font-size: 0.62rem;
 }
@@ -64,7 +64,7 @@
 
 .hint-prose {
   font-size: 0.76rem;
-  color: rgba(184, 212, 184, 0.7);
+  color: var(--text-soft);
   line-height: 1.55;
 }
 
@@ -78,7 +78,7 @@
 }
 
 .sol-code {
-  color: rgba(255, 180, 180, 0.8);
+  color: var(--error-text-strong);
 }
 
 .assist-actions {
@@ -103,7 +103,7 @@
 }
 
 .assist-link.green {
-  color: rgba(0, 255, 65, 0.45);
+  color: var(--green-text-muted);
 }
 
 .assist-link.green:hover {
@@ -112,7 +112,31 @@
 
 .sol-warn {
   font-size: 0.63rem;
-  color: rgba(255, 100, 100, 0.5);
+  color: var(--error-text-muted);
+}
+
+.light .assist-toggle {
+  font-weight: 700;
+}
+
+.light .hint-panel {
+  border: 2px solid #8a6200;
+  background: #fff4d6;
+}
+
+.light .sol-panel {
+  border: 2px solid #b42318;
+  background: #fde8e8;
+}
+
+.light .hint-prose {
+  font-weight: 500;
+}
+
+.light .hint-code,
+.light .sol-code,
+.light .sol-warn {
+  font-weight: 700;
 }
 
 @media (max-width: 600px) {

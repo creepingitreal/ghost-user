@@ -15,9 +15,6 @@
           {{ soundStore.muted ? '🔇' : '🔊' }}
         </button>
         <button class="btn secondary small" title="Reset track progress" @click="resetModalOpen = true">🔁</button>
-        <button class="btn secondary small" @click="theme.toggle()">
-          {{ theme.mode === 'light' ? '🌙' : '☀️' }}
-        </button>
       </div>
     </PageBar>
 
@@ -288,7 +285,6 @@ import { useProgressStore } from '../stores/progressStore'
 import { useSoundStore } from '../stores/soundStore'
 import { useTimerStore, formatTime } from '../stores/timerStore'
 import { usePackStore } from '../stores/packStore'
-import { useThemeStore } from '../stores/themeStore'
 import BackToHQ from '../components/BackToHQ.vue'
 import PageBar from '../components/PageBar.vue'
 import ConfirmModal from '../components/ConfirmModal.vue'
@@ -310,7 +306,6 @@ const route = useRoute()
 const progressStore = useProgressStore()
 const soundStore = useSoundStore()
 const timerStore = useTimerStore()
-const theme = useThemeStore()
 
 const packStore = usePackStore()
 // The route guard only opens this page for a real track and task (router/index.ts)

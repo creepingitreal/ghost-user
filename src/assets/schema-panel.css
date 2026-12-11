@@ -86,3 +86,7 @@
   border: 1px solid currentColor;
   padding: 0 3px;
 }
+
+.light .schema-list {
+  background: var(--bg-panel);
+}

@@ -21,3 +21,9 @@
   letter-spacing: 0.2em;
   color: var(--muted);
 }
+
+@media (max-width: 600px) {
+  .page-bar {
+    align-items: flex-start;
+  }
+}

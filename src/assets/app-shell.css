@@ -21,6 +21,18 @@
   );
 }
 
+.light .app-scanline {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 100, 20, 0.012) 0,
+    rgba(0, 100, 20, 0.012) 1px,
+    transparent 1px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.015) 3px,
+    rgba(0, 0, 0, 0.015) 4px
+  );
+}
+
 .app-corners {
   position: fixed;
   inset: 0;
@@ -32,7 +44,7 @@
   position: absolute;
   width: 22px;
   height: 22px;
-  border-color: rgba(0, 255, 65, 0.45);
+  border-color: var(--frame-color);
   border-style: solid;
 }
 
@@ -127,6 +139,26 @@
   color: var(--muted);
 }
 
+.theme-toggle {
+  border: 1px solid var(--control-border);
+  background: transparent;
+  color: var(--green);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0.35rem 0.45rem;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--green-faint);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
 .page-content {
   flex: 1;
   min-width: 0;
@@ -169,5 +201,9 @@
 
   .app-menu > span {
     display: none;
+  }
+
+  .theme-toggle {
+    padding: 0.25rem 0.35rem;
   }
 }

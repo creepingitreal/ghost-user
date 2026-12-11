@@ -28,24 +28,30 @@ for (const { route, label } of menuPages) {
 }
 
 test('moving between menu pages does not trap Back in a loop', async ({ page }) => {
-  await page.goto('./nexus-breach/basic/count-shell-accounts')
+  await page.goto('./nexus-breach/basic/count-user-columns')
   const menu = page.getByRole('navigation', { name: 'Site' })
   for (const { label } of menuPages) await menu.getByRole('link', { name: label, exact: true }).click()
   await page.locator('.page-bar').getByRole('link', { name: '◂ Back', exact: true }).click()
-  await expect(page).toHaveURL(/\/nexus-breach\/basic\/count-shell-accounts$/)
+  await expect(page).toHaveURL(/\/nexus-breach\/basic\/count-user-columns$/)
 })
 
 for (const width of [350, 1200]) {
   test(`every page with a Back shares one bar, so Back lines up at ${width}px`, async ({ page }) => {
     await seedCompletedTracks(page)
     await page.setViewportSize({ width, height: 900 })
-    const backBox = async (path) => {
+    const backBox = async (path, readySelector) => {
       await page.goto(path)
+      await page.locator(readySelector).waitFor({ state: 'visible' })
+      await page.evaluate(() => document.fonts.ready)
       return page.locator('.page-bar .back-link').boundingBox()
     }
-    const about = await backBox('./about')
-    for (const path of ['./nexus-breach', './nexus-breach/basic/count-shell-accounts', './nexus-breach/final']) {
-      const box = await backBox(path)
+    const about = await backBox('./about', '.info-page')
+    for (const { path, readySelector } of [
+      { path: './nexus-breach', readySelector: '.home-inner' },
+      { path: './nexus-breach/basic/count-user-columns', readySelector: '.task-counter' },
+      { path: './nexus-breach/final', readySelector: '.final' },
+    ]) {
+      const box = await backBox(path, readySelector)
       expect(Math.abs(box.x - about.x), path).toBeLessThan(1)
       expect(Math.abs(box.y - about.y), path).toBeLessThan(1)
     }
@@ -54,7 +60,7 @@ for (const width of [350, 1200]) {
 
 test('each Back returns to its parent page', async ({ page }) => {
   await seedCompletedTracks(page)
-  await page.goto('./nexus-breach/basic/count-shell-accounts')
+  await page.goto('./nexus-breach/basic/count-user-columns')
   await page.locator('.page-bar').getByRole('button', { name: '◂ Back', exact: true }).click()
   await expect(page).toHaveURL(/\/nexus-breach$/)
 
@@ -118,6 +124,31 @@ test('regular pages share a centered header and a viewport scanline overlay', as
     await expect(corners).toHaveCount(1)
     await expect(corners.locator('.app-corner')).toHaveCount(4)
   }
+})
+
+test('theme switch is available in the shared header and persists across routes', async ({ page }) => {
+  await page.setViewportSize({ width: 350, height: 875 })
+  await page.goto('./nexus-breach')
+
+  const header = page.locator('.app-header')
+  const themeToggle = header.getByRole('button', { name: 'Switch to light theme' })
+  await expect(themeToggle).toBeVisible()
+  await expect(themeToggle).toHaveAttribute('aria-pressed', 'false')
+  await themeToggle.click()
+  await expect(page.locator('body')).toHaveClass(/light/)
+  await expect(header.getByRole('button', { name: 'Switch to dark theme' })).toHaveAttribute('aria-pressed', 'true')
+
+  await page.goto('./nexus-breach/basic/count-user-columns')
+  await expect(page.locator('body')).toHaveClass(/light/)
+  await expect(page.locator('.task-nav-right').getByRole('button', { name: /theme/i })).toHaveCount(0)
+  await page.reload()
+  await expect(page.locator('body')).toHaveClass(/light/)
+
+  const dimensions = await page.evaluate(() => ({
+    document: document.documentElement.scrollWidth,
+    viewport: document.documentElement.clientWidth,
+  }))
+  expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport)
 })
 
 test('only the victory splash hides the header and keeps the scanline', async ({ page }) => {

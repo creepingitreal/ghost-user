@@ -12,6 +12,7 @@ export const useThemeStore = defineStore('theme', {
   actions: {
     apply() {
       const isLight = this.mode === 'light'
+      document.documentElement.classList.toggle('light', isLight)
       document.body.classList.toggle('light', isLight)
       localStorage.setItem(STORAGE_KEY, this.mode)
     },

@@ -514,12 +514,12 @@
 }
 .j-num,
 .j-lit {
-  color: #4fc3f7;
+  color: var(--syntax-blue-text);
 }
 
 .light .j-num,
 .light .j-lit {
-  color: #0b62a3;
+  color: var(--syntax-blue-text);
 }
 
 .s-key {
@@ -529,7 +529,7 @@
   color: var(--amber);
 }
 .s-num {
-  color: #4fc3f7;
+  color: var(--syntax-blue-text);
 }
 .s-com {
   color: var(--muted);
@@ -537,7 +537,7 @@
 }
 
 .light .s-num {
-  color: #0b62a3;
+  color: var(--syntax-blue-text);
 }
 
 /* ── Tips and pack views ── */

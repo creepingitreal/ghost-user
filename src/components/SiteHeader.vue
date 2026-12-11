@@ -10,11 +10,25 @@
       <router-link :to="{ name: 'guide' }">GUIDE</router-link>
       <span aria-hidden="true">·</span>
       <router-link :to="{ name: 'how-to-play' }">HOW TO PLAY</router-link>
+      <button
+        type="button"
+        class="theme-toggle"
+        :aria-label="theme.mode === 'light' ? 'Switch to dark theme' : 'Switch to light theme'"
+        :aria-pressed="theme.mode === 'light'"
+        :title="theme.mode === 'light' ? 'Switch to dark theme' : 'Switch to light theme'"
+        @click="theme.toggle()"
+      >
+        <span aria-hidden="true">{{ theme.mode === 'light' ? '🌙' : '☀️' }}</span>
+      </button>
     </nav>
   </header>
 </template>
 
 <script setup lang="ts">
+import { useThemeStore } from '../stores/themeStore'
+
+const theme = useThemeStore()
+
 const ascii = [
   '  ____ _               _   _   _               ',
   ' / ___| |__   ___  ___| |_| | | |___  ___ _ __ ',

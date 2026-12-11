@@ -95,13 +95,17 @@ function initRain() {
   const chars = '01アカサGHOST░▒▓◆'
 
   const draw = () => {
-    ctx.fillStyle = 'rgba(10,10,10,0.16)'
+    const matrixStyle = getComputedStyle(c)
+    const matrixColor = matrixStyle.getPropertyValue('--matrix-rgb').trim()
+    const minOpacity = Number.parseFloat(matrixStyle.getPropertyValue('--matrix-alpha-min'))
+    const opacityRange = Number.parseFloat(matrixStyle.getPropertyValue('--matrix-alpha-range'))
+    ctx.fillStyle = matrixStyle.getPropertyValue('--matrix-fade').trim()
     ctx.fillRect(0, 0, c.width, c.height)
     ctx.font = '13px "Share Tech Mono", monospace'
     for (let i = 0; i < cols; i++) {
       const ch = chars[Math.floor(Math.random() * chars.length)]
-      const a = 0.06 + Math.random() * 0.1
-      ctx.fillStyle = `rgba(0,255,65,${a})`
+      const a = minOpacity + Math.random() * opacityRange
+      ctx.fillStyle = `rgba(${matrixColor},${a})`
       ctx.fillText(ch, i * 18, drops[i] * 18)
       if (drops[i] * 18 > c.height && Math.random() > 0.975) drops[i] = 0
       drops[i] += 0.35
