@@ -15,7 +15,7 @@ When a section is finished, move it under **Completed** at the bottom.
   - [x] Guide at `/guide`: GUIDE / TIPS / PACKS buttons under the title; the side menu shows the chosen section. GUIDE renders [README.md](../public/packs/README.md) (contents, copyable wrapped code, back-to-top); TIPS renders [TIPS.md](../public/packs/TIPS.md) one tip per page (`/guide/tips/<tip>`); PACKS shows Templates (`public/templates/`, tested to pass every pack check) and the Example packs, each with file tabs, copy / download and Download all (zip).
   - [x] Worked example pack: The Nexus Breach and The Double Charge, shown under _Example packs_.
 - [ ] Optional in-app pack builder.
-- [ ] README architecture diagram (pack → loader → engine → validator → store) and a "Decisions & trade-offs" section (client-only, WASM engine, client-side answers).
+- [x] README architecture diagram showing built-in and dropped packs through checks and into the active engine and stores, plus a "Decisions & trade-offs" section on client-only hosting, the WASM engine and client-side answers.
 - [ ] Use small, focused commits with descriptive messages and PRs from now on.
 
 ---

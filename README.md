@@ -96,6 +96,34 @@ public/packs/
 └── double-charge/           # The Double Charge: pack.json + database.sql
 ```
 
+## Architecture
+
+Built-in packs are indexed at build time and fetched by `packStore`. A dropped pack is assembled and checked before it becomes active. Both feed the same views and query engine:
+
+```mermaid
+flowchart TD
+  Builtin["Built-in pack folders"] --> Index["Generated picker index"]
+  Builtin -->|selected pack files| PackStore["packStore<br/>active pack"]
+  Index --> PackStore
+
+  Dropped["Dropped pack files"] --> Reader["readFiles + assemblePack"]
+  Reader --> Check["checkPack<br/>validatePack + run reference solutions"]
+  Reader --> CheckEngine["Validation SQL engine"]
+  CheckEngine --> Check
+  Check -->|all checks pass| PackStore
+
+  PackStore --> Views["Vue views"]
+  Views --> UseDb["useDb<br/>lazy-load active database"]
+  UseDb --> Engine["sqlEngine<br/>sql.js + MySQL compatibility"]
+  Engine --> Results["Query result sets"]
+  Results --> Views
+  Views --> Progress["progressStore"]
+  Progress --> LocalStorage["localStorage<br/>per-pack progress"]
+  PackStore --> SessionStorage["sessionStorage<br/>dropped packs"]
+```
+
+The main code paths are [`loadPack.ts`](src/packs/loadPack.ts), [`validatePack.ts`](src/packs/validatePack.ts), [`sqlEngine.ts`](src/engine/sqlEngine.ts), [`useDb.ts`](src/composables/useDb.ts), [`packStore.ts`](src/stores/packStore.ts) and [`progressStore.ts`](src/stores/progressStore.ts).
+
 ## How it works
 
 1. `useDb()` lazy-loads SQLite (sql.js) and runs the active pack's `database.sql` (e.g. `public/packs/nexus-breach/`) to create its tables (for The Nexus Breach: `users`, `transactions`, `audit_logs`, `sessions`, `network_events`). The database is then locked read-only.
@@ -117,6 +145,12 @@ Queries run on SQLite, with a compatibility layer so learners can write MySQL:
 - Read-only: `INSERT`, `UPDATE`, `DELETE`, `DROP` etc. are rejected
 
 Not supported: `USE`, `SHOW DATABASES`, stored procedures, user variables and `information_schema`. Integer division follows SQLite (`5/2 = 2`), so store decimal data as `REAL`.
+
+## Decisions & trade-offs
+
+- **Client-only:** the app and its database run in the browser, so it can be hosted as a static site without an API or database server. Progress stays in this browser; it is not synced between devices, and dropped packs are kept for the current browser session only.
+- **SQLite in WebAssembly:** sql.js gives each learner a real, local database without provisioning a server. The MySQL compatibility layer supports the features used by the game, not all of MySQL; SQLite differences and unsupported features are listed above. The engine and WASM file load lazily when a database-backed screen first needs them.
+- **Answers are client-side:** reference solutions and answer checks ship with each pack so validation and feedback can run locally. This keeps authoring and practice simple, but learners can inspect those files; the packs are not suitable for confidential answers or high-stakes, cheat-resistant assessment.
 
 ## Adding or changing a case
 
