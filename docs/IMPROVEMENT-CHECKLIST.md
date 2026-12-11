@@ -10,7 +10,7 @@ When a section is finished, move it under **Completed** at the bottom.
 
 ## P6 — Authoring & presentation
 
-- [ ] `npm run pack:validate <dir>` — schema check plus running all solutions.
+- [x] `npm run pack:validate -- <dir>` — schema and authoring-rule checks, database load, and execution/result checks for every task and finale solution; documented in the authoring guide and covered by CLI tests.
 - [x] Authoring guide with a worked example pack.
   - [x] Guide at `/guide`: GUIDE / TIPS / PACKS buttons under the title; the side menu shows the chosen section. GUIDE renders [README.md](../public/packs/README.md) (contents, copyable wrapped code, back-to-top); TIPS renders [TIPS.md](../public/packs/TIPS.md) one tip per page (`/guide/tips/<tip>`); PACKS shows Templates (`public/templates/`, tested to pass every pack check) and the Example packs, each with file tabs, copy / download and Download all (zip).
   - [x] Worked example pack: The Nexus Breach and The Double Charge, shown under _Example packs_.

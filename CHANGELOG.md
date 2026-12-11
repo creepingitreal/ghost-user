@@ -9,6 +9,7 @@ All notable changes to Ghost User are recorded here. The format follows
 ### Added
 
 - Expanded WCAG AA browser checks for visible text and interactive boundaries on representative routes and states in both themes.
+- A `pack:validate` command that checks a pack directory and runs every task and finale solution.
 - A schema panel on task screens and the finale (**Show Database Schema**): every table and column with its type, primary keys, and likely joins guessed only from `x_id` names (`user_id` → `users.id`). Clicking a table or column name adds it to the query at the cursor, in either editor.
 - A smart SQL editor (CodeMirror 6) on task screens and the finale: SQL colouring, and suggestions as you type from the case's own tables and columns, SQL keywords and the supported MySQL functions. Tab accepts a suggestion; Ctrl+Enter (Cmd+Enter on a Mac) runs.
 - A **Smart SQL editor** checkbox on the case screen, and beside each editor, to switch to a plain text box instead. On by default and remembered in this browser; with it off, the editor isn't downloaded.

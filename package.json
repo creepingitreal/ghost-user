@@ -13,6 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "vue-tsc --build",
+    "pack:validate": "node scripts/validate-pack.js",
     "test:e2e": "playwright test"
   },
   "dependencies": {

@@ -19,6 +19,7 @@ A **content pack** is a self-contained SQL investigation: a database, one or mor
 - [database.sql](#databasesql)
 - [Changing the story of an existing pack](#changing-the-story-of-an-existing-pack)
 - [Single-file bundles](#single-file-bundles)
+- [Validate a folder from the command line](#validate-a-folder-from-the-command-line)
 - [Validation errors](#validation-errors)
 
 ## Folder layout
@@ -227,6 +228,16 @@ To share a pack as one file, inline the SQL instead of referencing a file:
 Bundles are limited to 5 MB. You rarely need to build one by hand: the app also accepts `pack.json` + `database.sql` dropped together. To start from a built-in pack, use **Download all** on the guide's Example packs page.
 
 A dropped pack with the same `id` as a built-in pack replaces it for the session and shares its saved progress. This is handy for testing story edits. Give the pack a new `id` to keep progress separate.
+
+## Validate a folder from the command line
+
+From the repository root, run:
+
+```sh
+npm run pack:validate -- ./path/to/pack-folder
+```
+
+The command checks the pack schema and authoring rules, loads the database, and runs every task and finale solution. It exits with an error if any check fails.
 
 ## Validation errors
 
